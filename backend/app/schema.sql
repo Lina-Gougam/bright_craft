@@ -1,0 +1,2 @@
+-- Initial database schema definition for SATIM Payment Anomaly Intelligence
+-- Business entity tables and indexes will be defined here in upcoming phases.
