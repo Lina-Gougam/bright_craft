@@ -7,7 +7,7 @@
 --
 -- Load order: merchants first (built from merchant_day), then calendar,
 -- merchant_day, merchant_day_expected, transactions_clean, merchant_channel_day, network_day,
--- merchant_day_scores, anomaly_clusters, incidents, anomalies, forecasts, the rest.
+-- merchant_day_scores, anomaly_clusters, incidents, anomalies, forecasts, look_ahead, the rest.
 -- =====================================================================
 PRAGMA foreign_keys = ON;
 PRAGMA journal_mode = WAL;
@@ -244,9 +244,9 @@ CREATE TABLE merchant_day_scores (
     z_amount            REAL,
     z_rej               REAL,
     rej_delta           REAL,
-    rule_score          REAL NOT NULL,
+    rule_score          REAL,                  -- nullable (detector is One-Class SVM with no rule score)
     model_prob          REAL,
-    anomaly_score       REAL NOT NULL,         -- AI computes score = max(model_prob, rule_score), not the 0.5/0.5 average; continuous 0-1
+    anomaly_score       REAL NOT NULL,         -- AI score 0 to 1, 0.5 = flag threshold, not a probability
     is_anomaly          INTEGER NOT NULL,      -- score above threshold
     features_json       TEXT CHECK (features_json IS NULL OR json_valid(features_json)),
     PRIMARY KEY (merchant_id, date)
@@ -325,6 +325,7 @@ CREATE TABLE anomalies (
     recommended_action   TEXT,                                -- Specific recommended action, falls back to incident playbook
     confidence           TEXT NOT NULL CHECK (confidence IN ('high','medium','low')), -- Categorical confidence (high/medium/low)
     confidence_score     REAL,                                -- Numeric confidence score (0-1), in case CSV export requires a number
+    detector_agreement   TEXT CHECK (detector_agreement IS NULL OR detector_agreement IN ('both','one')), -- from AI export column confidence (high -> 'both', review -> 'one'); NOT the same as confidence computed from history length
     is_flagged           INTEGER NOT NULL,                    -- 0 = watch item (below threshold)
     incident_id          INTEGER REFERENCES incidents(id) ON DELETE SET NULL,
     cluster_id           INTEGER REFERENCES anomaly_clusters(id) ON DELETE SET NULL,
@@ -386,6 +387,30 @@ CREATE TABLE forecasts (
     CHECK ((scope = 'network' AND merchant_id IS NULL) OR (scope = 'merchant' AND merchant_id IS NOT NULL))
 );
 CREATE UNIQUE INDEX ux_forecast ON forecasts (scope, COALESCE(merchant_id,''), metric, date);
+
+-- Weak early-warning signal, shown as a "watch list", not as incidents.
+CREATE TABLE look_ahead (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    scope           TEXT NOT NULL CHECK (scope IN ('network','merchant')),
+    merchant_id     TEXT REFERENCES merchants(merchant_id),
+    target          TEXT NOT NULL CHECK (target IN ('txn_count','amount')),
+    date            TEXT NOT NULL,
+    expected        REAL,
+    lower           REAL,
+    upper           REAL,
+    normal_low      REAL,
+    normal_high     REAL,
+    p_below_normal  REAL,
+    p_above_normal  REAL,
+    alert           TEXT NOT NULL DEFAULT 'none' CHECK (alert IN ('none','expected_drop','capacity_peak')),
+    alert_level     TEXT CHECK (alert_level IS NULL OR alert_level IN ('watch','likely')),
+    low_history     INTEGER NOT NULL DEFAULT 0,
+    message         TEXT,
+    generated_from  TEXT NOT NULL,
+    CHECK ((scope = 'network' AND merchant_id IS NULL) OR (scope = 'merchant' AND merchant_id IS NOT NULL))
+);
+CREATE UNIQUE INDEX ux_look_ahead ON look_ahead (scope, COALESCE(merchant_id,''), target, date);
+CREATE INDEX ix_look_ahead_alert ON look_ahead (alert, date);
 
 -- Holiday effects quantification (Section 13: Time-Context & Calendar Effects)
 CREATE TABLE holiday_effect (

@@ -4,5 +4,12 @@
   "SPIKE_DECLINED": "rejection_rise",
   "SPIKE_AMOUNT": "surge",
   "ATYPICAL_SURGE": "atypical",
-  "NORMAL": null
+  "NORMAL": null,
+  "simple": {
+    "declined": "rejection_rise",
+    "surge": "surge",
+    "run": "gradual_decline"
+  },
+  "separators": ["+", ",", "/", "&", " "],
+  "priority": ["interruption", "rejection_rise", "gradual_decline", "sudden_drop", "surge"]
 }

@@ -1,6 +1,7 @@
 import datetime
 import json
 import logging
+import re
 import sqlite3
 import subprocess
 from pathlib import Path
@@ -8,7 +9,11 @@ from typing import Any, Dict, List, Optional, Set, Tuple, Union
 
 import pandas as pd
 
+from pipeline.type_mapping import map_detector_type
+
 logger = logging.getLogger(__name__)
+
+_ANOMALY_ID_RE = re.compile(r"^(?:a_)?(\d+)$")
 
 PROHIBITED_CARD_COLUMNS = {"masked_pan", "pan", "card", "card_number"}
 
@@ -102,6 +107,7 @@ def load_all(
         "network_day": {"read": 0, "inserted": 0, "skipped": 0},
         "config": {"read": 0, "inserted": 0, "skipped": 0},
         "forecasts": {"read": 0, "inserted": 0, "skipped": 0, "skipped_by_metric": {}},
+        "look_ahead": {"read": 0, "inserted": 0, "skipped": 0},
         "anomalies": {"read": 0, "inserted": 0, "skipped": 0},
         "merchant_day_scores": {"read": 0, "inserted": 0, "skipped": 0},
         "pipeline_runs": {"read": 0, "inserted": 0, "skipped": 0},
@@ -122,11 +128,14 @@ def load_all(
         # 4. Load network_day
         _load_network_day(conn, export_dir, report)
 
-        # 5. Load config CSV
+        # 5. Load config CSV and ensure threshold key exists
         _load_config_csv(conn, export_dir, report)
 
         # 6. Load forecasts
         _load_forecasts(conn, export_dir, report)
+
+        # 6b. Load look_ahead (optional early-warning watch list)
+        _load_look_ahead(conn, export_dir, report)
 
         # 7. Load anomalies (loaded by default; enriched by pipeline.enrich)
         if should_load_anomalies:
@@ -138,6 +147,9 @@ def load_all(
         logger.info(
             "merchant_day_scores: SKIPPED (expected values stored in interim merchant_day_expected)."
         )
+
+        # 8b. Cross-check optional AI CSVs (merchants.csv, calendar.csv) - log only
+        _cross_check_optional_csvs(conn, export_dir)
 
         # 9. Record pipeline_runs
         _record_pipeline_run(conn, export_dir, started_at, should_load_anomalies, report)
@@ -191,11 +203,12 @@ def _load_merchants_and_calendar_and_merchant_day(
             sorted(ignored_md_cols),
         )
 
-    # Gather auxiliary merchant appearances from transactions_clean, forecasts, anomalies if present
+    # Gather auxiliary merchant appearances from transactions_clean, forecasts, look_ahead, anomalies if present
     other_merchants: Dict[str, str] = {}
     for other_name, cat_col in [
         ("transactions_clean.csv", "category"),
         ("forecasts.csv", None),
+        ("look_ahead.csv", None),
         ("anomalies.csv", None),
     ]:
         fpath = export_dir / other_name
@@ -494,11 +507,13 @@ def _load_transactions_clean(
 
         amt = _clean_float(r.get("amount"))
 
-        # Channel
-        ch = _clean_str(r.get("channel"))
-        if not ch:
+        # Channel (strip + lowercase)
+        raw_ch = _clean_str(r.get("channel"))
+        if not raw_ch:
             ch = "unknown"
             filled_channels += 1
+        else:
+            ch = raw_ch.lower()
 
         sg = str(r["status_group"]).strip()
         sr = _clean_str(r.get("status_raw"))
@@ -540,7 +555,8 @@ def _load_transactions_clean(
 
     report["transactions_clean"]["read"] = len(df_tx)
     report["transactions_clean"]["inserted"] = len(tx_records)
-    logger.info("Loaded %d transactions_clean rows.", len(tx_records))
+    distinct_tx_channels = sorted({rec[5] for rec in tx_records})
+    logger.info("Loaded %d transactions_clean rows. Distinct normalized channels: %s", len(tx_records), distinct_tx_channels)
 
 
 def _load_merchant_channel_day(
@@ -562,11 +578,13 @@ def _load_merchant_channel_day(
 
     records = []
     for _, r in df_mcd.iterrows():
+        raw_ch = _clean_str(r.get("channel"))
+        ch = raw_ch.lower() if raw_ch else "unknown"
         records.append(
             (
                 str(r["merchant_id"]).strip(),
                 _clean_date_str(r["date"]),
-                str(r["channel"]).strip(),
+                ch,
                 _clean_int(r["txn_count"]),
                 _clean_int(r["rejected_count"]),
                 _clean_float(r["amount"]),
@@ -584,7 +602,8 @@ def _load_merchant_channel_day(
 
     report["merchant_channel_day"]["read"] = len(df_mcd)
     report["merchant_channel_day"]["inserted"] = len(records)
-    logger.info("Loaded %d merchant_channel_day rows.", len(records))
+    distinct_mcd_channels = sorted({rec[2] for rec in records})
+    logger.info("Loaded %d merchant_channel_day rows. Distinct normalized channels: %s", len(records), distinct_mcd_channels)
 
 
 def _load_network_day(
@@ -638,57 +657,68 @@ def _load_config_csv(
     report: Dict[str, Any],
 ) -> None:
     cfg_file = export_dir / "config.csv"
-    if not cfg_file.exists():
-        logger.info("config.csv not present in %s; keeping seed configuration.", export_dir)
-        return
-
-    df_cfg = pd.read_csv(cfg_file)
-    _check_prohibited_columns(df_cfg, cfg_file)
-
-    req_cols = {"key", "value"}
-    missing = req_cols - set(df_cfg.columns)
-    if missing:
-        raise ValueError(f"config.csv missing required columns: {sorted(missing)}")
-
     cur = conn.cursor()
     cur.execute("SELECT key FROM config")
     existing_keys = {r[0] for r in cur.fetchall()}
 
-    read_count = len(df_cfg)
-    inserted_count = 0
-    skipped_count = 0
+    if not cfg_file.exists():
+        logger.info("config.csv not present in %s; keeping seed configuration.", export_dir)
+    else:
+        df_cfg = pd.read_csv(cfg_file)
+        _check_prohibited_columns(df_cfg, cfg_file)
 
-    for _, r in df_cfg.iterrows():
-        k = str(r["key"]).strip()
-        raw_val = r["value"]
+        req_cols = {"key", "value"}
+        missing = req_cols - set(df_cfg.columns)
+        if missing:
+            raise ValueError(f"config.csv missing required columns: {sorted(missing)}")
 
-        # Check JSON validity of value
-        is_json = False
-        val_str = ""
-        if pd.notna(raw_val):
-            val_str = str(raw_val).strip()
-            try:
-                json.loads(val_str)
-                is_json = True
-            except Exception:
-                is_json = False
+        read_count = len(df_cfg)
+        inserted_count = 0
+        skipped_count = 0
 
-        if not is_json:
-            logger.warning("config.csv: key '%s' has non-JSON value. Wrapping in json.dumps.", k)
-            val_str = json.dumps(val_str)
+        for _, r in df_cfg.iterrows():
+            k = str(r["key"]).strip()
+            raw_val = r["value"]
 
-        if k in existing_keys:
-            logger.warning("config.csv collision: key '%s' already exists in seed. Keeping seed value.", k)
-            skipped_count += 1
-        else:
-            cur.execute("INSERT INTO config (key, value, description) VALUES (?, ?, NULL)", (k, val_str))
-            existing_keys.add(k)
-            inserted_count += 1
+            # Check JSON validity of value
+            is_json = False
+            val_str = ""
+            if pd.notna(raw_val):
+                val_str = str(raw_val).strip()
+                try:
+                    json.loads(val_str)
+                    is_json = True
+                except Exception:
+                    is_json = False
 
-    report["config"]["read"] = read_count
-    report["config"]["inserted"] = inserted_count
-    report["config"]["skipped"] = skipped_count
-    logger.info("Config CSV processed: %d read, %d inserted, %d skipped.", read_count, inserted_count, skipped_count)
+            if not is_json:
+                logger.warning("config.csv: key '%s' has non-JSON value. Wrapping in json.dumps.", k)
+                val_str = json.dumps(val_str)
+
+            if k in existing_keys:
+                logger.warning("config.csv collision: key '%s' already exists in seed. Keeping seed value.", k)
+                skipped_count += 1
+            else:
+                cur.execute("INSERT INTO config (key, value, description) VALUES (?, ?, NULL)", (k, val_str))
+                existing_keys.add(k)
+                inserted_count += 1
+
+        report["config"]["read"] = read_count
+        report["config"]["inserted"] = inserted_count
+        report["config"]["skipped"] = skipped_count
+        logger.info("Config CSV processed: %d read, %d inserted, %d skipped.", read_count, inserted_count, skipped_count)
+
+    # Ensure threshold key exists (from AI config.csv if present, otherwise default 0.5)
+    if "threshold" not in existing_keys:
+        cur.execute(
+            "INSERT INTO config (key, value, description) VALUES (?, ?, ?)",
+            (
+                "threshold",
+                "0.5",
+                "AI score scale: 0.5 is the flag threshold (source: AI DATABASE_GUIDE section 4, anomalies.score)",
+            ),
+        )
+        logger.info("Inserted default config key 'threshold' = 0.5 (AI score scale).")
 
 
 def _load_forecasts(
@@ -779,6 +809,135 @@ def _load_forecasts(
     logger.info("Loaded %d forecasts rows (%d skipped).", len(records), skipped_count)
 
 
+def _load_look_ahead(
+    conn: sqlite3.Connection,
+    export_dir: Path,
+    report: Dict[str, Any],
+) -> None:
+    la_file = export_dir / "look_ahead.csv"
+    if not la_file.exists():
+        logger.info("look_ahead.csv not present in %s; skipping look_ahead load.", export_dir)
+        return
+
+    df_la = pd.read_csv(la_file)
+    _check_prohibited_columns(df_la, la_file)
+
+    req_cols = {"scope", "target", "date", "alert", "generated_from"}
+    missing = req_cols - set(df_la.columns)
+    if missing:
+        raise ValueError(f"look_ahead.csv missing required columns: {sorted(missing)}")
+
+    target_map = {
+        "transaction_count": "txn_count",
+        "total_amount": "amount",
+    }
+    valid_alerts = {"none", "expected_drop", "capacity_peak"}
+    valid_alert_levels = {"watch", "likely"}
+
+    cur = conn.cursor()
+    cur.execute("SELECT merchant_id FROM merchants")
+    valid_merchants = {r[0] for r in cur.fetchall()}
+
+    records = []
+    skipped_count = 0
+
+    for _, r in df_la.iterrows():
+        raw_target = str(r["target"]).strip()
+        if raw_target not in target_map:
+            raise ValueError(
+                f"look_ahead.csv invalid target '{raw_target}'. Expected one of {sorted(target_map.keys())}"
+            )
+        target = target_map[raw_target]
+
+        scope = str(r["scope"]).strip()
+        m_id = _clean_str(r.get("merchant_id"))
+        if scope == "network":
+            m_id = None
+        elif scope == "merchant":
+            if not m_id:
+                raise ValueError("look_ahead.csv: merchant_id is required when scope='merchant'")
+            if m_id not in valid_merchants:
+                skipped_count += 1
+                continue
+        else:
+            raise ValueError(f"look_ahead.csv invalid scope '{scope}'")
+
+        alert = _clean_str(r.get("alert")) or "none"
+        if alert not in valid_alerts:
+            raise ValueError(
+                f"look_ahead.csv invalid alert '{alert}'. Expected one of {sorted(valid_alerts)}"
+            )
+
+        alert_level = _clean_str(r.get("alert_level"))
+        if alert_level is not None and alert_level not in valid_alert_levels:
+            raise ValueError(
+                f"look_ahead.csv invalid alert_level '{alert_level}'. Expected one of {sorted(valid_alert_levels)}"
+            )
+
+        d_str = _clean_date_str(r["date"])
+        expected = _clean_float(r.get("expected"))
+        lower = _clean_float(r.get("lower"))
+        upper = _clean_float(r.get("upper"))
+        normal_low = _clean_float(r.get("normal_low"))
+        normal_high = _clean_float(r.get("normal_high"))
+        p_below = _clean_float(r.get("p_below_normal"))
+        p_above = _clean_float(r.get("p_above_normal"))
+        low_hist = _clean_int(r.get("low_history")) or 0
+        message = _clean_str(r.get("message"))
+        gen_from = _clean_date_str(r["generated_from"])
+
+        records.append(
+            (
+                scope,
+                m_id,
+                target,
+                d_str,
+                expected,
+                lower,
+                upper,
+                normal_low,
+                normal_high,
+                p_below,
+                p_above,
+                alert,
+                alert_level,
+                low_hist,
+                message,
+                gen_from,
+            )
+        )
+
+    insert_sql = """
+        INSERT INTO look_ahead (
+            scope, merchant_id, target, date, expected, lower, upper,
+            normal_low, normal_high, p_below_normal, p_above_normal,
+            alert, alert_level, low_history, message, generated_from
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """
+    for chunk in _chunked(records):
+        cur.executemany(insert_sql, chunk)
+
+    report["look_ahead"]["read"] = len(df_la)
+    report["look_ahead"]["inserted"] = len(records)
+    report["look_ahead"]["skipped"] = skipped_count
+    if skipped_count > 0:
+        logger.warning("look_ahead.csv: Skipped %d rows due to unknown merchant.", skipped_count)
+    logger.info("Loaded %d look_ahead rows (%d skipped).", len(records), skipped_count)
+
+
+def _parse_anomaly_id(raw_val: Any) -> int:
+    if pd.isna(raw_val):
+        raise ValueError("Missing anomaly id in anomalies.csv")
+    s = str(raw_val).strip()
+    m = _ANOMALY_ID_RE.match(s)
+    if not m:
+        raise ValueError(f"Invalid anomaly id '{s}' in anomalies.csv (expected 'a_<digits>' or plain digits)")
+    num = int(m.group(1))
+    if num <= 0:
+        raise ValueError(f"Anomaly id must be positive, got '{s}'")
+    return num
+
+
 def _load_anomalies_stub(
     conn: sqlite3.Connection,
     export_dir: Path,
@@ -789,7 +948,7 @@ def _load_anomalies_stub(
 
     an_file = export_dir / "anomalies.csv"
     if not an_file.exists():
-        logger.info("anomalies.csv not present in %s; skipping stub load.", export_dir)
+        logger.info("anomalies.csv not present in %s; skipping anomalies load.", export_dir)
         return
 
     df_an = pd.read_csv(an_file)
@@ -800,42 +959,67 @@ def _load_anomalies_stub(
     if missing:
         raise ValueError(f"anomalies.csv missing required columns: {sorted(missing)}")
 
-    # Load canonical type map
-    map_path = Path(anomaly_type_map_path) if anomaly_type_map_path else Path(__file__).resolve().parents[2] / "config" / "anomaly_type_map.json"
-    if not map_path.exists():
-        raise FileNotFoundError(f"Anomaly type map file not found: {map_path}")
+    # Print/log DISTINCT raw type values with counts before mapping
+    raw_type_counts = df_an["type"].astype(str).str.strip().value_counts().to_dict()
+    logger.info("anomalies.csv distinct raw types (with counts): %s", raw_type_counts)
 
-    with open(map_path, "r", encoding="utf-8") as f:
-        type_map: Dict[str, Optional[str]] = json.load(f)
+    # Pre-fetch merchant_day (zero_day, txn_count) for contextual type mapping
+    cur = conn.cursor()
+    cur.execute("SELECT merchant_id, date, zero_day, txn_count FROM merchant_day")
+    md_ctx_map: Dict[Tuple[str, str], Tuple[int, int]] = {
+        (r[0], r[1]): (int(r[2] or 0), int(r[3] or 0)) for r in cur.fetchall()
+    }
 
-    # Check for unmapped raw types
+    # Parse IDs, check duplicates, map types, and map detector_agreement
+    seen_ids: Set[int] = set()
     unmapped_counts: Dict[str, int] = {}
-    for _, r in df_an.iterrows():
-        raw_t = str(r["type"]).strip()
-        if raw_t not in type_map or type_map[raw_t] is None:
-            unmapped_counts[raw_t] = unmapped_counts.get(raw_t, 0) + 1
-
-    if unmapped_counts:
-        lines = [f"  '{k}': {v} rows" for k, v in unmapped_counts.items()]
-        raise ValueError(
-            "Unmapped raw anomaly detector types found in anomalies.csv:\n"
-            + "\n".join(lines)
-            + "\nPlease add mapping entries for these types to config/anomaly_type_map.json."
-        )
-
+    unexpected_conf_vals: Dict[str, int] = {}
+    mapped_type_counts: Dict[str, int] = {}
     records = []
+
     for _, r in df_an.iterrows():
-        a_id = _clean_int(r["id"])
+        a_id = _parse_anomaly_id(r["id"])
+        if a_id in seen_ids:
+            raise ValueError(f"Duplicate parsed anomaly id {a_id} in anomalies.csv")
+        seen_ids.add(a_id)
+
         m_id = str(r["merchant_id"]).strip()
         d_str = _clean_date_str(r["date"])
         score = _clean_float(r["score"])
         raw_type = str(r["type"]).strip()
-        canonical_type = type_map[raw_type]
+        ratio = _clean_float(r.get("ratio"))
+
+        zero_day, txn_count = md_ctx_map.get((m_id, d_str), (0, 0))
+        try:
+            canonical_type = map_detector_type(
+                raw_type, ratio=ratio, zero_day=zero_day, txn_count=txn_count
+            )
+        except ValueError:
+            unmapped_counts[raw_type] = unmapped_counts.get(raw_type, 0) + 1
+            continue
+
+        mapped_type_counts[f"{raw_type} -> {canonical_type}"] = (
+            mapped_type_counts.get(f"{raw_type} -> {canonical_type}", 0) + 1
+        )
+
+        # Map CSV confidence ('high' -> 'both', 'review' -> 'one') to detector_agreement
+        # NEVER copy CSV confidence into anomalies.confidence
+        raw_conf = _clean_str(r.get("confidence"))
+        if raw_conf is None:
+            det_agreement = None
+        else:
+            low_conf = raw_conf.lower()
+            if low_conf == "high":
+                det_agreement = "both"
+            elif low_conf == "review":
+                det_agreement = "one"
+            else:
+                det_agreement = None
+                unexpected_conf_vals[raw_conf] = unexpected_conf_vals.get(raw_conf, 0) + 1
 
         ind = _clean_str(r.get("indicator"))
         obs = _clean_float(r.get("observed"))
         exp = _clean_float(r.get("expected"))
-        ratio = _clean_float(r.get("ratio"))
 
         # factors_json validation
         factors_json = None
@@ -857,7 +1041,7 @@ def _load_anomalies_stub(
                 m_id,
                 d_str,
                 score,
-                "Medium",         # level stub
+                "Medium",         # level stub (computed by enrich)
                 canonical_type,
                 raw_type,         # detector_type
                 ind,
@@ -872,14 +1056,15 @@ def _load_anomalies_stub(
                 factors_json,
                 expl,
                 None,             # recommended_action
-                "low",            # confidence stub
+                "low",            # confidence stub (computed by enrich from history length)
                 None,             # confidence_score
+                det_agreement,    # detector_agreement
                 is_flg,
                 None,             # incident_id
                 None,             # cluster_id
                 0,                # holiday_window
                 0,                # holiday_related
-                None,             # month_bucket
+                None,             # month_bucket (derived by enrich from calendar, CSV ignored)
                 None,             # day_type
                 None,             # duration_days
                 None,             # dominant_channel
@@ -887,16 +1072,31 @@ def _load_anomalies_stub(
             )
         )
 
-    cur = conn.cursor()
+    if unmapped_counts:
+        lines = [f"  '{k}': {v} rows" for k, v in unmapped_counts.items()]
+        raise ValueError(
+            "Unmapped raw anomaly detector types found in anomalies.csv:\n"
+            + "\n".join(lines)
+            + "\nPlease add mapping entries for these types to config/anomaly_type_map.json."
+        )
+
+    if unexpected_conf_vals:
+        logger.warning(
+            "anomalies.csv: unexpected 'confidence' values mapped to detector_agreement=NULL: %s",
+            unexpected_conf_vals,
+        )
+
+    logger.info("anomalies.csv type mapping summary: %s", mapped_type_counts)
+
     insert_sql = """
         INSERT INTO anomalies (
             id, merchant_id, date, score, level, type, detector_type, indicator, observed, expected,
             ratio, change_pct, impact_dzd, impact_txn, impact_method, episode_start, factors_json,
-            explanation, recommended_action, confidence, confidence_score, is_flagged, incident_id,
+            explanation, recommended_action, confidence, confidence_score, detector_agreement, is_flagged, incident_id,
             cluster_id, holiday_window, holiday_related, month_bucket, day_type, duration_days,
             dominant_channel, peer_share_deviating
         ) VALUES (
-            ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+            ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
         )
     """
     for chunk in _chunked(records):
@@ -904,7 +1104,67 @@ def _load_anomalies_stub(
 
     report["anomalies"]["read"] = len(df_an)
     report["anomalies"]["inserted"] = len(records)
-    logger.info("Loaded %d stubbed anomalies.", len(records))
+    logger.info("Loaded %d anomalies.", len(records))
+
+
+def _cross_check_optional_csvs(conn: sqlite3.Connection, export_dir: Path) -> None:
+    """Log-only cross-checks against optional merchants.csv and calendar.csv."""
+    cur = conn.cursor()
+
+    merchants_csv = export_dir / "merchants.csv"
+    if merchants_csv.exists():
+        try:
+            df_m = pd.read_csv(merchants_csv)
+            _check_prohibited_columns(df_m, merchants_csv)
+            if "merchant_id" in df_m.columns:
+                cur.execute("SELECT merchant_id, is_new FROM merchants")
+                db_m = {str(r[0]): int(r[1]) for r in cur.fetchall()}
+                csv_ids = {str(x).strip() for x in df_m["merchant_id"].dropna()}
+                extra_in_csv = sorted(csv_ids - set(db_m.keys()))
+                missing_in_csv = sorted(set(db_m.keys()) - csv_ids)
+                is_new_diff = 0
+                if "history_days" in df_m.columns:
+                    for _, r in df_m.iterrows():
+                        mid = str(r["merchant_id"]).strip()
+                        if mid in db_m and pd.notna(r["history_days"]):
+                            ai_is_new = 1 if float(r["history_days"]) < 14 else 0
+                            if ai_is_new != db_m[mid]:
+                                is_new_diff += 1
+                logger.info(
+                    "Cross-check merchants.csv: extra_in_csv=%d, missing_in_csv=%d, is_new_mismatches=%d",
+                    len(extra_in_csv),
+                    len(missing_in_csv),
+                    is_new_diff,
+                )
+        except Exception as exc:
+            logger.warning("Cross-check merchants.csv failed (non-fatal): %s", exc)
+
+    calendar_csv = export_dir / "calendar.csv"
+    if calendar_csv.exists():
+        try:
+            df_c = pd.read_csv(calendar_csv)
+            _check_prohibited_columns(df_c, calendar_csv)
+            if "date" in df_c.columns:
+                cur.execute("SELECT date, weekday, day_type FROM calendar")
+                db_cal = {str(r[0]): (int(r[1]), str(r[2])) for r in cur.fetchall()}
+                wd_diff = 0
+                dt_diff = 0
+                for _, r in df_c.iterrows():
+                    d_str = _clean_date_str(r["date"])
+                    if d_str in db_cal:
+                        if "weekday" in df_c.columns and pd.notna(r["weekday"]):
+                            if int(r["weekday"]) != db_cal[d_str][0]:
+                                wd_diff += 1
+                        if "day_type" in df_c.columns and pd.notna(r["day_type"]):
+                            if str(r["day_type"]).strip() != db_cal[d_str][1]:
+                                dt_diff += 1
+                logger.info(
+                    "Cross-check calendar.csv: weekday_mismatches=%d, day_type_mismatches=%d",
+                    wd_diff,
+                    dt_diff,
+                )
+        except Exception as exc:
+            logger.warning("Cross-check calendar.csv failed (non-fatal): %s", exc)
 
 
 def _record_pipeline_run(
@@ -940,13 +1200,22 @@ def _record_pipeline_run(
         "stub_anomalies": bool(stub_anomalies),
     }
 
+    cur.execute("SELECT value FROM config WHERE key = 'threshold'")
+    thr_row = cur.fetchone()
+    threshold_val = None
+    if thr_row and thr_row[0] is not None:
+        try:
+            threshold_val = float(json.loads(thr_row[0]))
+        except Exception:
+            threshold_val = None
+
     cur.execute(
         """
         INSERT INTO pipeline_runs (
             started_at, finished_at, git_commit, data_as_of, threshold, params_json
         ) VALUES (?, ?, ?, ?, ?, ?)
         """,
-        (started_at, finished_at, git_commit, data_as_of, None, json.dumps(params)),
+        (started_at, finished_at, git_commit, data_as_of, threshold_val, json.dumps(params)),
     )
     report["pipeline_runs"]["inserted"] = 1
     logger.info("pipeline_runs record created (data_as_of=%s, git_commit=%s).", data_as_of, git_commit)
@@ -985,6 +1254,7 @@ def verify(
         "network_day",
         "config",
         "forecasts",
+        "look_ahead",
     ]:
         if table_name in report and report[table_name]["read"] > 0:
             read_count = report[table_name]["read"]
@@ -1073,10 +1343,23 @@ def verify(
                 f"Engine verification failed: incident impact sum ({inc_impact_sum}) != anomaly impact sum ({an_impact_sum})"
             )
 
-    # 6. Log merchant_day counts by split and merchant count
+    # 6. Log merchant_day counts by split, anomaly level distribution, look_ahead alerts, and merchant count
     cur.execute("SELECT COUNT(*) FROM merchants")
     n_merchants = cur.fetchone()[0]
 
     cur.execute("SELECT split, COUNT(*) FROM merchant_day GROUP BY split")
     split_counts = dict(cur.fetchall())
-    logger.info("Data verification passed: %d merchants, merchant_day splits: %s", n_merchants, split_counts)
+
+    cur.execute("SELECT level, COUNT(*) FROM anomalies WHERE is_flagged = 1 GROUP BY level")
+    level_counts = dict(cur.fetchall())
+
+    cur.execute("SELECT alert, COUNT(*) FROM look_ahead GROUP BY alert")
+    la_alert_counts = dict(cur.fetchall())
+
+    logger.info(
+        "Data verification passed: %d merchants, merchant_day splits: %s, flagged anomaly levels: %s, look_ahead alerts: %s",
+        n_merchants,
+        split_counts,
+        level_counts,
+        la_alert_counts,
+    )
