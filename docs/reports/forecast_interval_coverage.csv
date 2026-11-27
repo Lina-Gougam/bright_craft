@@ -1,0 +1,7 @@
+target,level,method,coverage_%,points
+transaction_count,merchant,gbm_global,74.28571428571429,700
+transaction_count,network,ar_ridge,75.0,20
+total_amount,merchant,gbm_global,75.42857142857143,700
+total_amount,network,ar_ridge,65.0,20
+rejection_rate,merchant,holt_damped,79.24528301886792,689
+rejection_rate,network,mean_all,75.0,20
