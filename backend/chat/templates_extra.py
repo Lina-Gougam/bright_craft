@@ -11,6 +11,7 @@ from typing import Any, Callable
 
 from chat.guard import PrintedNumber
 from chat.refusals import get_refusal_message
+from chat.templates import format_readable_date
 from chat.tools import ToolResult
 
 Rendered = tuple[str, list[PrintedNumber]]
@@ -66,14 +67,15 @@ def render_list_anomalies(result: ToolResult, language: str = "en") -> Rendered:
     lines = [head]
     for it in d["items"]:
         nums.append(PrintedNumber(float(it["impact_dzd"])))
+        d_txt = format_readable_date(it["date"], language)
         if language == "en":
             lines.append(
-                f"- {it['merchant_id']} on {it['date']}: {_label('en', it['type'])} "
+                f"- {it['merchant_id']} on {d_txt}: {_label('en', it['type'])} "
                 f"({it['level']}), impact {_n(it['impact_dzd'])} DZD"
             )
         else:
             lines.append(
-                f"- {it['merchant_id']} le {it['date']} : {_label('fr', it['type'])} "
+                f"- {it['merchant_id']} le {d_txt} : {_label('fr', it['type'])} "
                 f"({it['level']}), impact {_n(it['impact_dzd'])} DZD"
             )
     return "\n".join(lines), nums
@@ -91,10 +93,14 @@ def render_what_changed(result: ToolResult, language: str = "en") -> Rendered:
         )
     ]
     dr = DIRECTION[language]
+    this_start = format_readable_date(d["this_start"], language)
+    this_end = format_readable_date(d["this_end"], language)
+    prev_start = format_readable_date(d["prev_start"], language)
+    prev_end = format_readable_date(d["prev_end"], language)
     if language == "en":
         text = (
-            f"From {d['this_start']} to {d['this_end']} compared with {d['prev_start']} to "
-            f"{d['prev_end']} ({d['window_days']} days each): transactions are "
+            f"From {this_start} to {this_end} compared with {prev_start} to "
+            f"{prev_end} ({d['window_days']} days each): transactions are "
             f"{dr[d['txn_direction']]} {_p(d['txn_change_pct'])}% ({_n(d['txn_this'])} vs "
             f"{_n(d['txn_prev'])}), amount is {dr[d['amount_direction']]} "
             f"{_p(d['amount_change_pct'])}%, and the rejection rate is {_p(d['rej_this_pct'])}% "
@@ -102,8 +108,8 @@ def render_what_changed(result: ToolResult, language: str = "en") -> Rendered:
         )
     else:
         text = (
-            f"Du {d['this_start']} au {d['this_end']} par rapport au {d['prev_start']} au "
-            f"{d['prev_end']} ({d['window_days']} jours chacun) : les transactions sont "
+            f"Du {this_start} au {this_end} par rapport au {prev_start} au "
+            f"{prev_end} ({d['window_days']} jours chacun) : les transactions sont "
             f"{dr[d['txn_direction']]} de {_p(d['txn_change_pct'])}% ({_n(d['txn_this'])} contre "
             f"{_n(d['txn_prev'])}), le montant est {dr[d['amount_direction']]} de "
             f"{_p(d['amount_change_pct'])}%, et le taux de refus est de {_p(d['rej_this_pct'])}% "
@@ -118,10 +124,12 @@ def render_forecast_summary(result: ToolResult, language: str = "en") -> Rendere
     d = result.data
     nums = [PrintedNumber(float(d["count"]))]
     if d["count"] == 0:
+        s_txt = format_readable_date(d["start_date"], language) if d.get("start_date") else ""
+        e_txt = format_readable_date(d["end_date"], language) if d.get("end_date") else ""
         text = (
-            f"No expected drops between {d['start_date']} and {d['end_date']}."
+            f"No expected drops between {s_txt} and {e_txt}."
             if language == "en"
-            else f"Aucune baisse attendue entre le {d['start_date']} et le {d['end_date']}."
+            else f"Aucune baisse attendue entre le {s_txt} et le {e_txt}."
         )
         return text, nums
     head = (
@@ -134,8 +142,9 @@ def render_forecast_summary(result: ToolResult, language: str = "en") -> Rendere
         level = it.get("alert_level") or "watch"
         if language == "fr":
             level = {"likely": "probable", "watch": "à surveiller"}.get(level, level)
+        d_txt = format_readable_date(it["date"], language)
         lines.append(
-            f"- {it['merchant_id']} ({it['date']}), {level}"
+            f"- {it['merchant_id']} ({d_txt}), {level}"
         )
     return "\n".join(lines), nums
 
@@ -160,10 +169,12 @@ def render_compare_merchants(result: ToolResult, language: str = "en") -> Render
         )
     else:
         who_b = d["b_id"]
+    w_start = format_readable_date(d["window_start"], language)
+    w_end = format_readable_date(d["window_end"], language)
     period = (
-        f"from {d['window_start']} to {d['window_end']}"
+        f"from {w_start} to {w_end}"
         if en
-        else f"du {d['window_start']} au {d['window_end']}"
+        else f"du {w_start} au {w_end}"
     )
     if en:
         text = (

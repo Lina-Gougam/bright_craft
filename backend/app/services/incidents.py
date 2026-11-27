@@ -315,6 +315,7 @@ def list_incidents(
     incident_type: Optional[str] = None,
     status: Optional[str] = None,
     merchant: Optional[str] = None,
+    category: Optional[str] = None,
     date_from: Optional[str] = None,
     date_to: Optional[str] = None,
     date_as_of: Optional[str] = None,
@@ -363,6 +364,14 @@ def list_incidents(
 
     resolved_as_of, all_incs = incidents_as_of(session, date_as_of)
 
+    category_merchants: Optional[set[str]] = None
+    if category is not None:
+        cat_rows = session.execute(
+            text("SELECT merchant_id FROM merchants WHERE LOWER(category) = LOWER(:cat)"),
+            {"cat": category},
+        ).fetchall()
+        category_merchants = {str(r[0]) for r in cat_rows}
+
     # Apply non-level, non-status filters
     base_filtered: List[Dict[str, Any]] = []
     for inc in all_incs:
@@ -372,6 +381,13 @@ def list_incidents(
             continue
         if merchant is not None and merchant not in inc["merchants"]:
             continue
+        if category_merchants is not None:
+            shared_match = (
+                inc.get("scope") == "category_wide"
+                and (inc.get("shared_factor") or "").lower() == category.lower()
+            )
+            if not shared_match and not any(m in category_merchants for m in inc["merchants"]):
+                continue
         if date_from is not None and inc["end_date"] < date_from:
             continue
         if date_to is not None and inc["start_date"] > date_to:

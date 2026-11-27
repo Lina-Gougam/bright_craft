@@ -72,6 +72,18 @@ def render_top_incidents(result: ToolResult, language: str = "en") -> tuple[str,
     tracker = NumberTracker()
     items = result.data if isinstance(result.data, list) else []
     if result.empty or not items:
+        cat = (
+            result.evidence[0].get("fields", {}).get("category")
+            if result.evidence and isinstance(result.evidence[0], dict)
+            else None
+        )
+        if cat:
+            return (
+                f"Aucun incident correspondant n'a été trouvé pour {cat}."
+                if language == "fr"
+                else f"No matching incidents were found for {cat}.",
+                tracker.printed,
+            )
         return (
             "Aucun incident ne correspond à cette sélection."
             if language == "fr"
@@ -116,8 +128,67 @@ def render_top_incidents(result: ToolResult, language: str = "en") -> tuple[str,
     return heading + " ".join(lines), tracker.printed
 
 
+def _explain_deviation_sentence(
+    tracker: NumberTracker,
+    pct: float | None,
+    observed: float,
+    expected: float,
+    language: str,
+) -> str:
+    if pct is None:
+        if expected == 0:
+            return ""
+        pct = round((observed - expected) / expected * 100.0, 1)
+    abs_pct = abs(float(pct))
+    pct_str = tracker.float_val(abs_pct)
+    if language == "fr":
+        direction = "au-dessus du niveau habituel" if pct > 0 else "en dessous du niveau habituel"
+        return f" Cela représente {pct_str}% {direction}."
+    direction = "above normal" if pct > 0 else "below normal"
+    return f" That is {pct_str}% {direction}."
+
+
 def render_explain_anomaly(result: ToolResult, language: str = "en") -> tuple[str, list[PrintedNumber]]:
     tracker = NumberTracker()
+    if result.empty and isinstance(result.data, dict) and result.note == "missing_anomaly_on_date":
+        merchant_id = result.data["merchant_id"]
+        req_date = result.data.get("requested_date")
+        latest_date = result.data.get("latest_anomaly_date")
+        if language == "fr":
+            if req_date and latest_date:
+                req_txt = format_readable_date(req_date, "fr").rstrip(".")
+                lat_txt = format_readable_date(latest_date, "fr").rstrip(".")
+                return (
+                    f"Aucune anomalie n'a été trouvée pour {merchant_id} le {req_txt}. "
+                    f"La dernière anomalie enregistrée pour {merchant_id} date du {lat_txt}.",
+                    tracker.printed,
+                )
+            if req_date:
+                req_txt = format_readable_date(req_date, "fr").rstrip(".")
+                return (
+                    f"Aucune anomalie n'a été trouvée pour {merchant_id} le {req_txt}, "
+                    "et aucune anomalie précédente n'est enregistrée pour ce commerçant.",
+                    tracker.printed,
+                )
+            return f"Aucune anomalie n'est enregistrée pour {merchant_id}.", tracker.printed
+
+        if req_date and latest_date:
+            req_txt = format_readable_date(req_date, "en")
+            lat_txt = format_readable_date(latest_date, "en")
+            return (
+                f"No anomaly was found for {merchant_id} on {req_txt}. "
+                f"The most recent anomaly for {merchant_id} was on {lat_txt}.",
+                tracker.printed,
+            )
+        if req_date:
+            req_txt = format_readable_date(req_date, "en")
+            return (
+                f"No anomaly was found for {merchant_id} on {req_txt}, "
+                "and no previous anomaly is recorded for this merchant.",
+                tracker.printed,
+            )
+        return f"No anomaly is recorded for {merchant_id}.", tracker.printed
+
     items = result.data if isinstance(result.data, list) else []
     if result.empty or not items:
         return (
@@ -126,57 +197,90 @@ def render_explain_anomaly(result: ToolResult, language: str = "en") -> tuple[st
             else "No anomaly record was found for that selection.",
             tracker.printed,
         )
+
+    rate_indicators = {"declined share", "rejection_rate"}
+    amount_indicators = {"dzd (median amount)", "total_amount", "amount", "amount in 5 days"}
+    indicators_en = {
+        "transaction_count": "transactions",
+        "txn_count": "transactions",
+        "transactions": "transactions",
+        "transactions in 5 days": "transactions over 5 days",
+        "transactions in the low run": "transactions over recent days",
+        "total_amount": "transaction amount",
+        "amount": "transaction amount",
+        "dzd (median amount)": "typical transaction amount",
+        "amount in 5 days": "transaction amount over 5 days",
+        "rejection_rate": "declined transactions",
+        "declined share": "declined transactions",
+    }
+    indicators_fr = {
+        "transaction_count": "transactions",
+        "txn_count": "transactions",
+        "transactions": "transactions",
+        "transactions in 5 days": "transactions sur 5 jours",
+        "transactions in the low run": "transactions sur les derniers jours",
+        "total_amount": "montant des transactions",
+        "amount": "montant des transactions",
+        "dzd (median amount)": "montant médian par transaction",
+        "amount in 5 days": "montant des transactions sur 5 jours",
+        "rejection_rate": "de transactions refusées",
+        "declined share": "de transactions refusées",
+    }
+
     sentences = []
     for item in items:
         merchant = item["merchant"]["id"]
-        anomaly_id = item["id"]
         category = item["merchant"].get("category") or ""
-        indicator_key = item.get("indicator")
-        indicators_en = {
-            "transaction_count": "transactions",
-            "txn_count": "transactions",
-            "transactions in 5 days": "transactions over the measured period",
-            "total_amount": "transaction amount",
-            "amount": "transaction amount",
-            "amount in 5 days": "amount over the measured period",
-            "rejection_rate": "declined transaction rate",
-        }
-        indicators_fr = {
-            "transaction_count": "transactions",
-            "txn_count": "transactions",
-            "transactions in 5 days": "transactions sur la période observée",
-            "total_amount": "montant des transactions",
-            "amount": "montant des transactions",
-            "amount in 5 days": "montant sur la période observée",
-            "rejection_rate": "taux de refus",
-        }
+        who = f"{merchant} ({category})" if category else merchant
+        ind_raw = item.get("indicator") or ""
+        ind_key = ind_raw.lower().strip()
         indicator = (indicators_fr if language == "fr" else indicators_en).get(
-            indicator_key, "activité" if language == "fr" else "activity"
+            ind_key,
+            "d'activité" if language == "fr" else "activity",
         )
         impact = tracker.money(item.get("impact_dzd", 0))
         date_text = format_readable_date(item["date"], language)
         observed_value = item.get("observed")
         expected_value = item.get("expected")
+        change_pct = item.get("change_pct")
+
         if observed_value is not None and expected_value is not None:
-            observed = tracker.float_val(observed_value)
-            expected = tracker.float_val(expected_value)
-            direction_fr = "au-dessus du niveau habituel" if observed_value > expected_value else "en dessous du niveau habituel"
-            direction_en = "above normal" if observed_value > expected_value else "below normal"
-            measure_fr = f"{observed} {indicator} le {date_text}, contre environ {expected} un jour habituel, {direction_fr}"
-            measure_en = f"{observed} {indicator} on {date_text}, against about {expected} on a usual day, {direction_en}"
-        else:
-            measure_fr = f"une activité inhabituelle le {date_text}"
-            measure_en = f"an unusual activity pattern on {date_text}"
-        if language == "fr":
-            sentences.append(
-                f"Anomalie {anomaly_id} : {merchant} présente {measure_fr}. "
-                f"Impact estimé : environ {impact}."
+            if ind_key in rate_indicators:
+                obs_str = tracker.percent(observed_value)
+                exp_str = tracker.percent(expected_value)
+            elif ind_key in amount_indicators:
+                obs_str = tracker.money(observed_value)
+                exp_str = tracker.money(expected_value)
+            else:
+                obs_str = tracker.float_val(observed_value)
+                exp_str = tracker.float_val(expected_value)
+
+            dev_sentence = _explain_deviation_sentence(
+                tracker, change_pct, float(observed_value), float(expected_value), language
             )
+            if language == "fr":
+                sentences.append(
+                    f"{who} a enregistré {obs_str} {indicator} le {date_text}, "
+                    f"contre environ {exp_str} un jour habituel.{dev_sentence} "
+                    f"Impact estimé : {impact}."
+                )
+            else:
+                sentences.append(
+                    f"{who} had {obs_str} {indicator} on {date_text}, "
+                    f"against about {exp_str} on a usual day.{dev_sentence} "
+                    f"Estimated impact: {impact}."
+                )
         else:
-            sentences.append(
-                f"Anomaly {anomaly_id}: {merchant} ({category}) shows {measure_en}. "
-                f"Estimated impact: about {impact}."
-            )
+            if language == "fr":
+                sentences.append(
+                    f"{who} a présenté une activité inhabituelle le {date_text}. "
+                    f"Impact estimé : {impact}."
+                )
+            else:
+                sentences.append(
+                    f"{who} had an unusual activity pattern on {date_text}. "
+                    f"Estimated impact: {impact}."
+                )
     return " ".join(sentences), tracker.printed
 
 
@@ -190,6 +294,13 @@ def render_merchant_status(result: ToolResult, language: str = "en") -> tuple[st
                 else "Please specify a merchant ID.",
                 tracker.printed,
             )
+        if result.note == "unknown_merchant":
+            return (
+                "Je n'ai pas de commerçant avec cet identifiant."
+                if language == "fr"
+                else "I do not have a merchant with that ID.",
+                tracker.printed,
+            )
         return (
             "Aucune donnée de statut n'est disponible."
             if language == "fr"
@@ -199,26 +310,133 @@ def render_merchant_status(result: ToolResult, language: str = "en") -> tuple[st
     data = result.data
     score = data.get("health_score")
     score_text = tracker.float_val(score) if score is not None else None
-    count = tracker.int_val(data.get("active_anomaly_count", 0))
+    active_anom_cnt = tracker.int_val(data.get("active_anomaly_count", 0))
+    recent_anom_cnt = tracker.int_val(data.get("recent_anomaly_count", data.get("active_anomaly_count", 0)))
+    active_inc_cnt = tracker.int_val(data.get("active_incident_count", 0))
+    total_inc_cnt = tracker.int_val(data.get("total_incidents", 0))
     date_text = format_readable_date(data["health_date"], language) if data.get("health_date") else ""
+    top_inc = data.get("top_incident")
+    latest_anom = data.get("latest_anomaly")
+
+    type_labels = {
+        "en": {
+            "sudden_drop": "sudden drop",
+            "surge": "surge",
+            "rejection_rise": "rejection rise",
+            "interruption": "interruption",
+            "atypical": "atypical",
+            "gradual_decline": "gradual decline",
+        },
+        "fr": {
+            "sudden_drop": "chute brutale",
+            "surge": "pic inhabituel",
+            "rejection_rise": "hausse des refus",
+            "interruption": "interruption",
+            "atypical": "atypique",
+            "gradual_decline": "baisse progressive",
+        },
+    }
+
     if language == "fr":
-        bands = {"healthy": "bon", "watch": "à surveiller", "critical": "critique"}
-        band = bands.get(str(data.get("health_band", "")).lower(), data.get("health_band"))
-        health = f"un score de santé de {score_text} ({band})" if score_text else f"un niveau de santé {band}"
+        bands = {"green": "bon", "amber": "à surveiller", "red": "critique", "healthy": "bon", "watch": "à surveiller", "critical": "critique"}
+        levels = {"critical": "critique", "high": "élevé", "medium": "moyen", "low": "faible"}
+        statuses = {
+            "active": "actif",
+            "recovering": "en reprise",
+            "resolved": "résolu",
+            "acknowledged": "pris en compte",
+            "dismissed": "écarté",
+        }
+        band_raw = str(data.get("health_band") or "").lower()
+        band = bands.get(band_raw, band_raw or "inconnu")
+        date_part = f" au {date_text}" if date_text else ""
+        health_part = (
+            f"a un score de santé de {score_text} ({band}){date_part}"
+            if score_text
+            else f"a un statut {band}{date_part}"
+        )
+
+        if int(active_inc_cnt) > 0 and top_inc:
+            inc_lvl = levels.get(str(top_inc["level"]).lower(), str(top_inc["level"]).lower())
+            inc_st = statuses.get(str(top_inc["status"]).lower(), str(top_inc["status"]).lower())
+            inc_word = "incident actif" if active_inc_cnt == "1" else "incidents actifs"
+            inc_part = f"{active_inc_cnt} {inc_word} (principal : {top_inc['id']}, {inc_lvl}, {inc_st})"
+        elif int(total_inc_cnt) > 0 and top_inc:
+            inc_st = statuses.get(str(top_inc["status"]).lower(), str(top_inc["status"]).lower())
+            inc_word = "incident passé" if total_inc_cnt == "1" else "incidents passés"
+            inc_part = f"aucun incident actif ({total_inc_cnt} {inc_word}, dernier : {top_inc['id']} {inc_st})"
+        else:
+            inc_part = "aucun incident enregistré"
+
+        if int(recent_anom_cnt) > 0 and latest_anom:
+            lat_d = format_readable_date(latest_anom["date"], "fr")
+            lat_t = type_labels["fr"].get(str(latest_anom["type"]), str(latest_anom["type"]))
+            anom_word = "anomalie récente" if recent_anom_cnt == "1" else "anomalies récentes"
+            anom_part = (
+                f"{active_anom_cnt} anomalie(s) active(s) et {recent_anom_cnt} {anom_word} "
+                f"(dernière le {lat_d} : {lat_t})"
+            )
+        else:
+            anom_part = "aucune anomalie récente"
+
         return (
-            f"{data['merchant_id']} a {health} {date_text} "
-            f"et {count} anomalie(s) active(s)."
-        ), tracker.printed
-    health = f"a health score of {score_text} ({data.get('health_band')})" if score_text else f"a {data.get('health_band')} health band"
+            f"{data['merchant_id']} ({data.get('category', '')}) {health_part}. "
+            f"Incidents : {inc_part}. Anomalies : {anom_part}.",
+            tracker.printed,
+        )
+
+    band_raw = str(data.get("health_band") or "")
+    date_part = f" as of {date_text}" if date_text else ""
+    health_part = (
+        f"has a health score of {score_text} ({band_raw}){date_part}"
+        if score_text
+        else f"has a {band_raw} status{date_part}"
+    )
+
+    if int(active_inc_cnt) > 0 and top_inc:
+        inc_word = "active incident" if active_inc_cnt == "1" else "active incidents"
+        inc_part = (
+            f"{active_inc_cnt} {inc_word} "
+            f"(top: {top_inc['id']}, {top_inc['level']}, {top_inc['status']})"
+        )
+    elif int(total_inc_cnt) > 0 and top_inc:
+        inc_word = "recent incident" if total_inc_cnt == "1" else "recent incidents"
+        inc_part = (
+            f"no active incidents ({total_inc_cnt} {inc_word}, "
+            f"latest: {top_inc['id']}, {top_inc['status']})"
+        )
+    else:
+        inc_part = "no recorded incidents"
+
+    if int(recent_anom_cnt) > 0 and latest_anom:
+        lat_d = format_readable_date(latest_anom["date"], "en")
+        lat_t = type_labels["en"].get(str(latest_anom["type"]), str(latest_anom["type"]))
+        anom_word = "recent anomaly" if recent_anom_cnt == "1" else "recent anomalies"
+        active_word = "active anomaly" if active_anom_cnt == "1" else "active anomalies"
+        anom_part = (
+            f"{active_anom_cnt} {active_word} and {recent_anom_cnt} {anom_word} "
+            f"(most recent on {lat_d}: {lat_t})"
+        )
+    else:
+        anom_part = "no recent anomalies"
+
     return (
-        f"{data['merchant_id']} ({data.get('category', '')}) {health} {date_text} "
-        f"and has {count} active anomalies."
-    ), tracker.printed
+        f"{data['merchant_id']} ({data.get('category', '')}) {health_part}. "
+        f"Incidents: {inc_part}. Anomalies: {anom_part}.",
+        tracker.printed,
+    )
 
 
 def render_total_impact(result: ToolResult, language: str = "en") -> tuple[str, list[PrintedNumber]]:
     tracker = NumberTracker()
     if result.empty or not isinstance(result.data, dict):
+        if result.note == "unknown_merchant":
+            return (
+                "Je n'ai pas de commerçant avec cet identifiant."
+                if language == "fr"
+                else "I do not have a merchant with that ID.",
+                tracker.printed,
+            )
         return (
             "Aucun montant à risque n'est disponible pour cette période."
             if language == "fr"
@@ -227,11 +445,57 @@ def render_total_impact(result: ToolResult, language: str = "en") -> tuple[str, 
         )
     data = result.data
     amount = tracker.money(data["total_impact_dzd"])
-    count = tracker.int_val(data["incident_count"])
+    inc_count = tracker.int_val(data["incident_count"])
+    anom_count_raw = data.get("anomaly_count")
+    anom_count = tracker.int_val(anom_count_raw) if anom_count_raw is not None else None
+    period_mode = data.get("period_mode", "as_of")
+    start_txt = format_readable_date(data["start_date"], language) if data.get("start_date") else ""
+    end_txt = format_readable_date(data["end_date"], language) if data.get("end_date") else ""
+
+    if period_mode == "as_of":
+        period_en = f"as of {start_txt}" if start_txt else ""
+        period_fr = f"au {start_txt}" if start_txt else ""
+    elif period_mode == "single_day" or start_txt == end_txt:
+        period_en = f"on {start_txt}" if start_txt else ""
+        period_fr = f"le {start_txt}" if start_txt else ""
+    else:
+        period_en = f"from {start_txt} to {end_txt}"
+        period_fr = f"du {start_txt} au {end_txt}"
+
+    scope_parts_en: list[str] = []
+    scope_parts_fr: list[str] = []
+    if data.get("merchant_id"):
+        scope_parts_en.append(f"for {data['merchant_id']}")
+        scope_parts_fr.append(f"pour {data['merchant_id']}")
+    if data.get("category"):
+        scope_parts_en.append(f"in {data['category']}")
+        scope_parts_fr.append(f"dans {data['category']}")
+    scope_en = (" " + " ".join(scope_parts_en)) if scope_parts_en else ""
+    scope_fr = (" " + " ".join(scope_parts_fr)) if scope_parts_fr else ""
+
+    if period_mode == "as_of":
+        inc_label_en = "active incident" if inc_count == "1" else "active incidents"
+        inc_label_fr = "incident actif" if inc_count == "1" else "incidents actifs"
+    else:
+        inc_label_en = "incident" if inc_count == "1" else "incidents"
+        inc_label_fr = "incident" if inc_count == "1" else "incidents"
+
+    if anom_count is not None:
+        anom_label_en = "anomaly" if anom_count == "1" else "anomalies"
+        anom_label_fr = "anomalie" if anom_count == "1" else "anomalies"
+        counts_en = f"{inc_count} {inc_label_en} ({anom_count} {anom_label_en})"
+        counts_fr = f"{inc_count} {inc_label_fr} ({anom_count} {anom_label_fr})"
+    else:
+        counts_en = f"{inc_count} {inc_label_en}"
+        counts_fr = f"{inc_count} {inc_label_fr}"
+
+    if language == "fr":
+        return (
+            f"Impact financier estimé{scope_fr} {period_fr} : environ {amount}, sur {counts_fr}.",
+            tracker.printed,
+        )
     return (
-        f"Environ {amount} sont à risque, sur {count} incidents actifs."
-        if language == "fr"
-        else f"About {amount} is at risk across {count} active incidents.",
+        f"Estimated financial impact{scope_en} {period_en}: about {amount} across {counts_en}.",
         tracker.printed,
     )
 
@@ -261,7 +525,8 @@ def render_network_status(result: ToolResult, language: str = "en") -> tuple[str
         else f"{incident_count} active incidents, about {amount} at risk"
     )
     heading = "État du réseau" if language == "fr" else "Network status"
-    return f"{heading} ({data.get('date', '')}) : " + "; ".join(parts) + ".", tracker.printed
+    date_label = format_readable_date(data["date"], language) if data.get("date") else ""
+    return f"{heading} ({date_label}) : " + "; ".join(parts) + ".", tracker.printed
 
 
 def render_channel_stats(result: ToolResult, language: str = "en") -> tuple[str, list[PrintedNumber]]:
