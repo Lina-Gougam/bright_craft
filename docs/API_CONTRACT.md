@@ -391,7 +391,7 @@ Returns a paginated list of anomalies with filtering, severity sorting, and pare
 ```
 
 ### `GET /api/anomalies/{id}`
-Returns full anomaly detail, context, factor attribution, and playbook guidance. Public ID format: `a_0001`.
+Returns full anomaly detail, context, factor attribution, and playbook guidance. Public ID format: `a_0001`. Note: `factors` items from the AI export use the shape `{label, text, observed, expected, times_normal_limit}` and are passed through unchanged.
 
 ### `GET /api/anomalies/{id}/evidence`
 Returns aggregate evidence drawer metrics (observed vs baseline windows, counts, amounts, rates, channel breakdown, and category peer comparison).
@@ -431,3 +431,4 @@ Blocked on upstream modeling and interactive capabilities:
 - `GET /api/clusters` — Behavioral anomaly cluster summaries (`items`, `total`).
 - `GET /api/inventory` — Merchant behavioral segments and data coverage inventory (`segments`, `coverage`).
 - `GET /api/calendar` & `GET /api/holiday-effect` — Calendar context and holiday lift analysis (`days`, `lift_stats`).
+- `GET /api/look-ahead` — Early-warning 7-day watch list from `look_ahead` table (no endpoint yet; planned).

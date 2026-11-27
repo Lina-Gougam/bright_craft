@@ -48,3 +48,16 @@ Database ingestion must follow foreign key dependency order:
    - `anomalies.level` (`Critical`, `High`, `Medium`, `Low`), `impact_dzd`, `impact_txn`, and `confidence` (`high`, `medium`, `low`) must be computed by backend business rules before replacing stubs.
 4. **Public Holiday Calendar**:
    - Public holiday dates and bridge days must be ingested from an authoritative Algerian holiday calendar source to calculate `holiday_distance` and `holiday_window`.
+
+## 4. Phase 3 AI Export Compatibility Notes
+
+- **Anomaly IDs**: Parsed from `a_0001` (`a_<digits>`) or plain digits; invalid formats or duplicate parsed IDs fail loudly.
+- **Detector Type Mapping (`backend/pipeline/type_mapping.py`)**:
+  - Single: `declined -> rejection_rise`, `surge -> surge`, `run -> gradual_decline`.
+  - Contextual: `drop -> interruption` (when `zero_day=1` or `txn_count=0`) else `sudden_drop`; `amount -> surge` (when `ratio > 1`) else `sudden_drop`.
+  - Combined: Split on `[+,/& ]` and pick highest priority (`interruption > rejection_rise > gradual_decline > sudden_drop > surge`). Unmapped tokens fail loudly.
+- **`detector_agreement`**: CSV `confidence` (`high` -> `both`, `review` -> `one`) is mapped to `anomalies.detector_agreement` and never copied into `anomalies.confidence`.
+- **Channels**: Normalized by stripping whitespace and lowercasing (`Unknown` -> `unknown`) in `transactions_clean` and `merchant_channel_day`.
+- **Threshold**: Uses `threshold` from `config.csv` if present, otherwise defaults to `0.5` in `config` and `pipeline_runs.threshold`.
+- **`look_ahead`**: Optional `look_ahead.csv` is loaded into `look_ahead` (`transaction_count -> txn_count`, `total_amount -> amount`, network `merchant_id` `'' -> NULL`, empty `alert_level`/`p_* -> NULL`, NaN `low_history -> 0`). Unknown merchants are skipped and reported.
+- **Cross-checks**: If `merchants.csv` or `calendar.csv` exist in `data/processed/db/`, `load_db.py` logs non-fatal cross-check counts (merchant ID diffs, `is_new` mismatches, `weekday`/`day_type` mismatches).

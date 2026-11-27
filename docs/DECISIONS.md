@@ -157,3 +157,46 @@
 - **Decision:** Stream CSV chunks via `FastAPI.responses.StreamingResponse` directly from a parameterized join between `anomalies`, `merchants`, and `incidents`. Export uses the exact 17-column specification, formats IDs with public `a_` prefixes, caps at 100,000 rows with an `X-Truncated` header, and contains zero cardholder columns.
 - **Evidence:** Memory-efficient generator streaming that handles tens of thousands of rows without buffering entire payloads in memory.
 - **What Would Change Our Mind:** Shift to asynchronous background S3/GCS presigned URL generation for massive exports (>1M rows).
+
+## ADR-021: AI Pipeline Separation and Single Database Builder
+- **Status:** Accepted
+- **Context:** The AI team's `backend/pipeline/run_all.py` collided with the backend database builder `backend/pipeline/run_all.py`.
+- **Decision:** Keep the backend orchestrator as `backend/pipeline/run_all.py` (`make pipeline`) and rename the AI orchestrator to `backend/pipeline/ai_run_all.py` (`make ai`). Root `schema_sqlite.sql` remains the single authoritative schema, and `make pipeline` is the only builder of `data/processed/satim.db`.
+- **Evidence:** Preserves clean separation of concerns: `make ai` produces CSV exports in `data/processed/db/`, and `make pipeline` ingests, enriches, groups, and verifies them into SQLite.
+
+## ADR-022: Threshold 0.5 on the AI Score Scale
+- **Status:** Accepted
+- **Context:** The AI detector (One-Class SVM) outputs continuous scores in `[0, 1]` where `0.5` is the flag threshold.
+- **Decision:** Use `threshold` from `config.csv` if provided; otherwise default to `0.5` in `config` and record it on `pipeline_runs.threshold`.
+
+## ADR-023: Level Bands vs the New Score Scale
+- **Status:** Open Decision
+- **Context:** `level_bands` (`critical_score: 0.85`, `high_score: 0.70`) were defined prior to seeing the One-Class SVM score scale (`0.5` flag threshold).
+- **Decision:** Keep `level_bands` unchanged for now and log the resulting level distribution in `verify()` so the team can re-tune bands after inspecting the real score distribution.
+
+## ADR-024: Combined Detector Types Resolved by Priority Order
+- **Status:** Proposed (Team to Confirm)
+- **Context:** The AI export can emit combined raw signal names (e.g., `drop+declined`) or contextual signals (`drop`, `amount`).
+- **Decision:** Map atomic signals (`declined -> rejection_rise`, `surge -> surge`, `run -> gradual_decline`, `drop -> interruption` if `zero_day=1` or `txn_count=0` else `sudden_drop`, `amount -> surge` if `ratio > 1` else `sudden_drop`), split combined values on `[+,/& ]`, and select the first matching canonical type in priority order: `interruption > rejection_rise > gradual_decline > sudden_drop > surge`. Team to confirm priority order.
+
+## ADR-025: `detector_agreement` vs History-Based `confidence`
+- **Status:** Accepted
+- **Context:** The AI export's `confidence` column (`high` when ML and rules agree, `review` when ML-only) measures model agreement, whereas the backend's `anomalies.confidence` (`high`, `medium`, `low`) measures history length.
+- **Decision:** Never copy CSV `confidence` into `anomalies.confidence`; map it to `anomalies.detector_agreement` (`high -> both`, `review -> one`, other -> `NULL` with warning).
+
+## ADR-026: Public Anomaly ID Parsing (`a_0001`), Channel Lowercasing, and `look_ahead`
+- **Status:** Accepted
+- **Decision:** Parse `anomalies.id` from `a_<digits>` or plain digits (rejecting invalid formats and duplicates); strip and lowercase `channel` (`Unknown -> unknown`) in `transactions_clean` and `merchant_channel_day`; ingest `look_ahead.csv` into `look_ahead` as an early-warning watch list (not incidents).
+
+## ADR-027: Operator Actions Across Pipeline Rebuilds
+- **Status:** Open Decision
+- **Context:** `make pipeline` rebuilds `satim.db` from scratch (`reset=True`), wiping `status_events` and renumbering `incidents.id` each run.
+- **Decision:** Kept current rebuild behavior for now. Team to decide whether operator actions (`status_events`) must survive a rebuild; if so, a stable incident key (e.g., sorted merchants + start date + type) will be required.
+
+## ADR-028: AI Detection, Explainability, Forecasting, and Look-Ahead (AI team)
+- **Status:** Accepted (AI team)
+- **Context:** Summary of AI pipeline choices documented in `docs/AI_DECISIONS.md`:
+  - Merchant-day detection unit using 5 engineered signals (`surge`, `drop`, `amount`, `declined`, `run`) with One-Class SVM (F1 0.90 held-out) and rule model second opinion (F1 0.93).
+  - `drop` uses a centered 5-day window (reads up to 2 days ahead; last 2 days of a live feed are provisional).
+  - Template-based explainability with signal ablation (`model_effect`, `decision_changes_without_it`).
+  - 7-day forecasting (pooled boosting / ridge AR / damped Holt / expanding mean) and Look-Ahead (`E1`) watch-list alerts when probability of leaving 28-day P10/P90 is >= 25%.
