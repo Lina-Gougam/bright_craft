@@ -17,6 +17,7 @@ from app.api.notify import router as notify_router
 from app.api.evaluation import router as evaluation_router
 from app.api.calendar import router as calendar_router
 from app.api.chat import router as chat_router
+from app.api.compare import router as compare_router
 
 settings = get_settings()
 
@@ -51,6 +52,7 @@ app.include_router(notify_router, prefix=settings.api_prefix, tags=["Notify"])
 app.include_router(evaluation_router, prefix=settings.api_prefix, tags=["Evaluation"])
 app.include_router(calendar_router, prefix=settings.api_prefix, tags=["Calendar"])
 app.include_router(chat_router, prefix=settings.api_prefix, tags=["Chat"])
+app.include_router(compare_router, prefix=settings.api_prefix, tags=["Compare"])
 
 
 @app.get("/", include_in_schema=False)

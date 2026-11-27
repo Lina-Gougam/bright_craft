@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { getFilters, getTransactions, USE_MOCK } from '../api/home'
+import { getBackendTransactions, getHomeFilters } from '../api/home'
 import { useFilters } from '../hooks/useFilters'
 import { useLang } from '../i18n/LanguageContext'
 import Async from '../components/Async'
@@ -9,11 +9,11 @@ import { money } from '../lib/format'
 
 const LRM = '\u200E'
 const PAGE = 50
-const STATUSES = ['success', 'rejected', 'cancelled']
+const STATUSES = ['success', 'rejected', 'cancelled', 'other']
 const ICON = { success: '●', rejected: '✕', cancelled: '○' }
 
 export default function Transactions() {
-    const f = useFilters()
+    const f = useFilters({ backend: true })
     const { t, locale } = useLang()
     const X = t.tx, M = t.mer
     const { search } = useLocation()
@@ -30,10 +30,10 @@ export default function Transactions() {
     const key = JSON.stringify(p)
     useEffect(() => { setPage(1) }, [key]) // any filter change goes back to page 1
 
-    const opts = useQuery({ queryKey: ['filters'], queryFn: getFilters })
+    const opts = useQuery({ queryKey: ['filters', true], queryFn: getHomeFilters })
     const q = useQuery({
         queryKey: ['transactions', p, page],
-        queryFn: () => getTransactions({ ...p, page, page_size: PAGE }),
+        queryFn: () => getBackendTransactions({ ...p, page, page_size: PAGE }),
         enabled: f.ready,
         placeholderData: (prev) => prev, // keeps the previous page on screen while the next one loads
     })
@@ -46,22 +46,12 @@ export default function Transactions() {
         return { pathname: `/merchants/${id}`, search: qs ? `?${qs}` : '' }
     }
 
-    const pct = (v) => String(+(v * 100).toFixed(1)).replace('.', t.dec)
+    const pct = (v) => v == null ? '—' : String(+(v * 100).toFixed(1)).replace('.', t.dec)
 
-    const exportCsv = async () => {
-        if (!USE_MOCK) {
-            const u = new URLSearchParams()
-            Object.entries(p).forEach(([k, v]) => v && u.set(k, v))
-            window.location.href = `/api/export/transactions.csv?${u}`
-            return
-        }
-        const all = await getTransactions({ ...p, page: 1, page_size: 1000000 })
-        const esc = (v) => `"${String(v).replace(/"/g, '""')}"`
-        const rows = [['date', 'merchant', 'category', 'channel', 'status', 'amount_dzd'],
-        ...all.items.map(r => [r.ts.replace('T', ' ').slice(0, 16), r.merchant, r.category, r.channel, r.status, r.amount])]
-        const blob = new Blob(['\ufeff' + rows.map(r => r.map(esc).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' })
-        const a = document.createElement('a')
-        a.href = URL.createObjectURL(blob); a.download = 'transactions.csv'; a.click(); URL.revokeObjectURL(a.href)
+    const exportCsv = () => {
+        const u = new URLSearchParams()
+        Object.entries(p).forEach(([k, v]) => v && u.set(k, v))
+        window.location.href = `/api/transactions/export?${u}`
     }
 
     return (
@@ -113,8 +103,8 @@ export default function Transactions() {
                                         <td><Link to={merchantTo(r.merchant)} className="mc mlink" title={X.openMerchant}>{r.merchant}</Link></td>
                                         <td>{t.cat[r.category] ?? r.category}</td>
                                         <td>{t.chan[r.channel] ?? r.channel}</td>
-                                        <td><span className={'spill ' + r.status}>{ICON[r.status]} {M.tstatus[r.status]}</span></td>
-                                        <td><b>{r.amount.toLocaleString(locale)}</b> {t.units.cur}</td>
+                                        <td><span className={'spill ' + r.status}>{ICON[r.status] ?? '•'} {M.tstatus[r.status] ?? r.status}{r.is_refund && <> · {X.refund}</>}</span></td>
+                                        <td><b>{r.amount == null ? '—' : r.amount.toLocaleString(locale)}</b> {t.units.cur}</td>
                                     </tr>))}</tbody>
                             </table></div>
                             <div className="pager">
@@ -127,7 +117,6 @@ export default function Transactions() {
                 </>
             }}</Async>
 
-            {USE_MOCK && <p className="txnote">{X.note}</p>}
         </div>
     )
 }

@@ -1,7 +1,7 @@
 """Validation on merchants the model did not see, and the signal-per-anomaly-type report."""
 import numpy as np
 import pandas as pd
-from sklearn.metrics import average_precision_score, f1_score
+from sklearn.metrics import average_precision_score, f1_score, precision_recall_curve
 
 from . import model as mdl
 from .signals import SIGNALS
@@ -26,9 +26,14 @@ def validate(table, repeats=15):
     """Test 1: leave one merchant out. Test 2: random fifths of the merchants, repeated."""
     y = table.is_anomaly.to_numpy()
     merchants = table.merchant_id.unique()
-    rows, preds = [], {}
+    rows, preds, curve_rows = [], {}, []
     for kind in mdl.MODELS:
         pred, score, train = held_out(kind, table, pd.factorize(table.merchant_id)[0])
+        precision, recall, _ = precision_recall_curve(y, score)
+        curve_rows.extend(
+            {"model": kind, "recall": float(r), "precision": float(p)}
+            for r, p in zip(recall[::-1], precision[::-1])
+        )
         test2 = []
         for seed in range(repeats):
             order = np.random.default_rng(seed).permutation(merchants)
@@ -40,8 +45,9 @@ def validate(table, repeats=15):
                      "test2_F1": np.mean(test2), "test2_worst": np.min(test2),
                      "average_precision": average_precision_score(y, score),
                      "found": int((pred & y).sum()), "anomalies": int(y.sum()),
-                     "false_alarms": int((pred & (1 - y)).sum())})
-    return pd.DataFrame(rows), preds
+                     "false_alarms": int((pred & (1 - y)).sum()),
+                     "normal_days": int((y == 0).sum())})
+    return pd.DataFrame(rows), preds, pd.DataFrame(curve_rows)
 
 
 def signals_by_type(table, preds, limit):

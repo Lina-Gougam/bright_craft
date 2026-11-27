@@ -18,6 +18,11 @@ REPORT_GROUPS: List[Tuple[str, List[str], str]] = [
         "Held-out merchant validation and repeated-split metrics from AI pipeline.",
     ),
     (
+        "pr_curve",
+        ["pr_curve.csv"],
+        "Held-out merchant precision-recall points for the default detector and rules baseline.",
+    ),
+    (
         "alternative",
         ["model_comparison_full.csv", "model_search_all.csv"],
         "Rejected-model and hybrid comparison across real evaluated models (not renamed).",

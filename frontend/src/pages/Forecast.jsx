@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { USE_MOCK, getFilters, getForecastPage } from '../api/home'
+import { getBackendForecastPage, getHomeFilters } from '../api/home'
 import { useFilters } from '../hooks/useFilters'
 import { useLang } from '../i18n/LanguageContext'
 import Async from '../components/Async'
@@ -9,20 +9,28 @@ import ForecastChart from '../components/ForecastChart'
 
 const LRM = '\u200E'
 export default function Forecast() {
-    const f = useFilters()
-    const { t, lang, locale } = useLang()
+    const f = useFilters({ backend: true })
+    const { t, locale } = useLang()
     const F = t.fc2
     const { search } = useLocation()
     const nav = useNavigate()
     const [scope, setScope] = useState(f.merchant ? 'merchant' : 'network')
-    const [mid, setMid] = useState(f.merchant || 'M017')
+    const [mid, setMid] = useState(f.merchant || '')
     const [flash, setFlash] = useState('')
-    const opts = useQuery({ queryKey: ['filters'], queryFn: getFilters })
-    const p = scope === 'merchant' ? { scope, merchant: mid, lang } : { scope, lang }
-    const q = useQuery({ queryKey: ['forecast-page', p], queryFn: () => getForecastPage(p), placeholderData: (prev) => prev })
+    const opts = useQuery({ queryKey: ['filters', true], queryFn: getHomeFilters })
+    const merchantIds = opts.data?.merchants ?? []
+    const merchantId = merchantIds.includes(mid) ? mid
+        : merchantIds.includes(f.merchant) ? f.merchant
+            : merchantIds[0] ?? ''
+    const p = { scope, merchant: scope === 'merchant' ? merchantId : undefined, history_days: 14 }
+    const q = useQuery({
+        queryKey: ['forecast-page', p],
+        queryFn: () => getBackendForecastPage(p),
+        enabled: f.ready && (scope !== 'merchant' || (opts.isSuccess && Boolean(merchantId))),
+        placeholderData: (prev) => prev,
+    })
 
-    // Click on a chart point -> the page of that incident.
-    // A future estimate has no incident yet: it jumps to its row in the warnings table instead.
+    // Forecast warning markers jump to their table row; linked anomaly markers open the incident.
     const open = (m) => {
         if (!m.incident_id) {
             document.getElementById('fc-alerts')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -38,6 +46,7 @@ export default function Forecast() {
         return { pathname: `/merchants/${id}`, search: qs ? `?${qs}` : '' }
     }
     const pct = (v) => String(+(v * 100).toFixed(1)).replace('.', t.dec)
+    const displayPct = (v) => v == null ? '—' : `${LRM}${t.pct(pct(v))}`
     const day = (s) => new Date(s).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
 
     return (
@@ -50,12 +59,15 @@ export default function Forecast() {
             <section className="card fcbar">
                 <div className="seg">{[['network', F.network], ['merchant', F.oneMerchant]].map(([k, l]) => <button key={k} className={k === scope ? 'on' : ''} onClick={() => setScope(k)}>{l}</button>)}</div>
                 {scope === 'merchant' && (
-                    <select className="pill sel" value={mid} onChange={e => setMid(e.target.value)}>
-                        {(opts.data?.merchants ?? [mid]).map(m => <option key={m} value={m}>{m}</option>)}
+                    <select className="pill sel" value={merchantId} onChange={e => setMid(e.target.value)}>
+                        {merchantIds.map(m => <option key={m} value={m}>{m}</option>)}
                     </select>)}
             </section>
 
-            <Async q={q} h={560}>{d => <>
+            {scope === 'merchant' && opts.isError ? <section className="card empty"><p className="mu">{F.filtersUnavailable}</p></section>
+                : scope === 'merchant' && opts.isSuccess && !merchantId
+                    ? <section className="card empty"><p className="mu">{F.noMerchants}</p></section>
+                    : <Async q={q} h={560}>{d => <>
                 <section className="card">
                     <h3>{F.chartTitle}</h3>
                     <p className="mu">{F.chartHint}</p>
@@ -78,16 +90,16 @@ export default function Forecast() {
                     </section>
                     <section className="card">
                         <h3>{F.backtest}</h3>
-                        <p className="mu">{F.folds(d.backtest.folds)}</p>
+                        <p className="mu">{d.backtest.sampleCount == null
+                            ? F.noBacktest
+                            : F.holdout(d.backtest.sampleCount, d.backtest.method, scope)}</p>
                         <div className="bt">
-                            <div><b>{LRM}{t.pct(pct(d.backtest.mape))}</b><span>{F.mape}</span></div>
-                            <div><b>{LRM}{t.pct(Math.round(d.backtest.coverage * 100))}</b><span>{F.coverage}</span></div>
+                            <div><b>{displayPct(d.backtest.mape)}</b><span>{F.mape}</span></div>
+                            <div><b>{displayPct(d.backtest.coverage)}</b><span>{F.coverage}</span></div>
                         </div>
                     </section>
                 </div>
-            </>}</Async>
-
-            {USE_MOCK && <p className="txnote">{t.tx.note}</p>}
+            </>}</Async>}
         </div>
     )
 }

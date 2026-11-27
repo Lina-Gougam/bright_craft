@@ -14,11 +14,9 @@ Living list of remaining data exports and confirmations needed from the AI team 
 - **Target File:** `data/processed/db/anomalies.csv`
 - **Details:** Include merchant-days scored in `[threshold - 0.1, threshold)` with `is_flagged = 0` and an `explanation` sentence.
 
-## 3. Evaluation Data (`eval_results`) — **PARTLY RESOLVED (`PR curve` & `episode_precision` Still Open)**
-- **Resolved by Backend:** `backend/pipeline/load_reports.py` loads the 14 existing `docs/reports/*.csv` files unchanged into `eval_results` for `GET /api/evaluation`.
-- **Still Open for AI:**
-  - `pr_curve` points (`precision`, `recall`, `threshold` array) in `docs/reports/`
-  - `episode_precision` metric in `docs/reports/`
+## 3. Evaluation Data (`eval_results`) — **PARTLY RESOLVED (`episode_precision` Still Open)**
+- **Resolved by Backend:** `backend/pipeline/train.py` exports held-out merchant precision-recall points for OCSVM and rules to `docs/reports/pr_curve.csv`; `backend/pipeline/load_reports.py` loads the report into `eval_results` for `GET /api/evaluation`.
+- **Still Open for AI:** `episode_precision` metric in `docs/reports/`
 
 ## 4. `cleaning_log` — **RESOLVED BY BACKEND (Native `clean.py` Counters Still Preferable)**
 - **Resolved by Backend:** `backend/pipeline/cleaning_stats.py` computes `CLN-01`..`CLN-08` from `satim.db`, cross-checks `CLN-09` (`211` exact duplicates = `raw_rows - clean_rows` without reading card columns), and records `CLN-10` (`667` imputed categories) from `docs/PROJECT_DOCUMENTATION.md` section 3.

@@ -32,6 +32,7 @@ export function pulseInfo(points, band) {
 export function Radar({ points, band, health, delta }) {
     const { t } = useLang()
     const { H, low } = pulseInfo(points, band)
+    const hasBand = band.length > 0
     const C = 200, R = 150, r0 = 38, mx = Math.max(...H.map(x => Math.max(x.v, x.hi)), 1)
     const pt = (h, v) => { const a = (h / 24) * 2 * Math.PI - Math.PI / 2, r = r0 + (v / mx) * (R - r0); return [C + r * Math.cos(a), C + r * Math.sin(a)] }
     const today = smooth(H.map(x => pt(x.h, x.v))), hi = smooth(H.map(x => pt(x.h, x.hi))), lo = smooth(H.map(x => pt(x.h, x.lo)))
@@ -41,14 +42,14 @@ export function Radar({ points, band, health, delta }) {
                 <defs><filter id="glow"><feGaussianBlur stdDeviation="14" /></filter></defs>
                 {[0.25, 0.5, 0.75, 1].map(k => <circle key={k} cx={C} cy={C} r={r0 + k * (R - r0)} fill="none" className="rg-ring" stroke="#e8a7ac" strokeDasharray="2 4" opacity=".7" />)}
                 {H.map(x => { const [a, b] = pt(x.h, mx); return <line className="rg-spoke" key={x.h} x1={C} y1={C} x2={a} y2={b} stroke="#e3b9bc" opacity=".6" /> })}
-                <path d={hi + lo} fillRule="evenodd" fill="#ff5a64" opacity=".55" filter="url(#glow)" />
-                <path className="rg-band" d={hi + lo} fillRule="evenodd" fill="#f8b4b9" opacity=".6" stroke="#e9747d" strokeDasharray="3 3" />
+                {hasBand && <path d={hi + lo} fillRule="evenodd" fill="#ff5a64" opacity=".55" filter="url(#glow)" />}
+                {hasBand && <path className="rg-band" d={hi + lo} fillRule="evenodd" fill="#f8b4b9" opacity=".6" stroke="#e9747d" strokeDasharray="3 3" />}
                 <path d={today} fill="rgba(225,29,46,.42)" stroke="#dc1328" strokeWidth="2.5" />
                 {low.map(x => { const [a, b] = pt(x.h, x.v); return <circle className="dot" key={x.h} cx={a} cy={b} r="6" fill="#fff" stroke="#dc1328" strokeWidth="2.5" /> })}
                 {[0, 3, 6, 9, 12, 15, 18, 21].map(h => { const [a, b] = pt(h, mx * 1.12); return <text key={h} x={a} y={b} textAnchor="middle" dominantBaseline="middle" fontSize="11" fill="var(--mu)">{String(h).padStart(2, '0')}h</text> })}
                 <text x={C} y={C - 22} textAnchor="middle" fontSize="12" fill="var(--mu)">{t.pulse.center}</text>
                 <text x={C} y={C + 12} textAnchor="middle" fontSize="42" fontWeight="800" fill="var(--tx)">{health}</text>
-                <text x={C} y={C + 32} textAnchor="middle" fontSize="12" fill="var(--mu)">{delta < 0 ? '▼' : '▲'} {t.vsLast(Math.abs(delta))}</text>
+                {Number.isFinite(delta) && <text x={C} y={C + 32} textAnchor="middle" fontSize="12" fill="var(--mu)">{delta < 0 ? '▼' : '▲'} {t.vsLast(Math.abs(delta))}</text>}
             </svg>
             <div className="sweep" />
         </div>
@@ -65,7 +66,7 @@ export function ForecastChart({ f }) {
     return (
         <svg viewBox={`0 0 ${W} 170`} className="fc">
             <polygon points={area} fill="rgba(255,90,100,.22)" /><polyline points={line} fill="none" stroke="#dc1328" strokeWidth="2.5" />
-            {ai >= 0 && <><circle className="fc-dot" cx={x(ai)} cy={y(f.yhat[ai].value)} r="5.5" fill="#fff" stroke="#dc1328" strokeWidth="2.5" /><text x={x(ai)} y={y(f.yhat[ai].value) + 20} textAnchor="middle" fontSize="10" fill="#e8636c">{t.fc.drop}</text></>}
+            {ai >= 0 && <><circle className="fc-dot" cx={x(ai)} cy={y(f.yhat[ai].value)} r="5.5" fill="#fff" stroke="#dc1328" strokeWidth="2.5" /><text x={x(ai)} y={y(f.yhat[ai].value) + 20} textAnchor="middle" fontSize="10" fill="#e8636c">{f.alerts[0].type === 'expected_drop' ? t.fc.drop : t.fc.peak}</text></>}
             {f.yhat.map((p, i) => <text key={i} x={x(i)} y={160} textAnchor="middle" fontSize="10" fill="var(--mu)">{new Date(p.date).toLocaleDateString(locale, { weekday: 'short' })}</text>)}
         </svg>
     )

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { getFilters } from '../api/home'
+import { getFilters, getHomeFilters } from '../api/home'
 import { useFilters } from '../hooks/useFilters'
 import { useLang } from '../i18n/LanguageContext'
 import ChatDrawer from './ChatDrawer'
@@ -15,12 +15,19 @@ const NAV = [['/', '◉', 0], ['/overview', '▤', 1], ['/incidents', '⚠', 2],
 const LOGOUT = { en: 'Sign out', fr: 'Se déconnecter', ar: 'تسجيل الخروج' }
 
 export default function Shell() {
-    const f = useFilters()
     const { pathname, search } = useLocation()
+    const clusteringMode = pathname === '/clustering'
+    const merchantMode = pathname === '/merchants' || pathname.startsWith('/merchants/')
+    const backendMode = pathname === '/' || pathname === '/overview' || pathname === '/incidents' || pathname === '/transactions' || pathname === '/forecast' || pathname === '/replay' || clusteringMode || merchantMode
+    const f = useFilters({ backend: backendMode })
     const qc = useQueryClient()
     const navigate = useNavigate()
     const { lang, setLang, t, locale } = useLang()
-    const opts = useQuery({ queryKey: ['filters'], queryFn: getFilters })
+    const opts = useQuery({
+        queryKey: ['filters', backendMode],
+        queryFn: backendMode ? getHomeFilters : getFilters,
+        enabled: !clusteringMode,
+    })
     const [scrolled, setScrolled] = useState(false)
     const [theme, setTheme] = useState(document.documentElement.dataset.theme || 'light')
     useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem('theme', theme) }, [theme])
@@ -64,9 +71,13 @@ export default function Shell() {
                         <button className="round" title={LOGOUT[lang]} aria-label={LOGOUT[lang]} onClick={signOut}>⏻</button>
                     </div>
                     <div className="tools row2">
-                        <div className="seg">{['day', 'week', 'month', 'year'].map(p => <button key={p} className={p === f.period ? 'on' : ''} onClick={() => f.set('period', p)}>{t.period[p]}</button>)}</div>
-                        <div className="pill">🗓 {range}</div>
-                        {sel('merchant', opts.data?.merchants)}{sel('category', opts.data?.categories)}{sel('channel', opts.data?.channels)}
+                        {clusteringMode
+                            ? <div className="pill">{t.cl.fullHistory}</div>
+                            : <>
+                                <div className="seg">{['day', 'week', 'month', 'year'].map(p => <button key={p} className={p === f.period ? 'on' : ''} onClick={() => f.set('period', p)}>{t.period[p]}</button>)}</div>
+                                <div className="pill">🗓 {range}</div>
+                                {sel('merchant', opts.data?.merchants)}{sel('category', opts.data?.categories)}{sel('channel', opts.data?.channels)}
+                            </>}
                     </div>
                 </header>
                 <Outlet />

@@ -103,6 +103,7 @@ export default function Cluster3D({ points, clusters, selected, onSelect, axes, 
     const text = (v, str, cls, k) => { const p = proj(v); return <text key={k} x={p.x} y={p.y} className={cls} textAnchor="middle" dominantBaseline="middle">{str}</text> }
 
     const style = Object.fromEntries(clusters.map((c) => [c.id, c]))
+    const gradientKeys = new Map(clusters.map((cluster, index) => [cluster.id, `cluster-${index}`]))
     const dots = points.map((p) => {
         const c = pos.current.get(p.id) ?? p.pos
         return { p, c, q: proj(c), floor: proj([c[0], -1, c[2]]) }
@@ -139,11 +140,11 @@ export default function Cluster3D({ points, clusters, selected, onSelect, axes, 
                 onPointerLeave={() => { up(); setHover(null) }} onKeyDown={key}>
                 <defs>
                     {clusters.map((c) => (
-                        <radialGradient key={c.id} id={`cl-ball-${c.id}`} cx=".35" cy=".3" r=".8">
+                        <radialGradient key={c.id} id={`cl-ball-${gradientKeys.get(c.id)}`} cx=".35" cy=".3" r=".8">
                             <stop offset="0" stopColor="#fff" /><stop offset=".35" stopColor={c.color} stopOpacity=".95" /><stop offset="1" stopColor={c.color} />
                         </radialGradient>))}
                     {clusters.map((c) => (
-                        <radialGradient key={c.id} id={`cl-halo-${c.id}`}>
+                        <radialGradient key={c.id} id={`cl-halo-${gradientKeys.get(c.id)}`}>
                             <stop offset="0" stopColor={c.color} stopOpacity=".34" /><stop offset=".6" stopColor={c.color} stopOpacity=".12" /><stop offset="1" stopColor={c.color} stopOpacity="0" />
                         </radialGradient>))}
                 </defs>
@@ -165,14 +166,14 @@ export default function Cluster3D({ points, clusters, selected, onSelect, axes, 
                 {text([-farX * 1.1, 1.22, farZ], axes.y.label, 'cl-axis', 'ly')}
 
                 {dots.map(({ p, floor }) => <ellipse key={p.id} className="cl-shadow" cx={floor.x} cy={floor.y} rx={4.5 * floor.s} ry={1.8 * floor.s} opacity={dim(p.cluster) ? 0.25 : 1} />)}
-                {centres.map((c) => <circle key={c.id} className="cl-halo" cx={c.q.x} cy={c.q.y} r={c.r} fill={`url(#cl-halo-${c.id})`} opacity={dim(c.id) ? 0.2 : 1} />)}
+                {centres.map((c) => <circle key={c.id} className="cl-halo" cx={c.q.x} cy={c.q.y} r={c.r} fill={`url(#cl-halo-${gradientKeys.get(c.id)})`} opacity={dim(c.id) ? 0.2 : 1} />)}
                 {sel && dots.filter((d) => d.p.cluster === sel.id).map((d) => <line key={d.p.id} x1={sel.q.x} y1={sel.q.y} x2={d.q.x} y2={d.q.y} stroke={sel.color} strokeOpacity=".28" />)}
 
                 {dots.map(({ p, q }) => (
                     <g key={p.id} className="cl-dot" transform={`translate(${q.x} ${q.y})`}
                         opacity={dim(p.cluster) ? 0.12 : clamp(0.72 + q.z * 0.25, 0.45, 1)}
                         onPointerEnter={() => !drag.current && setHover(p.id)} onPointerLeave={() => setHover(null)} onClick={() => pick(p.cluster)}>
-                        <Shape shape={style[p.cluster]?.shape} r={(hover === p.id ? 9 : 5.4) * q.s} fill={`url(#cl-ball-${p.cluster})`} />
+                        <Shape shape={style[p.cluster]?.shape} r={(hover === p.id ? 9 : 5.4) * q.s} fill={`url(#cl-ball-${gradientKeys.get(p.cluster)})`} />
                     </g>))}
 
                 {tags.map((t) => (

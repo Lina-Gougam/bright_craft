@@ -17,6 +17,10 @@ def test_load_eval_reports_unchanged_and_deterministic(tmp_db_path: Path, tmp_pa
         "target,level,method,MAE\ntxn_count,network,ar_ridge,12.5\n",
         encoding="utf-8",
     )
+    (rdir / "pr_curve.csv").write_text(
+        "model,recall,precision\nocsvm,0,1\nocsvm,1,0.5\nrules,0,1\nrules,1,0.25\n",
+        encoding="utf-8",
+    )
 
     conn = get_raw_connection(tmp_db_path)
     try:
@@ -31,6 +35,9 @@ def test_load_eval_reports_unchanged_and_deterministic(tmp_db_path: Path, tmp_pa
         tbl = payload["tables"]["model_validation"]
         assert tbl["columns"] == ["model", "train_F1", "test1_F1"]
         assert tbl["rows"] == [["ocsvm", 0.91, 0.9], ["rules", 0.93, 0.93]]
+        curve_row = conn.execute("SELECT payload_json FROM eval_results WHERE name = 'pr_curve'").fetchone()
+        curve_payload = json.loads(curve_row["payload_json"])
+        assert curve_payload["tables"]["pr_curve"]["rows"][0] == ["ocsvm", 0, 1]
         assert "model_comparison_full.csv" in res1["missing"]
     finally:
         conn.close()
@@ -84,8 +91,15 @@ def test_evaluation_endpoint_populated(engine_client, tmp_path):
     assert by_rule["CLN-09"]["rows_affected"] == 211
     assert by_rule["CLN-10"]["action"] == "normalise"
     assert by_rule["CLN-10"]["rows_affected"] == 667
-    assert data["pr_curve"] is None
-    assert "pr_curve" in data["missing"]
+    assert data["pr_curve"] is not None
+    assert data["pr_curve"]["chosen"]
+    assert data["pr_curve"]["rejected"]
+    assert "pr_curve" not in data["missing"]
+    for series in data["pr_curve"].values():
+        recalls = [point["recall"] for point in series]
+        assert recalls == sorted(recalls)
+        assert recalls[0] == 0
+        assert recalls[-1] == 1
     assert "episode_precision" in data["missing"]
     assert data["metrics"] is not None
     assert data["alternative"] is not None

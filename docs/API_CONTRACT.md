@@ -585,7 +585,7 @@ Generates a localized (`fr` | `en`) draft for `merchant` or `acquiring_bank` usi
 **Body:** `{"anomaly_id": "a_0001", "recipient": "merchant" | "acquiring_bank", "language": "fr" | "en"}`.
 
 ### `GET /api/evaluation`
-Returns database-derived `cleaning_log` quality cards + `not_available` rules, unchanged AI report payloads (`metrics`, `alternative`, `blind_spots`, `backtest`, `look_ahead`, `clustering`, `signals`), `pr_curve: null`, `config` confirmations, and `missing` items.
+Returns database-derived `cleaning_log` quality cards + `not_available` rules, unchanged AI report payloads (`metrics`, `alternative`, `blind_spots`, `backtest`, `look_ahead`, `clustering`, `signals`), held-out precision-recall points when `pr_curve.csv` has been generated and loaded, `config` confirmations, and `missing` items. The curve's `chosen` series is the default OCSVM model; `rejected` is the rules baseline. Episode precision remains unavailable until the pipeline exports it.
 
 **Example Response (`200 OK`, trimmed):**
 ```json
@@ -599,8 +599,11 @@ Returns database-derived `cleaning_log` quality cards + `not_available` rules, u
     "not_available": []
   },
   "metrics": {"source_files": ["model_validation.csv"], "tables": {}},
-  "pr_curve": null,
-  "missing": ["pr_curve", "episode_precision"],
+  "pr_curve": {
+    "chosen": [{"recall": 0.0, "precision": 1.0}, {"recall": 1.0, "precision": 0.0164021164021164}],
+    "rejected": [{"recall": 0.0, "precision": 1.0}, {"recall": 1.0, "precision": 0.0164021164021164}]
+  },
+  "missing": ["episode_precision"],
   "generated_from": "docs/reports"
 }
 ```
@@ -657,10 +660,37 @@ Returns static example questions for `language=en|fr`.
 
 ---
 
-## 5. Planned Endpoints (Not Implemented)
+## 5. Compare
+
+The Compare page is backed by persisted daily aggregates and anomaly assignments. No transaction-level fields are returned.
+
+### `GET /api/compare/options`
+
+Returns merchant IDs, categories, persisted cluster IDs and names, and the available date bounds.
+
+### `GET /api/compare/peers?merchant={merchant_id}`
+
+Returns up to three other merchants with a health score of at least 80, preferring the selected merchant's category. Unknown merchants return `404`.
+
+### `GET /api/compare`
+
+Query parameters:
+
+- `mode`: `merchant`, `category`, `cluster`, or `period`.
+- `a`, `b`: the selected merchant/category/cluster IDs; for `period`, each is `YYYY-MM-DD_YYYY-MM-DD`.
+- `m`: optional merchant ID for period comparisons, or `all` (default).
+
+### `GET /api/compare/periods`
+
+Equivalent period endpoint using explicit `from_a`, `to_a`, `from_b`, `to_b`, and optional `merchant` query parameters.
+
+Responses provide daily or weekly series, KPI values, date arrays, holiday dates, dynamic channel mixes, weekday-by-six-hour profiles when `merchant_hour` data exists, anomaly records, shared anomaly dates, and structured insights. Period bounds outside the loaded date range and unknown selections return `422` and `404`, respectively. Empty databases return `not_enough_history`.
+
+Statistical results are exploratory, not causal. Each side needs at least seven observations to render a comparison or calculate a test. Testable KPIs use a two-sided Mann–Whitney U test with alpha `0.05`; exact permutation probabilities are used when there are at most 100,000 assignments, otherwise a tie-corrected normal approximation with continuity correction is used. P-values are Bonferroni-adjusted across testable KPIs, and effect size is Cliff's delta. The channel-mix insight is descriptive and is shown only for differences of at least 10 percentage points; it has no p-value.
+
+## 6. Planned Endpoints (Not Implemented)
 
 Blocked on upstream modeling and interactive capabilities:
 
 - `GET /api/anomalies/{id}/similar` — Nearest-neighbor anomalous days.
-- `GET /api/compare` & `GET /api/compare/periods` — Period/cohort comparison with significance testing (`delta`, `p_value`, `effect_size`).
 - `GET /api/inventory` — Merchant behavioral segments and data coverage inventory (`segments`, `coverage`).

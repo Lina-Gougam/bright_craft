@@ -1,6 +1,13 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { getBreakdown, getFilters, getKpis, getMerchants, getTrend } from '../api/home'
+import {
+    getHomeFilters,
+    getOverviewBreakdown,
+    getOverviewHeat,
+    getOverviewKpis,
+    getOverviewMerchants,
+    getOverviewTrend,
+} from '../api/home'
 import { useFilters } from '../hooks/useFilters'
 import { useLang } from '../i18n/LanguageContext'
 import Async from '../components/Async'
@@ -13,13 +20,13 @@ const LRM = '\u200E'
 const COLS = [['merchant', 'id'], ['category', 'category'], ['trend', null], ['health', 'health'], ['anomalies', 'active_anomalies']]
 
 export default function Overview() {
-    const f = useFilters()
+    const f = useFilters({ backend: true })
     const { t, lang, locale } = useLang()
     const [metric, setMetric] = useState('count')
     const [gran, setGran] = useState('day')
     const [picked, setPicked] = useState('')
     const [sort, setSort] = useState({ key: 'health', dir: 1 })
-    const opts = useQuery({ queryKey: ['filters'], queryFn: getFilters })
+    const opts = useQuery({ queryKey: ['filters', true], queryFn: getHomeFilters })
 
     const day = picked || f.asOf
     const dMin = opts.data?.date_min, dMax = opts.data?.date_max || f.asOf
@@ -33,15 +40,13 @@ export default function Overview() {
     const on = { enabled: f.ready }
 
     const kp = { ...f.params, from: f.asOf, to: f.asOf } // KPI cards are "today"
-    const kpis = useQuery({ queryKey: ['kpis', kp], queryFn: () => getKpis(kp), ...on })
+    const kpis = useQuery({ queryKey: ['kpis', kp], queryFn: () => getOverviewKpis(kp), ...on })
     const tp = gran === 'hour' ? { ...f.params, from: day, to: day } : f.params
-    const trend = useQuery({ queryKey: ['trend', tp, metric, gran], queryFn: () => getTrend({ ...tp, metric, granularity: gran }), enabled: f.ready && !!day })
-    const byCh = useQuery({ queryKey: ['bd-ch', f.params], queryFn: () => getBreakdown({ ...f.params, by: 'channel' }), ...on })
-    const byCat = useQuery({ queryKey: ['bd-cat', f.params], queryFn: () => getBreakdown({ ...f.params, by: 'category' }), ...on })
-    const fm = { category: f.params.category, channel: f.params.channel, merchant: f.params.merchant }
-    const mer = useQuery({ queryKey: ['merchants', fm], queryFn: () => getMerchants(fm) })
-    const ids = mer.data ? new Set(mer.data.items.map(i => i.id)) : null
-    const heat = useQuery({ queryKey: ['bd-heat', f.params], queryFn: () => getBreakdown({ ...f.params, by: 'merchant_day' }), ...on })
+    const trend = useQuery({ queryKey: ['trend', tp, metric, gran], queryFn: () => getOverviewTrend(tp, metric, gran), enabled: f.ready && !!day })
+    const byCh = useQuery({ queryKey: ['bd-ch', f.params], queryFn: () => getOverviewBreakdown(f.params, 'channel'), ...on })
+    const byCat = useQuery({ queryKey: ['bd-cat', f.params], queryFn: () => getOverviewBreakdown(f.params, 'category'), ...on })
+    const mer = useQuery({ queryKey: ['overview-merchants', f.params], queryFn: () => getOverviewMerchants(f.params), ...on })
+    const heat = useQuery({ queryKey: ['bd-heat', f.params], queryFn: () => getOverviewHeat(f.params), ...on })
 
     return (
         <div className="page">
@@ -50,9 +55,9 @@ export default function Overview() {
 
             <div className="kpis three">
                 <Async q={kpis} h={130}>{k => <>
-                    <Kpi label={t.ov.tx} big={k.count.value.toLocaleString(locale)} sub={t.ov.vs(k.count.vs_usual)} v={k.count.spark} />
-                    <Kpi label={t.ov.amt} big={money(k.amount.value, t)} sub={t.ov.vs(k.amount.vs_usual)} v={k.amount.spark} />
-                    <Kpi label={t.ov.rej} big={`${LRM}${t.pct(pct(k.rejection_rate.value))}`} sub={t.ov.vsPts(k.rejection_rate.vs_usual)} v={k.rejection_rate.spark} />
+                    <Kpi label={t.ov.tx} big={k.count.value.toLocaleString(locale)} sub={k.count.vs_usual == null ? t.homeSummary.noComparison : t.ov.vs(k.count.vs_usual)} v={k.count.spark} />
+                    <Kpi label={t.ov.amt} big={money(k.amount.value, t)} sub={k.amount.vs_usual == null ? t.homeSummary.noComparison : t.ov.vs(k.amount.vs_usual)} v={k.amount.spark} />
+                    <Kpi label={t.ov.rej} big={`${LRM}${t.pct(pct(k.rejection_rate.value))}`} sub={k.rejection_rate.vs_usual == null ? t.homeSummary.noComparison : t.ov.vsPts(k.rejection_rate.vs_usual)} v={k.rejection_rate.spark} />
                 </>}</Async>
             </div>
 
@@ -71,7 +76,7 @@ export default function Overview() {
                             </div>)}
                     </div>
                 </div>
-                <Async q={trend} h={400}>{d => <TrendChart data={d} metric={metric} gran={gran} />}</Async>
+                <Async q={trend} h={400}>{d => <><TrendChart data={d} metric={metric} gran={gran} />{gran === 'hour' && <p className="mu">{t.ov.trend.hourlyNote}</p>}</>}</Async>
             </section>
 
             <div className="grid two">
@@ -79,27 +84,26 @@ export default function Overview() {
                     <h3>{t.ov.channel.title}</h3><p className="mu">{t.ov.channel.hint}</p>
                     <Async q={byCh} h={150}>{d => {
                         const its = d.items.filter(i => !f.channel || i.key === f.channel); const mx = Math.max(...its.map(i => i.count), 1); return <>
-                            {its.map(i => (
+                            {its.length === 0 ? <p className="mu">{t.ov.channel.empty}</p> : its.map(i => (
                                 <button key={i.key} className={'brow ch' + (f.channel === i.key ? ' sel' : '')} onClick={() => toggle('channel', i.key)}>
-                                    <span className="bl">{t.chan[i.key] ?? i.key}</span>
-                                    <span className="btrack"><span className="bfill" style={{ width: `${(i.count / mx) * 100}%` }}>
-                                        <i className="s" style={{ flex: i.success }} /><i className="r" style={{ flex: i.rejected }} /><i className="c" style={{ flex: i.cancelled }} />
-                                    </span></span>
+                                    <span className="bl">{t.chan[i.key] ?? i.key}<small className="mu">{t.ov.channel.rejection}: {i.rejection_rate == null ? '—' : t.pct(pct(i.rejection_rate))}</small></span>
+                                    <span className="btrack"><span className="bfill one" style={{ width: `${(i.count / mx) * 100}%` }} /></span>
                                     <b>{i.count.toLocaleString(locale)}</b>
                                 </button>))}
-                            <div className="legend lg2"><span><i className="ls" />{t.ov.channel.success}</span><span><i className="lr" />{t.ov.channel.rejected}</span><span><i className="lc" />{t.ov.channel.cancelled}</span></div>
                         </>
                     }}</Async>
                 </section>
                 <section className="card">
                     <h3>{t.ov.category.title}</h3><p className="mu">{t.ov.category.hint}</p>
                     <Async q={byCat} h={150}>{d => {
-                        const its = d.items.filter(i => !f.category || i.key === f.category); const mx = Math.max(...its.map(i => i.amount), 1); return its.map(i => (
-                            <button key={i.key} className={'brow cat' + (f.category === i.key ? ' sel' : '')} onClick={() => toggle('category', i.key)}>
-                                <span className="bl">{t.cat[i.key] ?? i.key}</span>
-                                <span className="btrack"><span className="bfill one" style={{ width: `${(i.amount / mx) * 100}%` }} /></span>
-                                <b>{money(i.amount, t)}</b>
-                            </button>))
+                        const its = d.items.filter(i => !f.category || i.key === f.category); const mx = Math.max(...its.map(i => i.amount), 1); return its.length === 0
+                            ? <p className="mu">{t.ov.category.empty}</p>
+                            : its.map(i => (
+                                <button key={i.key} className={'brow cat' + (f.category === i.key ? ' sel' : '')} onClick={() => toggle('category', i.key)}>
+                                    <span className="bl">{t.cat[i.key] ?? i.key}</span>
+                                    <span className="btrack"><span className="bfill one" style={{ width: `${(i.amount / mx) * 100}%` }} /></span>
+                                    <b>{money(i.amount, t)}</b>
+                                </button>))
                     }}</Async>
                 </section>
             </div>
@@ -117,11 +121,11 @@ export default function Overview() {
                                 <th key={c} className={k ? '' : 'ns'} onClick={() => k && setSort(s => ({ key: c, dir: s.key === c ? -s.dir : 1 }))}>
                                     {t.ov.merchants[c]}{sort.key === c ? (sort.dir > 0 ? ' ▲' : ' ▼') : ''}
                                 </th>))}</tr></thead>
-                            <tbody>{rows.map(m => {
-                                const [k, c, ic] = mStatus(m); return (
+                            <tbody>{rows.length === 0 ? <tr><td colSpan={5} className="mu">{t.ov.merchants.empty}</td></tr> : rows.map(m => {
+                                const [k, c, ic] = m.health == null ? [null, 'var(--muted)', ''] : mStatus(m); return (
                                     <tr key={m.id} className={f.merchant === m.id ? 'sel' : ''} onClick={() => toggle('merchant', m.id)}>
                                         <td>{m.id}</td><td>{t.cat[m.category] ?? m.category}</td><td><Mini v={m.spark} /></td>
-                                        <td><span style={{ color: c }}><b>{m.health}</b> {ic} {t.mStatus[k]}</span></td><td>{m.active_anomalies}</td>
+                                        <td><span style={{ color: c }}><b>{m.health ?? '—'}</b> {m.health == null ? '' : `${ic} ${t.mStatus[k]}`}</span></td><td>{m.active_anomalies}</td>
                                     </tr>)
                             })}</tbody>
                         </table></div>)
@@ -130,12 +134,12 @@ export default function Overview() {
 
             <section className="card">
                 <h3>{t.ov.heat.title}</h3><p className="mu">{t.ov.heat.hint}</p>
-                <Async q={heat} h={300}>{d => (
+                <Async q={heat} h={300}>{d => d.merchants.length === 0 || d.days.length === 0 ? <p className="mu">{t.ov.heat.empty}</p> : (
                     <div className="heat" style={{ '--cols': d.days.length }}>
-                        {d.merchants.map((m, r) => (ids && !ids.has(m) ? null : (
+                        {d.merchants.map((m, r) => (
                             <div key={m} className={'hrow' + (f.merchant === m ? ' sel' : '')}><span className="hl">{m}</span>
                                 <div className="hcells">{d.cells[r].map((v, c) => <i key={c} className="hc" style={{ '--v': `${Math.round(v * 100)}%` }} title={`${m} · ${new Date(d.days[c]).toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' })} · ${v.toFixed(2)}`} />)}</div>
-                            </div>)))}
+                            </div>))}
                         <div className="hrow"><span className="hl" /><div className="hcells hx">{d.days.map((x, c) => <span key={c}>{new Date(x).getUTCDate()}</span>)}</div></div>
                     </div>)}</Async>
             </section>
