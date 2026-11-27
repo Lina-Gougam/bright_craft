@@ -20,9 +20,9 @@ Living list of remaining data exports and confirmations needed from the AI team 
   - `pr_curve` points (`precision`, `recall`, `threshold` array) in `docs/reports/`
   - `episode_precision` metric in `docs/reports/`
 
-## 4. `cleaning_log` — **PARTLY RESOLVED (Exact Duplicate & Imputation Counters Still Open)**
-- **Resolved by Backend:** `backend/pipeline/cleaning_stats.py` computes post-clean counts (`CLN-01`..`CLN-08`) from `satim.db`.
-- **Still Open for AI:** Emit exact-duplicate row count (`drop_duplicates()`) and missing-category-imputed count from `backend/pipeline/clean.py` into a counter JSON/CSV (never storing card columns).
+## 4. `cleaning_log` — **RESOLVED BY BACKEND (Native `clean.py` Counters Still Preferable)**
+- **Resolved by Backend:** `backend/pipeline/cleaning_stats.py` computes `CLN-01`..`CLN-08` from `satim.db`, cross-checks `CLN-09` (`211` exact duplicates = `raw_rows - clean_rows` without reading card columns), and records `CLN-10` (`667` imputed categories) from `docs/PROJECT_DOCUMENTATION.md` section 3.
+- **Note:** Native runtime counters emitted by `backend/pipeline/clean.py` remain preferable for future dataset refreshes.
 
 ## 5. Signatures for Similar Cases — **OPEN (Design Decision)**
 - **Status:** Backend can derive standardized feature vectors for the 44 test-period anomalies (`signatures.py`), but full historical similarity needs training-period anomaly scores/labels (`#1`).

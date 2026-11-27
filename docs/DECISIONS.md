@@ -245,3 +245,13 @@
 ## ADR-038: Localized Playbook Action Sentences in `notify.py`
 - **Status:** Accepted
 - **Decision:** `backend/app/services/notify.py` maps every `config.playbook` `first_actions` string to natural French and English sentences for both `merchant` and `acquiring_bank` recipients so French drafts never embed English playbook text.
+
+## ADR-039: Exact-Duplicate and Missing-Category Counters in `cleaning_log`
+- **Status:** Accepted
+- **Options Considered:**
+  1. Leave exact duplicates and missing categories under `quality.not_available`.
+  2. Recompute exact duplicates from `data/raw/*.csv` by reading `masked_pan`.
+  3. Use documented AI counts from `docs/PROJECT_DOCUMENTATION.md` section 3 (`153 + 58 = 211` duplicates, `475 + 192 = 667` imputed categories), cross-checking `211` via line-count difference (`raw_rows - clean_rows`) without reading any card column.
+- **Decision:** Adopt option 3 (`CLN-09` drop = `derived_duplicates`, `CLN-10` normalise = `667`), failing loudly if `raw_rows - clean_rows != 211`.
+- **Evidence:** `24,582` train + `8,790` test = `33,372` raw data lines minus `33,161` `transactions_clean` rows = `211` exact duplicates.
+- **What Would Change Our Mind:** AI team logging native counters directly in `clean.py`.

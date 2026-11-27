@@ -118,7 +118,7 @@ def main() -> None:
 
         t_cln = time.perf_counter()
         logger.info("Step 2b: cleaning_log...")
-        cln_res = compute_cleaning_log(conn)
+        cln_res = compute_cleaning_log(conn, raw_dir=args.raw_dir)
         report["cleaning_log"] = {
             "read": report["transactions_clean"]["inserted"],
             "inserted": cln_res["cleaning_log_rows"],

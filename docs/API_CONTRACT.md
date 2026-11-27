@@ -441,7 +441,14 @@ Returns database-derived `cleaning_log` quality cards + `not_available` rules, u
 **Example Response (`200 OK`, trimmed):**
 ```json
 {
-  "quality": {"cards": [{"rule_id": "CLN-01", "action": "keep", "rows_affected": 33161}], "not_available": []},
+  "quality": {
+    "cards": [
+      {"rule_id": "CLN-01", "action": "keep", "rows_affected": 33161},
+      {"rule_id": "CLN-09", "action": "drop", "rows_affected": 211},
+      {"rule_id": "CLN-10", "action": "normalise", "rows_affected": 667}
+    ],
+    "not_available": []
+  },
   "metrics": {"source_files": ["model_validation.csv"], "tables": {}},
   "pr_curve": null,
   "missing": ["pr_curve", "episode_precision"],

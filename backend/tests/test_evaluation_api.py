@@ -48,16 +48,27 @@ def test_load_eval_reports_missing_dir_warns(tmp_db_path: Path, tmp_path: Path, 
         conn.close()
 
 
-def test_evaluation_endpoint_populated(engine_client):
+def test_evaluation_endpoint_populated(engine_client, tmp_path):
     from app.main import app
     from app.api.deps import get_db
-    from sqlalchemy import text
+
+    # Create matching raw CSVs (18 clean rows + 211 documented duplicates = 229 rows)
+    raw_dir = tmp_path / "raw_eval"
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    (raw_dir / "X_train_transactions.csv").write_text(
+        "transaction_id\n" + "".join(f"tr_{i}\n" for i in range(153)),
+        encoding="utf-8",
+    )
+    (raw_dir / "X_test_transactions.csv").write_text(
+        "transaction_id\n" + "".join(f"te_{i}\n" for i in range(76)),
+        encoding="utf-8",
+    )
 
     # Populate cleaning_log and eval_results in the test DB
     override = app.dependency_overrides.get(get_db)
     db = next(override())
     raw_conn = db.connection().connection
-    compute_cleaning_log(raw_conn)
+    compute_cleaning_log(raw_conn, raw_dir=raw_dir)
     load_eval_reports(raw_conn)
     db.commit()
     db.close()
@@ -66,8 +77,13 @@ def test_evaluation_endpoint_populated(engine_client):
     assert res.status_code == 200
     data = res.json()
 
-    assert len(data["quality"]["cards"]) >= 8
-    assert len(data["quality"]["not_available"]) == 2
+    assert len(data["quality"]["cards"]) >= 10
+    assert len(data["quality"]["not_available"]) == 0
+    by_rule = {c["rule_id"]: c for c in data["quality"]["cards"]}
+    assert by_rule["CLN-09"]["action"] == "drop"
+    assert by_rule["CLN-09"]["rows_affected"] == 211
+    assert by_rule["CLN-10"]["action"] == "normalise"
+    assert by_rule["CLN-10"]["rows_affected"] == 667
     assert data["pr_curve"] is None
     assert "pr_curve" in data["missing"]
     assert "episode_precision" in data["missing"]
