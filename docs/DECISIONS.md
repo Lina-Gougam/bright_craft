@@ -253,5 +253,17 @@
   2. Recompute exact duplicates from `data/raw/*.csv` by reading `masked_pan`.
   3. Use documented AI counts from `docs/PROJECT_DOCUMENTATION.md` section 3 (`153 + 58 = 211` duplicates, `475 + 192 = 667` imputed categories), cross-checking `211` via line-count difference (`raw_rows - clean_rows`) without reading any card column.
 - **Decision:** Adopt option 3 (`CLN-09` drop = `derived_duplicates`, `CLN-10` normalise = `667`), failing loudly if `raw_rows - clean_rows != 211`.
+
+## ADR-040: Algerian Public Holiday Calendar Source and Limitations
+- **Status:** Accepted
+- **Decision:** `config/holidays_dz.json` records the five fixed Algerian legal holidays anchored in *Loi n° 63-278 du 26 juillet 1963* (1 Jan, 12 Jan Yennayer, 1 May, 5 Jul, 1 Nov). Moveable Islamic religious holidays depend on official lunar moon-sighting communiqués; because no official 2026 communiqué is cited, religious holidays are intentionally omitted and documented under `metadata.limitations` rather than guessed.
+
+## ADR-041: Algerian Weekend Convention (Friday and Saturday) and Bridge Days
+- **Status:** Accepted
+- **Decision:** Algeria's official weekend is Friday (`weekday=4`) and Saturday (`weekday=5`); Sunday (`weekday=6`) is a `working` day. `backend/pipeline/holiday_calendar.py` sets `day_type = 'holiday'` when `is_holiday = 1`, else keeps `friday` / `saturday` / `working`, and marks `is_bridge_day = 1` on any `working` day sitting strictly between a holiday and a Friday/Saturday weekend.
+
+## ADR-042: No Holiday in Training Period — Weekend Proxy Blind Spot
+- **Status:** Accepted
+- **Decision:** The training period (`2026-09-01` to `2026-10-24`) contains no fixed public holiday; the first fixed holiday in the dataset is `2026-11-01` (Revolution Anniversary, in `split='test'`). Consequently, `anomalies.holiday_related` and `incidents.holiday_related` remain `0` (`false`) in the API until a dedicated holiday-effect step is added using `weekend_proxy` or peer-shift analysis, and this blind spot is surfaced via `eval_results` (`blind_spots`).
 - **Evidence:** `24,582` train + `8,790` test = `33,372` raw data lines minus `33,161` `transactions_clean` rows = `211` exact duplicates.
 - **What Would Change Our Mind:** AI team logging native counters directly in `clean.py`.

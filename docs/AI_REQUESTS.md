@@ -28,7 +28,8 @@ Living list of remaining data exports and confirmations needed from the AI team 
 - **Status:** Backend can derive standardized feature vectors for the 44 test-period anomalies (`signatures.py`), but full historical similarity needs training-period anomaly scores/labels (`#1`).
 
 ## 6. Clusters, Segments, and Holiday Effect — **OPEN (Ownership & Calendar)**
-- **Still Open:** Cited Algerian public holiday calendar for `calendar.is_holiday` (`2026-11-01` etc.), `merchant_segments.csv`, and `holiday_effect.csv` (exploratory clustering on 44 test rows is not statistically meaningful).
+- **Holiday Calendar — RESOLVED BY BACKEND:** `config/holidays_dz.json` (cited from *Loi n° 63-278 du 26 juillet 1963*, fixed 2026 national holidays) and `backend/pipeline/holiday_calendar.py` now populate `calendar` (`is_holiday`, `holiday_name`, `source`, `holiday_distance`, `holiday_window`, `is_bridge_day`, `day_type`) and propagate them to `merchant_day`, while exposing `GET /api/calendar`, `GET /api/trends` (`holiday_markers`), `GET /api/summary` (`holiday`), and `GET /api/anomalies/{id}` (`holiday`).
+- **Still Open:** `merchant_segments.csv` and `holiday_effect.csv` (exploratory clustering on 44 test rows is not statistically meaningful; `holiday_related` remains `false` until the holiday-effect step exists).
 
 ## 7. Confirmations — **MOSTLY RESOLVED**
 1. ~~`expected_amount` Basis~~ — **CONFIRMED** (`total_amount`, all statuses, negative amounts excluded; `features.py:38,132`).
