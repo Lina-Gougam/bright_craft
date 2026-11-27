@@ -1,12 +1,14 @@
-.PHONY: help setup run-backend run-frontend pipeline pipeline-stub ai ai-train check test test-backend build-frontend clean
+.PHONY: help setup run-backend run-frontend pipeline pipeline-stub predictions predictions-check ai ai-train check test test-backend build-frontend clean
 
 help:
 	@echo "SATIM Payment Anomaly Intelligence - Development Commands"
-	@echo "  make setup         - Install backend and frontend dependencies"
-	@echo "  make ai            - Run AI anomaly detection, forecasting, and export CSVs to data/processed/db/"
-	@echo "  make ai-train      - Retrain AI anomaly detection model"
-	@echo "  make pipeline      - Run database creation, CSV ingestion, and verification"
-	@echo "  make pipeline-stub - Run pipeline with anomaly stubbing enabled (--stub-anomalies)"
+	@echo "  make setup             - Install backend and frontend dependencies"
+	@echo "  make ai                - Run AI anomaly detection, forecasting, and export CSVs to data/processed/db/"
+	@echo "  make ai-train          - Retrain AI anomaly detection model"
+	@echo "  make pipeline          - Run database creation, CSV ingestion, and verification"
+	@echo "  make pipeline-stub     - Run pipeline with anomaly stubbing enabled (--stub-anomalies)"
+	@echo "  make predictions       - Generate outputs/y_pred_anomalies.csv from merchant_day_scores"
+	@echo "  make predictions-check - Validate outputs/y_pred_anomalies.csv against y_pred_template.csv"
 	@echo "  make check         - Scan repository for forbidden terms"
 	@echo "  make test          - Run backend automated test suite"
 	@echo "  make run-backend   - Start FastAPI backend with Uvicorn (port 8000)"
@@ -29,6 +31,12 @@ pipeline:
 
 pipeline-stub:
 	cd backend && python -m pipeline.run_all --stub-anomalies
+
+predictions:
+	cd backend && python -m pipeline.predictions
+
+predictions-check:
+	cd backend && python -m pipeline.predictions --check
 
 check:
 	cd backend && python -m pipeline.check_forbidden

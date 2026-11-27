@@ -5,6 +5,8 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
+from app.services.common import compute_history_confidence
+
 logger = logging.getLogger(__name__)
 
 TIER_ORDER = {"low": 0, "medium": 1, "high": 2}
@@ -295,16 +297,7 @@ def enrich_anomalies(conn: sqlite3.Connection) -> Dict[str, Any]:
 
             # 3. confidence
             prior_active = sum(1 for dd in active_dates_by_merchant.get(m_id, []) if dd < a_date)
-            if prior_active >= high_min_days:
-                tier = TIER_ORDER["high"]
-            elif prior_active >= med_min_days:
-                tier = TIER_ORDER["medium"]
-            else:
-                tier = TIER_ORDER["low"]
-
-            if uses_peer == 1:
-                tier = min(tier, peer_cap_tier)
-            confidence = TIER_NAMES[tier]
+            confidence = compute_history_confidence(prior_active, uses_peer, conf_rules)
             confidence_score = round(score * float(conf_values[confidence]), 4)
 
             # 4. dominant_channel

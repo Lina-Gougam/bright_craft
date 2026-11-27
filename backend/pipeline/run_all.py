@@ -11,6 +11,7 @@ from pipeline.enrich import enrich_anomalies
 from pipeline.health import compute_health
 from pipeline.incidents import build_incidents
 from pipeline.load_db import load_all, verify
+from pipeline.predictions import generate_predictions
 
 logging.basicConfig(
     level=logging.INFO,
@@ -73,6 +74,12 @@ def main() -> None:
         action="store_true",
         default=False,
         help="Stop after the CSV loader without running enrich, incidents, or health steps",
+    )
+    parser.add_argument(
+        "--skip-predictions",
+        action="store_true",
+        default=False,
+        help="Skip generating outputs/y_pred_anomalies.csv",
     )
 
     args = parser.parse_args()
@@ -137,6 +144,17 @@ def main() -> None:
         logger.info("Step 6: verify...")
         verify(conn=conn, raw_dir=args.raw_dir, report=report, check_engine=not args.skip_engine)
         logger.info("Step 6 completed in %.2fs.", time.perf_counter() - t5)
+
+        if not args.skip_predictions:
+            t6 = time.perf_counter()
+            logger.info("Step 7: predictions...")
+            project_root = Path(__file__).resolve().parents[2]
+            generate_predictions(
+                conn=conn,
+                template_path=args.raw_dir / "y_pred_template.csv",
+                output_path=project_root / "outputs" / "y_pred_anomalies.csv",
+            )
+            logger.info("Step 7 completed in %.2fs.", time.perf_counter() - t6)
 
         print_summary_table(report)
         logger.info("Pipeline execution completed successfully in %.2fs.", time.perf_counter() - t0)

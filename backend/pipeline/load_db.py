@@ -9,6 +9,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple, Union
 
 import pandas as pd
 
+from app.services.common import compute_history_confidence
 from pipeline.type_mapping import map_detector_type
 
 logger = logging.getLogger(__name__)
@@ -119,6 +120,9 @@ def load_all(
             conn, export_dir, report
         )
 
+        # 1b. Load optional merchant_day_scores
+        _load_merchant_day_scores(conn, export_dir, raw_dir, report)
+
         # 2. Load transactions_clean
         _load_transactions_clean(conn, export_dir, report)
 
@@ -143,10 +147,8 @@ def load_all(
         else:
             logger.info("Anomalies loading skipped (--no-anomalies).")
 
-        # 8. Note merchant_day_scores
-        logger.info(
-            "merchant_day_scores: SKIPPED (expected values stored in interim merchant_day_expected)."
-        )
+        # 8. Cross-check merchant_day_scores against config threshold and anomalies
+        _validate_scores_cross_warnings(conn)
 
         # 8b. Cross-check optional AI CSVs (merchants.csv, calendar.csv) - log only
         _cross_check_optional_csvs(conn, export_dir)
@@ -455,6 +457,209 @@ def _load_merchants_and_calendar_and_merchant_day(
     report["merchant_day_expected"]["read"] = len(df_md)
     report["merchant_day_expected"]["inserted"] = len(mde_records)
     logger.info("Loaded %d merchant_day_expected rows.", len(mde_records))
+
+
+def _load_merchant_day_scores(
+    conn: sqlite3.Connection,
+    export_dir: Path,
+    raw_dir: Path,
+    report: Dict[str, Any],
+) -> None:
+    scores_file = export_dir / "merchant_day_scores.csv"
+    if not scores_file.exists():
+        logger.info(
+            "merchant_day_scores.csv not present in %s; skipping merchant_day_scores load (expected values remain in interim merchant_day_expected).",
+            export_dir,
+        )
+        return
+
+    df_sc = pd.read_csv(scores_file)
+    _check_prohibited_columns(df_sc, scores_file)
+
+    req_cols = {"merchant_id", "date", "anomaly_score", "is_anomaly"}
+    missing = req_cols - set(df_sc.columns)
+    if missing:
+        raise ValueError(f"merchant_day_scores.csv missing required columns: {sorted(missing)}")
+
+    cur = conn.cursor()
+
+    # Load confidence_rules from config for shared baseline_confidence derivation
+    cur.execute("SELECT value FROM config WHERE key = 'confidence_rules'")
+    cfg_row = cur.fetchone()
+    if not cfg_row or not cfg_row[0]:
+        raise ValueError("Missing required config key 'confidence_rules'.")
+    conf_rules = json.loads(cfg_row[0])
+
+    # Pre-fetch merchant_day and merchant_day_expected
+    cur.execute("SELECT merchant_id, date, split, txn_count FROM merchant_day ORDER BY merchant_id ASC, date ASC")
+    md_info: Dict[Tuple[str, str], str] = {}
+    active_dates_by_m: Dict[str, List[str]] = {}
+    for m_id, d_str, split_val, txn_cnt in cur.fetchall():
+        md_info[(m_id, d_str)] = str(split_val)
+        if int(txn_cnt or 0) > 0:
+            active_dates_by_m.setdefault(m_id, []).append(d_str)
+
+    cur.execute(
+        "SELECT merchant_id, date, expected_count, expected_amount, expected_rej_rate, uses_peer_reference FROM merchant_day_expected"
+    )
+    mde_info: Dict[Tuple[str, str], Tuple[Optional[float], Optional[float], Optional[float], int]] = {
+        (r[0], r[1]): (r[2], r[3], r[4], int(r[5] or 0)) for r in cur.fetchall()
+    }
+
+    seen_pairs: Set[Tuple[str, str]] = set()
+    test_pairs_loaded: Set[Tuple[str, str]] = set()
+    records = []
+
+    for _, r in df_sc.iterrows():
+        m_id = str(r["merchant_id"]).strip()
+        d_str = _clean_date_str(r["date"])
+        pair = (m_id, d_str)
+
+        if pair in seen_pairs:
+            raise ValueError(f"Duplicate (merchant_id, date) in merchant_day_scores.csv: {pair}")
+        seen_pairs.add(pair)
+
+        if pair not in md_info:
+            raise ValueError(f"merchant_day_scores.csv pair missing from merchant_day: {pair}")
+
+        score = _clean_float(r["anomaly_score"])
+        if score is None or score < 0.0 or score > 1.0:
+            raise ValueError(f"merchant_day_scores.csv anomaly_score outside [0, 1] for {pair}: {r['anomaly_score']}")
+
+        is_anom_raw = _clean_int(r["is_anomaly"])
+        if is_anom_raw not in (0, 1):
+            raise ValueError(f"merchant_day_scores.csv is_anomaly must be 0 or 1 for {pair}: {r['is_anomaly']}")
+
+        split_val = _clean_str(r.get("split")) or md_info[pair]
+        if split_val not in ("train", "test"):
+            raise ValueError(f"merchant_day_scores.csv invalid split '{split_val}' for {pair}")
+
+        score_source = _clean_str(r.get("score_source"))
+        if not score_source:
+            score_source = "test" if split_val == "test" else "out_of_fold"
+
+        mde_vals = mde_info.get(pair, (None, None, None, 0))
+        exp_cnt, exp_amt, exp_rej, uses_peer = mde_vals
+        baseline_source = "peers" if uses_peer == 1 else "own_history"
+
+        prior_active = sum(1 for dd in active_dates_by_m.get(m_id, []) if dd < d_str)
+        baseline_conf = compute_history_confidence(prior_active, uses_peer, conf_rules)
+
+        # Optional features_json validation
+        features_json = None
+        raw_feat = r.get("features_json")
+        if pd.notna(raw_feat) and str(raw_feat).strip():
+            json.loads(str(raw_feat).strip())
+            features_json = str(raw_feat).strip()
+
+        if split_val == "test":
+            test_pairs_loaded.add(pair)
+
+        records.append(
+            (
+                m_id,
+                d_str,
+                split_val,
+                score_source,
+                baseline_source,
+                baseline_conf,
+                _clean_str(r.get("baseline_window_start")),
+                _clean_str(r.get("baseline_window_end")),
+                exp_cnt,
+                _clean_float(r.get("lower_count")),
+                _clean_float(r.get("upper_count")),
+                exp_amt,
+                exp_rej,
+                _clean_float(r.get("ratio_count")),
+                _clean_float(r.get("ratio_amount")),
+                _clean_float(r.get("z_count")),
+                _clean_float(r.get("z_amount")),
+                _clean_float(r.get("z_rej")),
+                _clean_float(r.get("rej_delta")),
+                _clean_float(r.get("rule_score")),
+                _clean_float(r.get("model_prob")),
+                score,
+                is_anom_raw,
+                features_json,
+            )
+        )
+
+    # Verify all template pairs are present in split='test'
+    template_file = raw_dir / "y_pred_template.csv"
+    if template_file.exists():
+        df_tpl = pd.read_csv(template_file)
+        _check_prohibited_columns(df_tpl, template_file)
+        missing_tpl = []
+        for _, tr in df_tpl.iterrows():
+            tp = (str(tr["merchant_id"]).strip(), _clean_date_str(tr["date"]))
+            if tp not in test_pairs_loaded:
+                missing_tpl.append(tp)
+        if missing_tpl:
+            raise ValueError(
+                f"merchant_day_scores.csv missing {len(missing_tpl)} template test pairs (first 5: {missing_tpl[:5]})"
+            )
+
+    insert_sql = """
+        INSERT INTO merchant_day_scores (
+            merchant_id, date, split, score_source, baseline_source, baseline_confidence,
+            baseline_window_start, baseline_window_end, expected_count, lower_count, upper_count,
+            expected_amount, expected_rej_rate, ratio_count, ratio_amount, z_count, z_amount,
+            z_rej, rej_delta, rule_score, model_prob, anomaly_score, is_anomaly, features_json
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """
+    for chunk in _chunked(records):
+        cur.executemany(insert_sql, chunk)
+
+    report["merchant_day_scores"]["read"] = len(df_sc)
+    report["merchant_day_scores"]["inserted"] = len(records)
+    logger.info("Loaded %d merchant_day_scores rows.", len(records))
+
+
+def _validate_scores_cross_warnings(conn: sqlite3.Connection) -> None:
+    """Warn on threshold disagreements and anomalies/scores mismatches when merchant_day_scores is loaded."""
+    cur = conn.cursor()
+    cur.execute("SELECT COUNT(*) FROM merchant_day_scores")
+    if cur.fetchone()[0] == 0:
+        return
+
+    cur.execute("SELECT value FROM config WHERE key = 'threshold'")
+    thr_row = cur.fetchone()
+    if thr_row and thr_row[0] is not None:
+        thr = float(json.loads(thr_row[0]))
+        disagreements = cur.execute(
+            """
+            SELECT merchant_id, date, anomaly_score, is_anomaly
+            FROM merchant_day_scores
+            WHERE is_anomaly != (CASE WHEN anomaly_score >= ? THEN 1 ELSE 0 END)
+            """,
+            (thr,),
+        ).fetchall()
+        if disagreements:
+            examples = [(r[0], r[1], r[2], r[3]) for r in disagreements[:5]]
+            logger.warning(
+                "merchant_day_scores: %d rows have is_anomaly != (anomaly_score >= %.4f). Examples: %s",
+                len(disagreements),
+                thr,
+                examples,
+            )
+
+    mismatches = cur.execute(
+        """
+        SELECT a.merchant_id, a.date, a.score, s.anomaly_score, s.is_anomaly
+        FROM anomalies a
+        LEFT JOIN merchant_day_scores s
+          ON a.merchant_id = s.merchant_id AND a.date = s.date
+        WHERE a.is_flagged = 1
+          AND (s.merchant_id IS NULL OR s.is_anomaly != 1 OR ABS(a.score - s.anomaly_score) > 1e-6)
+        """
+    ).fetchall()
+    if mismatches:
+        examples = [(r[0], r[1], r[2], r[3], r[4]) for r in mismatches[:5]]
+        logger.warning(
+            "merchant_day_scores vs anomalies: %d flagged anomalies lack matching score row with is_anomaly=1 or differ by >1e-6. Examples: %s",
+            len(mismatches),
+            examples,
+        )
 
 
 def _load_transactions_clean(
@@ -1255,6 +1460,7 @@ def verify(
         "config",
         "forecasts",
         "look_ahead",
+        "merchant_day_scores",
     ]:
         if table_name in report and report[table_name]["read"] > 0:
             read_count = report[table_name]["read"]
