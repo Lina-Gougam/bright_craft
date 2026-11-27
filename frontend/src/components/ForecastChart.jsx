@@ -33,14 +33,18 @@ export default function ForecastChart({ data, onOpen }) {
                 <polyline points={pts(hist.map((p, i) => [x(i), y(p.value)]))} fill="none" stroke="#e11d2e" strokeWidth="4.5" strokeLinejoin="round" strokeLinecap="round" />
                 {est.length > 0 && <polyline className="fc-dash" points={pts(line)} />}
                 {all.map((p, i) => <circle key={i} cx={x(i)} cy={y(p.value)} r="10" fill="transparent"><title>{`${lbl(p)}: ${fmt(p.value)}${i >= h ? ' ≈' : ''}`}</title></circle>)}
-                {marks.map((m, k) => (
-                    <circle key={k} className="tc-mk" cx={x(m.i)} cy={y(all[m.i].value)} r="9" tabIndex={0} role="button"
-                        aria-label={t.fc2.openIncident} onClick={() => onOpen(m)} onKeyDown={(e) => e.key === 'Enter' && onOpen(m)}>
-                        <title>{`${lbl(all[m.i])} · ${t.fc2.openIncident}`}</title>
-                    </circle>))}
+                {marks.map((m, k) => {
+                    const actionLabel = m.incident_id ? t.fc2.openIncident : t.fc2.openWarning
+                    return (
+                        <circle key={k} className="tc-mk" cx={x(m.i)} cy={y(all[m.i].value)} r="9" tabIndex={0} role="button"
+                            aria-label={actionLabel} onClick={() => onOpen(m)} onKeyDown={(e) => e.key === 'Enter' && onOpen(m)}>
+                            <title>{`${lbl(all[m.i])} · ${actionLabel}`}</title>
+                        </circle>
+                    )
+                })}
                 {all.map((p, i) => show(i) && <text key={i} className="tc-lbl" x={x(i)} y={H - 14} textAnchor="middle">{lbl(p)}</text>)}
             </svg>
-            <div className="legend"><span><i className="bd" />{t.ov.trend.normal}</span><span><i className="td" />{t.ov.trend.actual}</span><span><i className="un" />{t.ov.trend.anomaly}</span></div>
+            <div className="legend"><span><i className="bd" />{t.ov.trend.normal}</span><span><i className="td" />{t.ov.trend.actual}</span><span><i className="un" />{t.fc2.warningLegend}</span></div>
         </>
     )
 }

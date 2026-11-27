@@ -1,17 +1,15 @@
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { getClusters } from '../api/clustering'
-import { useFilters } from '../hooks/useFilters'
+import { getHomeCategoryBreakdown } from '../api/home'
 import { useLang } from '../i18n/LanguageContext'
 import Async from './Async'
 import { money } from '../lib/format'
 import '../styles/homeClusters.css'
 
 const TXT = {
-    en: { title: 'Impact by category', sub: 'Where anomalies weigh the most', impact: 'Impact', count: 'Anomalies', by: 'Show', open: 'Details →', empty: 'No anomaly matches these filters.' },
-    fr: { title: 'Impact par catégorie', sub: 'Là où les anomalies pèsent le plus', impact: 'Impact', count: 'Anomalies', by: 'Afficher', open: 'Détails →', empty: 'Aucune anomalie ne correspond à ces filtres.' },
-    ar: { title: 'الأثر حسب الفئة', sub: 'أين يكون تأثير الحالات الشاذة أكبر', impact: 'الأثر', count: 'الحالات', by: 'عرض', open: 'التفاصيل ←', empty: 'لا توجد حالة شاذة تطابق هذه التصفية.' },
+    en: { title: 'Activity by category', sub: 'Transaction amount or detected anomaly count', amount: 'Transaction amount', count: 'Anomalies', by: 'Metric', empty: 'No category activity matches these filters.' },
+    fr: { title: 'Activité par catégorie', sub: 'Montant des transactions ou nombre d’anomalies détectées', amount: 'Montant des transactions', count: 'Anomalies', by: 'Indicateur', empty: 'Aucune activité par catégorie ne correspond à ces filtres.' },
+    ar: { title: 'النشاط حسب الفئة', sub: 'مبالغ المعاملات أو عدد الحالات الشاذة المكتشفة', amount: 'مبلغ المعاملات', count: 'الحالات الشاذة', by: 'المؤشر', empty: 'لا يوجد نشاط حسب الفئة يطابق عوامل التصفية.' },
 }
 // darkest = biggest: [light, main, text on it]
 const SHADES = [
@@ -52,34 +50,34 @@ function pack(items) {
     return { placed, box: `${x0} ${y0} ${w} ${h}` }
 }
 
-export default function HomeClusters() {
-    const f = useFilters()
+export default function HomeClusters({ params = {}, enabled = true }) {
     const { t, lang } = useLang()
-    const { search } = useLocation()
     const L = TXT[lang] || TXT.en
-    const [metric, setMetric] = useState('impact')
+    const [metric, setMetric] = useState('amount')
     const [hover, setHover] = useState(null)
-    const p = { mode: 'category', merchant: f.merchant || undefined, category: f.category || undefined, channel: f.channel || undefined, lang }
-    const q = useQuery({ queryKey: ['clusters', p], queryFn: () => getClusters(p) })
+    const q = useQuery({
+        queryKey: ['home-category-breakdown', params],
+        queryFn: () => getHomeCategoryBreakdown(params),
+        enabled,
+    })
 
     return (
         <div className="card hm-impact">
             <div className="hm-head">
                 <div><h3>{L.title}</h3><p>{L.sub}</p></div>
                 <select value={metric} onChange={(e) => setMetric(e.target.value)} aria-label={L.by}>
-                    <option value="impact">{L.impact}</option>
+                    <option value="amount">{L.amount}</option>
                     <option value="count">{L.count}</option>
                 </select>
             </div>
             <Async q={q} h={170}>{(d) => {
-                if (!d.points.length) return <p className="mu">{L.empty}</p>
-                const items = d.clusters.map((c) => {
-                    const mine = d.points.filter((x) => x.cluster === c.id)
-                    return {
-                        id: c.id, key: c.key, name: c.name || t.cat[c.key] || c.key,
-                        value: metric === 'count' ? mine.length : mine.reduce((a, x) => a + x.impact, 0),
-                    }
-                }).sort((a, b) => b.value - a.value)
+                if (!d.items.length) return <p className="mu">{L.empty}</p>
+                const items = d.items.map((item) => ({
+                    id: item.key,
+                    key: item.key,
+                    name: t.cat[item.key] || item.label || item.key,
+                    value: metric === 'count' ? item.anomalies : item.amount,
+                })).sort((a, b) => b.value - a.value)
                 const total = items.reduce((a, i) => a + i.value, 0) || 1
                 const ranked = items.map((i, n) => ({
                     ...i, share: Math.round((i.value / total) * 100), rank: Math.min(n, SHADES.length - 1), shade: SHADES[Math.min(n, SHADES.length - 1)],
@@ -122,7 +120,6 @@ export default function HomeClusters() {
                             </li>))}</ul>
                     </div>)
             }}</Async>
-            <Link to={{ pathname: '/clustering', search }} className="lnk hm-more">{L.open}</Link>
         </div>
     )
 }

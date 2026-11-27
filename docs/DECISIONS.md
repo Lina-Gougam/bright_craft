@@ -240,7 +240,7 @@
 
 ## ADR-037: Database-Derived `cleaning_log` and `eval_results` from `docs/reports`
 - **Status:** Accepted
-- **Decision:** `backend/pipeline/cleaning_stats.py` populates `cleaning_log` from `transactions_clean`, `merchant_day`, and `merchants`, keeping uncountable card-dependent/unlogged rules in `NOT_COUNTED_RULES` (`quality.not_available`). `backend/pipeline/load_reports.py` ingests `docs/reports/*.csv` unchanged into `eval_results` (keeping real evaluated model names, marking `pr_curve` and `episode_precision` as missing).
+- **Decision:** `backend/pipeline/cleaning_stats.py` populates `cleaning_log` from `transactions_clean`, `merchant_day`, and `merchants`, keeping uncountable card-dependent/unlogged rules in `NOT_COUNTED_RULES` (`quality.not_available`). `backend/pipeline/load_reports.py` ingests `docs/reports/*.csv` unchanged into `eval_results`; training exports held-out precision-recall points, while `episode_precision` remains missing until the AI pipeline supplies it.
 
 ## ADR-038: Localized Playbook Action Sentences in `notify.py`
 - **Status:** Accepted

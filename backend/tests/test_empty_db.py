@@ -13,6 +13,8 @@ def test_all_endpoints_safe_on_empty_db(empty_client):
     endpoints_200 = [
         ("/api/health", {}),
         ("/api/filters", {}),
+        ("/api/compare/options", {}),
+        ("/api/compare", {"mode": "merchant", "a": "M_01", "b": "M_02"}),
         ("/api/kpis", {}),
         ("/api/trends", {}),
         ("/api/trends", {"granularity": "hour"}),
@@ -50,6 +52,7 @@ def test_all_endpoints_safe_on_empty_db(empty_client):
 
     # Unknown resources return 404, not 500
     assert empty_client.get("/api/merchants/M_01").status_code == 404
+    assert empty_client.get("/api/compare/peers", params={"merchant": "M_01"}).status_code == 404
     assert empty_client.get("/api/merchants/M_01/series").status_code == 404
     assert empty_client.get("/api/anomalies/a_0001").status_code == 404
     assert empty_client.get("/api/anomalies/a_0001/evidence").status_code == 404

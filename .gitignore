@@ -36,6 +36,8 @@ htmlcov/
 node_modules/
 .npm
 .vite/
+!frontend/src/lib/
+!frontend/src/lib/**
 frontend/dist/
 frontend/dist-ssr/
 npm-debug.log*

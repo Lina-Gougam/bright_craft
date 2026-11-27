@@ -1,15 +1,23 @@
-import { USE_MOCK, api } from './home'
-import { mockClusters } from './mockClusters'
+import { api } from './home'
 
-// Clustering page. GET /clusters?mode=time|category&merchant&category&channel&lang
-// -> { from, to, total_days, holiday_days,
-//      holidays:[{ name, from, to }],
-//      clusters:[{ id, key, name? }]   (key: time -> night|morning|midday|evening|holiday, category -> grocery|...; name overrides the label)
-//      points:[{ id, cluster (cluster id), date, hour (0-23), merchant, category, channel, type,
-//                duration (hours), impact (DZD), deviation (0-1), holiday (name | null) }] }
-// The backend decides which cluster each anomaly belongs to; the page only draws and summarises them.
-export async function getClusters(p) {
-    if (!USE_MOCK) return api('/clusters', p)
-    await new Promise((r) => setTimeout(r, 400))
-    return mockClusters(p)
+async function getClusterAnomalies() {
+    const items = []
+    let response
+    do {
+        response = await api('/anomalies', {
+            include_watch: 'true',
+            limit: '200',
+            offset: String(items.length),
+        }, false)
+        items.push(...response.items)
+    } while (items.length < response.total && response.items.length > 0)
+    return items
+}
+
+export async function getBackendClusters() {
+    const [clusters, anomalies] = await Promise.all([
+        api('/clusters', {}, false),
+        getClusterAnomalies(),
+    ])
+    return { ...clusters, anomalies }
 }

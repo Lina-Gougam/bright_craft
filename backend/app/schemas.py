@@ -539,6 +539,49 @@ class IncidentStatusUpdateRequest(BaseModel):
 
 
 # ---------------------------------------------------------------------
+# Compare
+# ---------------------------------------------------------------------
+
+class CompareOptionsResponse(BaseModel):
+    merchants: List[str]
+    categories: List[str]
+    clusters: List[str]
+    cluster_names: Dict[str, str]
+    date_min: Optional[str] = None
+    date_max: Optional[str] = None
+
+
+class ComparePeerItem(BaseModel):
+    id: str
+    category: str
+    health: float
+
+
+class ComparePeersResponse(BaseModel):
+    items: List[ComparePeerItem]
+
+
+class CompareResponse(BaseModel):
+    mode: str
+    status: str
+    names: Dict[str, str]
+    days: Dict[str, int]
+    min_days: int
+    step: int
+    dates: Dict[str, List[str]]
+    series: Dict[str, Any]
+    channels: Dict[str, Dict[str, float]]
+    weekday: Dict[str, List[List[float]]]
+    anomalies: Dict[str, List[Dict[str, Any]]]
+    kpis: List[Dict[str, Any]]
+    shared: List[str]
+    holidays: List[Dict[str, str]]
+    insights: List[Dict[str, Any]]
+    alpha: float
+    test_method: str
+
+
+# ---------------------------------------------------------------------
 # Summary
 # ---------------------------------------------------------------------
 

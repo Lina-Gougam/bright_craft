@@ -5,19 +5,27 @@ const W = 1000, H = 320, L = 62, R = 14, T = 16, B = 30
 // two overlaid series (A solid, B dashed) with anomaly dots and holiday shading
 export default function CompareChart({ d, metric, indexed, fmt, date, holidayLabel }) {
     const [at, setAt] = useState(null)
-    const scale = (v) => { const m = v.reduce((x, y) => x + y, 0) / (v.length || 1); return indexed ? v.map((y) => (m ? (y / m) * 100 : 0)) : v }
+    const scale = (v) => {
+        const present = v.filter((value) => value != null)
+        const m = present.reduce((sum, value) => sum + value, 0) / (present.length || 1)
+        return indexed ? v.map((value) => value == null ? null : (m ? (value / m) * 100 : 0)) : v
+    }
     const a = scale(d.series[metric].a), b = scale(d.series[metric].b)
-    const n = Math.max(a.length, b.length), max = Math.max(...a, ...b, 1e-9) * 1.1
+    const n = Math.max(a.length, b.length), max = Math.max(...a.filter((value) => value != null), ...b.filter((value) => value != null), 1e-9) * 1.1
     const x = (i) => L + (i / Math.max(1, n - 1)) * (W - L - R)
     const y = (v) => H - B - (v / max) * (H - T - B)
-    const path = (v) => v.map((val, i) => `${i ? 'L' : 'M'}${x(i)},${y(val)}`).join('')
-    const show = (v) => (indexed ? String(Math.round(v)) : fmt(v))
+    const path = (values) => values.reduce((result, value, i) => {
+        if (value == null) return { d: result.d, started: false }
+        return { d: `${result.d}${result.started ? 'L' : 'M'}${x(i)},${y(value)}`, started: true }
+    }, { d: '', started: false }).d
+    const show = (v) => v == null ? '–' : indexed ? String(Math.round(v)) : fmt(v)
     const dots = (side, v) => d.dates[side].map((day, i) => {
         const next = d.dates[side][i + 1]
         const hit = d.anomalies[side].some((q) => (d.step === 1 ? q.date === day : q.date >= day && (!next || q.date < next)))
         if (!hit) return null
-        return side === 'a' ? <circle key={i} className="cm-dot a" cx={x(i)} cy={y(v[i])} r="4.5" />
-            : <rect key={i} className="cm-dot b" x={x(i) - 4} y={y(v[i]) - 4} width="8" height="8" transform={`rotate(45 ${x(i)} ${y(v[i])})`} />
+        const pointY = y(v[i] ?? 0)
+        return side === 'a' ? <circle key={i} className="cm-dot a" cx={x(i)} cy={pointY} r="4.5" />
+            : <rect key={i} className="cm-dot b" x={x(i) - 4} y={pointY - 4} width="8" height="8" transform={`rotate(45 ${x(i)} ${pointY})`} />
     })
     const inHoliday = (day) => day && d.holidays.find((h) => (d.step === 1 ? h.from <= day && day <= h.to : Math.abs(Date.parse(h.from) - Date.parse(day)) < 3.5 * 864e5))
     const step = (W - L - R) / Math.max(1, n - 1)
