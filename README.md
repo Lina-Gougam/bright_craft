@@ -15,7 +15,9 @@ This repository contains an end-to-end foundation designed for parallel developm
 
 ### How the AI Pipeline and Backend Fit Together
 1. Run `make ai` (`python -m pipeline.ai_run_all` in `backend/`) to process `data/raw/*.csv`, score anomalies, generate forecasts/look-ahead, and export CSV tables to `data/processed/db/`.
-2. Run `make pipeline` (`python -m pipeline.run_all` in `backend/`) to rebuild `data/processed/satim.db` from `schema_sqlite.sql`, ingest `data/processed/db/*.csv`, compute financial impact, severity, incidents, and health scores, and verify integrity.
+2. Run `make scores` (`python -m pipeline.export_scores` in `backend/`) to export AI test-day scores to `data/processed/db/merchant_day_scores.csv`.
+3. Run `make pipeline` (`python -m pipeline.run_all` in `backend/`) to rebuild `data/processed/satim.db` from `schema_sqlite.sql`, ingest `data/processed/db/*.csv`, compute financial impact, severity, incidents, and health scores, and verify integrity.
+4. Run `make predictions-check` (`python -m pipeline.predictions --check` in `backend/`) to validate `outputs/y_pred_anomalies.csv` against the submission template.
 
 ---
 
@@ -110,8 +112,14 @@ cd frontend && npm install && cd ..
 # 1. Run AI pipeline (generates CSV exports under data/processed/db/)
 make ai
 
-# 2. Rebuild SQLite database from schema_sqlite.sql and processed CSVs
+# 2. Export test-day scores to data/processed/db/merchant_day_scores.csv
+make scores
+
+# 3. Rebuild SQLite database from schema_sqlite.sql and processed CSVs
 make pipeline
+
+# 4. Validate the prediction output
+make predictions-check
 ```
 
 ### 3. Start Backend Service
@@ -184,3 +192,34 @@ python hand_test_chat.py
 1. **Clean Separation of Concerns**: Feature routers and services can be introduced into `backend/app/api/` without altering core configuration or middleware.
 2. **Zero Sensitive Cardholder Data**: No sensitive payment instrument details (such as primary account numbers, security codes, or secret credentials) may ever be ingested, logged, or retained.
 3. **Reproducibility**: Environment files (`.env`) and raw transaction datasets remain outside version control.
+
+---
+
+## Pipeline Order
+
+The four steps must be run in sequence. Skipping or reordering steps will produce an empty or incomplete database.
+
+| # | Make target | PowerShell / direct command | What it does |
+|---|-------------|----------------------------|--------------|
+| 1 | `make ai` | `python -m pipeline.ai_run_all` | Processes raw CSVs, trains/scores anomalies, generates forecasts and look-ahead, writes `data/processed/db/*.csv` |
+| 2 | `make scores` | `python -m pipeline.export_scores` | Scores every test-day pair and writes `data/processed/db/merchant_day_scores.csv` |
+| 3 | `make pipeline` | `python -m pipeline.run_all` | Rebuilds `satim.db` from the schema, ingests all CSVs, runs the engine (enrich → incidents → health), and verifies integrity |
+| 4 | `make predictions-check` | `python -m pipeline.predictions --check` | Validates `outputs/y_pred_anomalies.csv` against `y_pred_template.csv` |
+
+**On Windows (no `make`):** run all four steps in order with the included PowerShell script from the repository root:
+
+```powershell
+.\run_pipeline.ps1
+```
+
+The script stops on the first failure and prints a clear error message.
+
+---
+
+## Known Limitations
+
+- **`run_all` wipes status events (ADR-027).** `pipeline.run_all` rebuilds the SQLite database from source CSV files, which resets the `status_events` table. Any manually set incident statuses are captured before the rebuild and restored afterwards, but this behaviour is by design and documented in `docs/DECISIONS.md` (ADR-027).
+
+- **Completeness was verified against the project's template only.** Coverage checks in `load_db.verify` confirm that every `(merchant_id, date)` pair in `y_pred_template.csv` is present in `merchant_day`. They do **not** compare against an external dataset manifest, because no such manifest is included in this repository.
+
+- **`merchant_day_scores` must be generated before `run_all`.** `pipeline.run_all` now fails with a clear error if `merchant_day_scores.csv` is missing or empty. Run `python -m pipeline.ai_run_all` and `python -m pipeline.export_scores` first.
