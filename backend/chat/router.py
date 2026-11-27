@@ -755,3 +755,12 @@ def answer_question(
         language=routed.language,
         suggestions=[],
     )
+
+
+# --- Task H (additive AI-feature merge) ---------------------------------------
+# Registers 4 extra intents (shared incident status, similar past incidents,
+# contactless list, slow degradation) and wraps route_question so a forbidden-word
+# *question* is answered with neutral "operational anomaly" wording instead of
+# refused. Imported last so every name above already exists; see chat/ai_merge.py
+# for the full rationale. The output-side guard (verify_output) is untouched.
+from chat import ai_merge as _ai_merge  # noqa: E402,F401

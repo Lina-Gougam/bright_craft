@@ -121,3 +121,36 @@ INSERT OR REPLACE INTO config (key, value, description) VALUES
     '3',
     'Minimum number of holiday-window days with a usable ratio_count required to compute holiday_data; below 3 days the merchant row falls back to weekend_proxy.'
 );
+
+-- AI feature merge: new config keys only (every existing key above is untouched).
+INSERT OR REPLACE INTO config (key, value, description) VALUES
+(
+    'new_merchant_baseline_rules',
+    '{"full_history_days": 14, "knn_k": 5, "count_method": "knn_k5_euclidean", "amount_method": "category_median"}',
+    'Task A: a merchant with under full_history_days active days is "new". Its usual daily count and usual amount are estimated from the knn_k nearest training-period neighbours by the configured methods, then blended with its own history: own_weight = active_days / full_history_days, capped at 1. Informational only -- never changes merchant_day_scores, anomalies or is_anomaly for the merchant it estimates.'
+),
+(
+    'contactless_rules',
+    '{"channel": "Contactless / NFC", "limit_dzd": 2500, "recent_days": 14}',
+    'Task A (business rule): accepted contactless payments above limit_dzd are listed per merchant as unconfirmed drafts (status=unconfirmed_draft). The limit is pending confirmation with SATIM; the draft message stays neutral and names no one at fault.'
+),
+(
+    'outage_rules',
+    '{"min_affected_merchants": 3, "min_affected_share": 0.5, "rate_multiplier": 3.0, "elevated_merchant_rate": 0.25, "min_transactions": 20}',
+    'Task B: multi-merchant outage detector. A channel or category is flagged on a date when at least min_affected_merchants merchants show a declined rate >= elevated_merchant_rate, they are at least min_affected_share of the merchants active on that channel/category that date, and the combined declined rate is at least rate_multiplier times the channel''s/category''s usual (training-only) declined rate. min_transactions: too few transactions that day/channel to judge (reported as low-evidence, not flagged). Never changes any per-merchant flag -- reporting only.'
+),
+(
+    'degradation_rules',
+    '{"sd_floor": 0.15, "cusum_allowance": 0.5, "cusum_threshold": 4.0, "slope_threshold": 0.02, "projection_days": 7, "min_episode_days": 7}',
+    'Task D: slow degradation. Volume, declines and amount each get a one-sided CUSUM plus a 7-day slope; a warning needs both the CUSUM past cusum_threshold AND the 7-day slope worse than slope_threshold/day, so one bad day never triggers it alone, and the run must last min_episode_days or more. Kept separate from is_anomaly/the daily flag.'
+),
+(
+    'threshold_sim_rules',
+    '{"n_candidates": 15, "unit_span": 0.4, "review_minutes_per_alert": 4}',
+    'Task F: alert threshold simulator. Candidates are spread +/- unit_span around the saved operating point (0.5, unit-score terms) using out-of-fold scores recomputed from the saved detector on real labelled training days only -- the saved bundle itself is never refit or changed. review_minutes_per_alert turns the alert count into an estimated review-time cost (a separate assumption from the team''s own value_case placeholders above). Read-only: never changes the saved threshold, is_anomaly or anomaly_score.'
+),
+(
+    'feedback_weights',
+    '{"confirmed_boost": 0.05, "dismissed_penalty": 0.15}',
+    'Task G: operator feedback (confirm/dismiss/undo on a flagged day, logged append-only in anomaly_feedback) nudges an incident''s priority_score by confirmed_boost * (confirmed share of its flagged days) minus dismissed_penalty * (dismissed share) -- a small addition alongside the existing priority_weights above. Never changes is_anomaly, anomaly_score or any training/scoring output.'
+);
