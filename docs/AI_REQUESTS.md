@@ -27,9 +27,10 @@ Living list of remaining data exports and confirmations needed from the AI team 
 ## 5. Signatures for Similar Cases — **OPEN (Design Decision)**
 - **Status:** Backend can derive standardized feature vectors for the 44 test-period anomalies (`signatures.py`), but full historical similarity needs training-period anomaly scores/labels (`#1`).
 
-## 6. Clusters, Segments, and Holiday Effect — **OPEN (Ownership & Calendar)**
+## 6. Clusters, Segments, and Holiday Effect — **PARTIALLY RESOLVED BY BACKEND**
 - **Holiday Calendar — RESOLVED BY BACKEND:** `config/holidays_dz.json` (cited from *Loi n° 63-278 du 26 juillet 1963*, fixed 2026 national holidays) and `backend/pipeline/holiday_calendar.py` now populate `calendar` (`is_holiday`, `holiday_name`, `source`, `holiday_distance`, `holiday_window`, `is_bridge_day`, `day_type`) and propagate them to `merchant_day`, while exposing `GET /api/calendar`, `GET /api/trends` (`holiday_markers`), `GET /api/summary` (`holiday`), and `GET /api/anomalies/{id}` (`holiday`).
-- **Still Open:** `merchant_segments.csv` and `holiday_effect.csv` (exploratory clustering on 44 test rows is not statistically meaningful; `holiday_related` remains `false` until the holiday-effect step exists).
+- **Holiday Effect — RESOLVED BY BACKEND:** `backend/pipeline/holiday_effect.py` populates weekday-matched `holiday_effect` rows, tags `anomalies.holiday_related`, applies one-step criticality reduction (`level_before_adjust`), appends holiday explanation sentences, updates `incidents` (`holiday_related` majority rule, `level_before_adjust`, `holiday_related` playbook), writes `eval_results` (`holiday_effect` + `blind_spots`), and exposes `GET /api/holiday-effect` plus `holiday_related` filters.
+- **Still Open:** `merchant_segments.csv` and clustering (`anomaly_clusters`) — exploratory clustering on 44 test rows is not statistically meaningful.
 
 ## 7. Confirmations — **MOSTLY RESOLVED**
 1. ~~`expected_amount` Basis~~ — **CONFIRMED** (`total_amount`, all statuses, negative amounts excluded; `features.py:38,132`).

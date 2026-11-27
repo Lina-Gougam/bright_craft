@@ -265,5 +265,21 @@
 ## ADR-042: No Holiday in Training Period — Weekend Proxy Blind Spot
 - **Status:** Accepted
 - **Decision:** The training period (`2026-09-01` to `2026-10-24`) contains no fixed public holiday; the first fixed holiday in the dataset is `2026-11-01` (Revolution Anniversary, in `split='test'`). Consequently, `anomalies.holiday_related` and `incidents.holiday_related` remain `0` (`false`) in the API until a dedicated holiday-effect step is added using `weekend_proxy` or peer-shift analysis, and this blind spot is surfaced via `eval_results` (`blind_spots`).
+
+## ADR-043: Holiday Effect Method and Weekday-Matched Baselines
+- **Status:** Accepted
+- **Decision:** `backend/pipeline/holiday_effect.py` computes `ratio_count = txn_count / expected_count` and compares the median over `holiday_window = 1` days against the median over `normal` days (`holiday_window = 0 AND is_holiday = 0`) restricted to the **same weekdays** as the window days, preventing Friday/Saturday weekends from distorting holiday comparisons.
+
+## ADR-044: Single-Holiday Low Evidence and `data_source` Semantics
+- **Status:** Accepted
+- **Decision:** Because only one holiday (`2026-11-01`) appears in the dataset and none appears in training, `holiday_effect` allows one row per entity (`scope='network'` or `scope='merchant'`). Entities with `>= holiday_effect_min_window_days` (3) window ratios use `data_source='holiday_data'`; otherwise they fall back to `data_source='weekend_proxy'` (Fri/Sat vs working days). The network `note` carries both the weekend-proxy value and the `2026-11-01` `peer_shift` share, plus an explicit single-holiday limitation.
+
+## ADR-045: One-Step Criticality Reduction and `level_before_adjust`
+- **Status:** Accepted
+- **Decision:** Anomalies in a holiday window are tagged `holiday_related = 1` only when `peer_share_deviating >= holiday_peer_share_min` (`0.5`) and canonical direction is `down` or `up` (`rejection_rise` stays untagged because `enrich.py`'s `peer_share_deviating` does not isolate rejection-rate peers). Flagged `holiday_related = 1` anomalies step down one level (`Critical -> High`, `High -> Medium`, `Medium -> Medium`, `Low` untouched) with the original stored in `level_before_adjust` for idempotence. Anomalies without peer shift are never tagged or reduced.
+
+## ADR-046: Incident-Level Holiday Majority Rule and Playbook Switch
+- **Status:** Accepted
+- **Decision:** `backend/pipeline/incidents.py` sets `incidents.holiday_related = 1` when strictly more than half of member anomalies are `holiday_related`. Incident `level` is the max adjusted member level (never reduced a second time), `level_before_adjust` is stored only when it differs from the unadjusted max member level, and `holiday_related = 1` switches the incident playbook to `config.playbook['holiday_related']` (`who_acts = 'Analyst review'`).
 - **Evidence:** `24,582` train + `8,790` test = `33,372` raw data lines minus `33,161` `transactions_clean` rows = `211` exact duplicates.
 - **What Would Change Our Mind:** AI team logging native counters directly in `clean.py`.
