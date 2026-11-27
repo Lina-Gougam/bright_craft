@@ -59,6 +59,7 @@ class TrendAnomalyMarker(BaseModel):
     anomaly_id: str
     merchant_id: str
     level: str
+    level_before_adjust: Optional[str] = None
     score: float
     type: str
 
@@ -147,6 +148,7 @@ class MerchantAnomalyItem(BaseModel):
     date: str
     type: str
     level: str
+    level_before_adjust: Optional[str] = None
     score: float
     impact_dzd: float
     incident_id: Optional[str] = None
@@ -172,6 +174,7 @@ class MerchantSeriesAnomaly(BaseModel):
     date: str
     anomaly_id: str
     level: str
+    level_before_adjust: Optional[str] = None
     score: float
 
 
@@ -233,6 +236,7 @@ class AnomalyListItem(BaseModel):
     date: str
     type: str
     level: str
+    level_before_adjust: Optional[str] = None
     score: float
     indicator: Optional[str] = None
     observed: Optional[float] = None
@@ -274,6 +278,7 @@ class AnomalyDetailResponse(BaseModel):
     type: str
     detector_type: Optional[str] = None
     level: str
+    level_before_adjust: Optional[str] = None
     score: float
     indicator: Optional[str] = None
     observed: Optional[float] = None
@@ -391,6 +396,7 @@ class IncidentListItem(BaseModel):
     confidence_score: Optional[float] = None
     cluster_id: Optional[int] = None
     holiday_related: bool
+    level_before_adjust: Optional[str] = None
     member_count: int
 
 
@@ -413,6 +419,7 @@ class IncidentMemberItem(BaseModel):
     date: str
     type: str
     level: str
+    level_before_adjust: Optional[str] = None
     score: float
     impact_dzd: float
     change_pct: Optional[float] = None
@@ -479,6 +486,7 @@ class IncidentDetailResponse(BaseModel):
     confidence_score: Optional[float] = None
     cluster_id: Optional[int] = None
     holiday_related: bool
+    level_before_adjust: Optional[str] = None
     member_count: int
     members: List[IncidentMemberItem]
     diagnosis: IncidentDiagnosis
@@ -558,6 +566,19 @@ class CalendarDayItem(BaseModel):
 class CalendarResponse(BaseModel):
     days: List[CalendarDayItem]
     total: int
+
+
+class HolidayEffectResponse(BaseModel):
+    scope: str
+    merchant_id: Optional[str] = None
+    effect: Optional[float] = None
+    normal_median: Optional[float] = None
+    holiday_median: Optional[float] = None
+    anomaly_rate_normal: Optional[float] = None
+    anomaly_rate_holiday: Optional[float] = None
+    amplification: Optional[float] = None
+    data_source: Optional[str] = None
+    note: Optional[str] = None
 
 
 # ---------------------------------------------------------------------
@@ -740,6 +761,7 @@ class EvaluationResponse(BaseModel):
     look_ahead: Optional[Any] = None
     clustering: Optional[Any] = None
     signals: Optional[Any] = None
+    holiday_effect: Optional[Any] = None
     pr_curve: Optional[Any] = None
     config: EvaluationConfig
     missing: List[str]

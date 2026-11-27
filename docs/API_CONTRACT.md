@@ -162,6 +162,26 @@ Returns metrics grouped by a chosen dimension, sorted by `count` descending.
 }
 ```
 
+### `GET /api/holiday-effect`
+Returns weekday-matched holiday effect summary (`holiday_data` or `weekend_proxy`), rates, amplification, and limitation note for `network` or a specific `merchant`.
+**Parameters:** `scope` (`network` | `merchant`, default `network`), `id` (merchant ID, required when `scope=merchant`, `422` if passed with `scope=network`, `404` if unknown merchant).
+
+**Example Response (`200 OK`):**
+```json
+{
+  "scope": "network",
+  "merchant_id": null,
+  "effect": 0.985,
+  "normal_median": 1.0,
+  "holiday_median": 0.985,
+  "anomaly_rate_normal": 0.0165,
+  "anomaly_rate_holiday": 0.0227,
+  "amplification": 1.3758,
+  "data_source": "holiday_data",
+  "note": "Based on 176 holiday-window days and 1380 weekday-matched normal days..."
+}
+```
+
 ---
 
 ### `GET /api/merchants`
@@ -189,6 +209,26 @@ Lists all merchants with summary volume, health, and active anomaly counts.
     }
   ],
   "total": 1
+}
+```
+
+### `GET /api/holiday-effect`
+Returns weekday-matched holiday effect summary (`holiday_data` or `weekend_proxy`), rates, amplification, and limitation note for `network` or a specific `merchant`.
+**Parameters:** `scope` (`network` | `merchant`, default `network`), `id` (merchant ID, required when `scope=merchant`, `422` if passed with `scope=network`, `404` if unknown merchant).
+
+**Example Response (`200 OK`):**
+```json
+{
+  "scope": "network",
+  "merchant_id": null,
+  "effect": 0.985,
+  "normal_median": 1.0,
+  "holiday_median": 0.985,
+  "anomaly_rate_normal": 0.0165,
+  "anomaly_rate_holiday": 0.0227,
+  "amplification": 1.3758,
+  "data_source": "holiday_data",
+  "note": "Based on 176 holiday-window days and 1380 weekday-matched normal days..."
 }
 ```
 *Notes:* Merchants with `health.score = null` always sort last regardless of `order`.
@@ -392,6 +432,26 @@ Returns a paginated list of anomalies with filtering, severity sorting, and pare
 }
 ```
 
+### `GET /api/holiday-effect`
+Returns weekday-matched holiday effect summary (`holiday_data` or `weekend_proxy`), rates, amplification, and limitation note for `network` or a specific `merchant`.
+**Parameters:** `scope` (`network` | `merchant`, default `network`), `id` (merchant ID, required when `scope=merchant`, `422` if passed with `scope=network`, `404` if unknown merchant).
+
+**Example Response (`200 OK`):**
+```json
+{
+  "scope": "network",
+  "merchant_id": null,
+  "effect": 0.985,
+  "normal_median": 1.0,
+  "holiday_median": 0.985,
+  "anomaly_rate_normal": 0.0165,
+  "anomaly_rate_holiday": 0.0227,
+  "amplification": 1.3758,
+  "data_source": "holiday_data",
+  "note": "Based on 176 holiday-window days and 1380 weekday-matched normal days..."
+}
+```
+
 ### `GET /api/anomalies/{id}`
 Returns full anomaly detail, context, factor attribution, and playbook guidance. Public ID format: `a_0001`. Note: `factors` items from the AI export use the shape `{label, text, observed, expected, times_normal_limit}` and are passed through unchanged.
 
@@ -432,6 +492,26 @@ Returns calendar days with holiday context and daily flagged anomaly counts and 
     }
   ],
   "total": 1
+}
+```
+
+### `GET /api/holiday-effect`
+Returns weekday-matched holiday effect summary (`holiday_data` or `weekend_proxy`), rates, amplification, and limitation note for `network` or a specific `merchant`.
+**Parameters:** `scope` (`network` | `merchant`, default `network`), `id` (merchant ID, required when `scope=merchant`, `422` if passed with `scope=network`, `404` if unknown merchant).
+
+**Example Response (`200 OK`):**
+```json
+{
+  "scope": "network",
+  "merchant_id": null,
+  "effect": 0.985,
+  "normal_median": 1.0,
+  "holiday_median": 0.985,
+  "anomaly_rate_normal": 0.0165,
+  "anomaly_rate_holiday": 0.0227,
+  "amplification": 1.3758,
+  "data_source": "holiday_data",
+  "note": "Based on 176 holiday-window days and 1380 weekday-matched normal days..."
 }
 ```
 
@@ -489,4 +569,3 @@ Blocked on upstream modeling and interactive capabilities:
 - `GET /api/compare` & `GET /api/compare/periods` — Period/cohort comparison with significance testing (`delta`, `p_value`, `effect_size`).
 - `GET /api/clusters` — Behavioral anomaly cluster summaries (`items`, `total`).
 - `GET /api/inventory` — Merchant behavioral segments and data coverage inventory (`segments`, `coverage`).
-- `GET /api/holiday-effect` — Holiday lift analysis (`lift_stats`).

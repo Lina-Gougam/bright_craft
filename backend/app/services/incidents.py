@@ -83,7 +83,8 @@ def incidents_as_of(
                     i.merchants_json, i.merchant_count, i.start_date, i.end_date,
                     i.impact_dzd, i.impact_pct, i.confidence_score, i.actionability,
                     i.priority_score, i.status, i.auto_status, i.recovered_on,
-                    i.who_acts, i.first_actions_json, i.cluster_id, i.holiday_related
+                    i.who_acts, i.first_actions_json, i.cluster_id, i.holiday_related,
+                    i.level_before_adjust
                 FROM incidents i
                 ORDER BY i.rank ASC, i.id ASC
                 """
@@ -148,6 +149,7 @@ def incidents_as_of(
                     "first_actions": json.loads(r[19]) if r[19] else [],
                     "cluster_id": int(r[20]) if r[20] is not None else None,
                     "holiday_related": bool(r[21]),
+                    "level_before_adjust": str(r[22]) if r[22] is not None else None,
                     "member_count": meta["member_count"],
                     "max_score": meta["max_score"],
                     "day_types": meta["day_types"],
@@ -308,6 +310,7 @@ def list_incidents(
     cluster: Optional[int] = None,
     day_type: Optional[str] = None,
     holiday_window: Optional[bool] = None,
+    holiday_related: Optional[bool] = None,
     limit: int = 50,
     offset: int = 0,
 ) -> Dict[str, Any]:
@@ -366,6 +369,8 @@ def list_incidents(
         if day_type is not None and day_type not in inc["day_types"]:
             continue
         if holiday_window is not None and holiday_window not in inc["holiday_windows"]:
+            continue
+        if holiday_related is not None and inc["holiday_related"] != holiday_related:
             continue
         base_filtered.append(inc)
 
@@ -568,6 +573,7 @@ def get_incident_detail(
         "confidence_score": inc["confidence_score"],
         "cluster_id": inc["cluster_id"],
         "holiday_related": inc["holiday_related"],
+        "level_before_adjust": inc.get("level_before_adjust"),
         "member_count": inc["member_count"],
         "members": members,
         "diagnosis": {

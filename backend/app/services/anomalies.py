@@ -27,6 +27,7 @@ def build_anomalies_filter_where(
     cluster: Optional[int] = None,
     day_type: Optional[str] = None,
     holiday_window: Optional[bool] = None,
+    holiday_related: Optional[bool] = None,
     include_watch: bool = False,
 ) -> Tuple[str, Dict[str, Any]]:
     """Validate anomaly filter params and build parameterized WHERE SQL + params."""
@@ -89,6 +90,9 @@ def build_anomalies_filter_where(
     if holiday_window is not None:
         clauses.append("a.holiday_window = :holiday_window")
         params["holiday_window"] = 1 if holiday_window else 0
+    if holiday_related is not None:
+        clauses.append("a.holiday_related = :holiday_related")
+        params["holiday_related"] = 1 if holiday_related else 0
 
     where_sql = " AND ".join(clauses) if clauses else "1=1"
     return where_sql, params
@@ -104,6 +108,7 @@ def list_anomalies(
     cluster: Optional[int] = None,
     day_type: Optional[str] = None,
     holiday_window: Optional[bool] = None,
+    holiday_related: Optional[bool] = None,
     include_watch: bool = False,
     sort: str = "date",
     order: str = "desc",
@@ -131,6 +136,7 @@ def list_anomalies(
         cluster=cluster,
         day_type=day_type,
         holiday_window=holiday_window,
+        holiday_related=holiday_related,
         include_watch=include_watch,
     )
 
@@ -229,7 +235,7 @@ def get_anomaly_detail(session: Session, raw_id: str) -> Dict[str, Any]:
                 COALESCE(i.status, 'Active') AS eff_status,
                 i.who_acts, i.first_actions_json, a.recommended_action,
                 a.holiday_window, c.holiday_name, c.holiday_distance, a.holiday_related,
-                a.cluster_id, a.peer_share_deviating, a.dominant_channel
+                a.cluster_id, a.peer_share_deviating, a.dominant_channel, a.level_before_adjust
             FROM anomalies a
             JOIN merchants m ON a.merchant_id = m.merchant_id
             LEFT JOIN incidents i ON a.incident_id = i.id
@@ -285,6 +291,7 @@ def get_anomaly_detail(session: Session, raw_id: str) -> Dict[str, Any]:
         "type": str(row[5]),
         "detector_type": str(row[6]) if row[6] is not None else None,
         "level": str(row[7]),
+        "level_before_adjust": str(row[35]) if row[35] is not None else None,
         "score": float(row[8]),
         "indicator": str(row[9]) if row[9] is not None else None,
         "observed": float(row[10]) if row[10] is not None else None,

@@ -1,5 +1,6 @@
 from datetime import date, timedelta
 from typing import Any, Dict, List, Optional
+from fastapi import HTTPException
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -94,3 +95,97 @@ def get_calendar_days(
         for r in rows
     ]
     return {"days": days, "total": len(days)}
+
+
+def get_holiday_effect(
+    session: Session,
+    scope: str = "network",
+    merchant_id: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Return weekday-matched holiday_effect row for network or a specific merchant."""
+    if scope not in ("network", "merchant"):
+        raise HTTPException(
+            status_code=422,
+            detail=f"Invalid scope '{scope}'. Allowed values: network, merchant.",
+        )
+
+    if scope == "network":
+        if merchant_id is not None:
+            raise HTTPException(
+                status_code=422,
+                detail="Parameter 'id' must not be provided when scope='network'.",
+            )
+        row = session.execute(
+            text(
+                """
+                SELECT scope, merchant_id, effect, normal_median, holiday_median,
+                       anomaly_rate_normal, anomaly_rate_holiday, amplification,
+                       data_source, note
+                FROM holiday_effect
+                WHERE scope = 'network' AND merchant_id IS NULL
+                """
+            )
+        ).fetchone()
+        if not row:
+            return {
+                "scope": "network",
+                "merchant_id": None,
+                "effect": None,
+                "normal_median": None,
+                "holiday_median": None,
+                "anomaly_rate_normal": None,
+                "anomaly_rate_holiday": None,
+                "amplification": None,
+                "data_source": None,
+                "note": "No holiday effect data loaded yet.",
+            }
+    else:
+        if merchant_id is None or not merchant_id.strip():
+            raise HTTPException(
+                status_code=422,
+                detail="Parameter 'id' is required when scope='merchant'.",
+            )
+        m_exists = session.execute(
+            text("SELECT 1 FROM merchants WHERE merchant_id = :mid"),
+            {"mid": merchant_id},
+        ).fetchone()
+        if not m_exists:
+            raise HTTPException(status_code=404, detail=f"Merchant '{merchant_id}' not found.")
+        row = session.execute(
+            text(
+                """
+                SELECT scope, merchant_id, effect, normal_median, holiday_median,
+                       anomaly_rate_normal, anomaly_rate_holiday, amplification,
+                       data_source, note
+                FROM holiday_effect
+                WHERE scope = 'merchant' AND merchant_id = :mid
+                """
+            ),
+            {"mid": merchant_id},
+        ).fetchone()
+        if not row:
+            return {
+                "scope": "merchant",
+                "merchant_id": merchant_id,
+                "effect": None,
+                "normal_median": None,
+                "holiday_median": None,
+                "anomaly_rate_normal": None,
+                "anomaly_rate_holiday": None,
+                "amplification": None,
+                "data_source": None,
+                "note": "No holiday effect data loaded for this merchant yet.",
+            }
+
+    return {
+        "scope": str(row[0]),
+        "merchant_id": str(row[1]) if row[1] is not None else None,
+        "effect": float(row[2]) if row[2] is not None else None,
+        "normal_median": float(row[3]) if row[3] is not None else None,
+        "holiday_median": float(row[4]) if row[4] is not None else None,
+        "anomaly_rate_normal": float(row[5]) if row[5] is not None else None,
+        "anomaly_rate_holiday": float(row[6]) if row[6] is not None else None,
+        "amplification": float(row[7]) if row[7] is not None else None,
+        "data_source": str(row[8]) if row[8] is not None else None,
+        "note": str(row[9]) if row[9] is not None else None,
+    }

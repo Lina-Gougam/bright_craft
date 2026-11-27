@@ -3,8 +3,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.api.deps import _parse_iso_date, get_db
-from app.schemas import CalendarResponse
-from app.services.calendar import get_calendar_days
+from app.schemas import CalendarResponse, HolidayEffectResponse
+from app.services.calendar import get_calendar_days, get_holiday_effect
 
 router = APIRouter()
 
@@ -27,3 +27,16 @@ def read_calendar(
             detail=f"Invalid date range: 'from' ({date_from}) must be <= 'to' ({date_to}).",
         )
     return get_calendar_days(db, date_from=date_from, date_to=date_to)
+
+
+@router.get(
+    "/holiday-effect",
+    response_model=HolidayEffectResponse,
+    summary="Return weekday-matched holiday effect summary for network or merchant",
+)
+def read_holiday_effect(
+    scope: str = Query(default="network", description="network | merchant"),
+    id: Optional[str] = Query(default=None, description="Merchant ID (required when scope=merchant)"),
+    db: Session = Depends(get_db),
+):
+    return get_holiday_effect(db, scope=scope, merchant_id=id)

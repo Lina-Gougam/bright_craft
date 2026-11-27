@@ -58,6 +58,7 @@ def get_evaluation(session: Session) -> Dict[str, Any]:
         "look_ahead": ev_map.get("look_ahead"),
         "clustering": ev_map.get("clustering"),
         "signals": ev_map.get("signals"),
+        "holiday_effect": ev_map.get("holiday_effect"),
         "pr_curve": None,
         "config": {
             "threshold": cfg_map.get("threshold"),
