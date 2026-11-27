@@ -39,8 +39,36 @@ The SATIM Payment Anomaly Intelligence system provides an operational monitoring
   - `app/main.py`: Application entrypoint, CORS configuration, router mounting.
   - `app/config.py`: Environment configuration via Pydantic Settings.
   - `app/db.py`: Database engine and session lifecycle management.
-  - `app/api/`: Versioned API endpoints (starting with `/health`).
+  - `app/schemas.py`: Pydantic response models for OpenAPI documentation and serialization.
+  - `app/api/`: Thin FastAPI routers (`health.py`, `meta.py`, `analytics.py`, `merchants.py`, `transactions.py`, `anomalies.py`, `incidents.py`, `summary.py`, `export.py`, `deps.py`).
+  - `app/services/`: Parameterized SQL query and aggregation layer (`common.py`, `meta.py`, `analytics.py`, `merchants.py`, `transactions.py`, `anomalies.py`, `incidents.py`, `incident_rules.py`, `health.py`, `summary.py`, `export.py`, `ids.py`).
   - `tests/`: Automated unit and integration tests with Pytest and HTTPX.
+
+### 3a. API Request Flow (`routers -> services -> SQL`)
+1. **Routers (`app/api/*.py`)** parse and validate HTTP query/path parameters via `CommonFilters` (`deps.py`) and inject a SQLAlchemy `Session` via `get_db`.
+2. **Services (`app/services/*.py`)** execute parameterized `sqlalchemy.text()` queries (with whitelisted sort/dimension mappings) and return plain dictionaries:
+   - `services/meta.py`: reads `merchants`, `merchant_channel_day`, `merchant_day`, `pipeline_runs`, `config`.
+   - `services/analytics.py`: reads `merchant_day`, `merchant_channel_day`, `network_day`, `transactions_clean`, `calendar`, `merchants`, `anomalies`.
+   - `services/merchants.py`: reads `merchants`, `merchant_day`, `merchant_channel_day`, `anomalies`, `incidents`, `pipeline_runs`.
+   - `services/transactions.py`: reads `transactions_clean`.
+   - `services/anomalies.py`: reads `anomalies`, `merchants`, `incidents`, `calendar`, `merchant_day`, `merchant_channel_day`.
+   - `services/incidents.py`: reads `incidents`, `anomalies`, `status_events`, `merchants`, `merchant_day`, `merchant_day_expected`; writes `status_events` and updates `incidents.status` on operator transitions.
+   - `services/summary.py`: reads `incidents`, `merchant_day`, `merchant_channel_day`, `merchants`, `network_day`, `config`.
+   - `services/export.py`: streams filtered records from `anomalies`, `merchants`, `incidents` into formatted CSVs.
+3. **Schemas (`app/schemas.py`)** validate and serialize the returned dictionaries into typed JSON responses.
+
+### 3b. Pipeline Execution Order & Engine Layer
+Two sequential pipelines keep AI modeling decoupled from the application database:
+1. **`make ai`** (`backend/pipeline/ai_run_all.py`, owned by AI team): reads `data/raw/*.csv`, runs cleaning, One-Class SVM detection, forecasting, and Look-Ahead, and exports normalized CSVs into `data/processed/db/` (`transactions_clean.csv`, `merchant_day.csv`, `merchant_channel_day.csv`, `network_day.csv`, `anomalies.csv`, `forecasts.csv`, `look_ahead.csv`, `config.csv`).
+2. **`make pipeline`** (`backend/pipeline/run_all.py`, owned by Backend team): rebuilds `data/processed/satim.db` from scratch in six sequential, transactional steps:
+1. `init_db`: executes `schema_sqlite.sql` and `config_seed.sql`.
+2. `load_all` (`pipeline/load_db.py`): reads AI export CSVs and writes `merchants`, `calendar`, `merchant_day`, `merchant_day_expected`, `transactions_clean`, `merchant_channel_day`, `network_day`, `config`, `forecasts`, `anomalies`, and `pipeline_runs`.
+3. `enrich_anomalies` (`pipeline/enrich.py`): reads `anomalies`, `merchant_day`, `merchant_day_expected`, `merchant_channel_day`, `merchants`, `calendar`, `config`; writes computed `change_pct`, `impact_*`, `confidence*`, `dominant_channel`, `day_type`, `month_bucket`, `peer_share_deviating`, and `level` back to `anomalies`.
+4. `build_incidents` (`pipeline/incidents.py`): reads `anomalies`, `merchants`, `merchant_day`, `merchant_day_expected`, `network_day`, `config`; writes `incidents` and updates `anomalies.incident_id`, `duration_days`, and systemic confidence bumps.
+5. `compute_health` (`pipeline/health.py`): reads `merchant_day`, `merchant_day_expected`, `anomalies`, `network_day`, `config`; writes `merchant_health_daily` and updates `merchants.health_score` and `health_band`.
+6. `verify` (`pipeline/load_db.py`): verifies row counts, foreign keys, template coverage, and engine invariants.
+
+Pure rule logic (`app/services/incident_rules.py` and `app/services/health.py`) lives inside `app/services/` with zero `pandas` dependencies so both the batch pipeline and upcoming API/chat endpoints (such as `/incidents?date=`, `/replay`, and `/summary`) execute identical priority, status, playbook, and network health calculations.
 
 - **Frontend (`/frontend`)**:
   - React 18+ with TypeScript and Vite.

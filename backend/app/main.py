@@ -2,6 +2,14 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import get_settings
 from app.api.health import router as health_router
+from app.api.meta import router as meta_router
+from app.api.analytics import router as analytics_router
+from app.api.merchants import router as merchants_router
+from app.api.transactions import router as transactions_router
+from app.api.anomalies import router as anomalies_router
+from app.api.incidents import router as incidents_router
+from app.api.summary import router as summary_router
+from app.api.export import router as export_router
 
 settings = get_settings()
 
@@ -21,6 +29,14 @@ app.add_middleware(
 )
 
 app.include_router(health_router, prefix=settings.api_prefix, tags=["Health"])
+app.include_router(meta_router, prefix=settings.api_prefix, tags=["Metadata"])
+app.include_router(analytics_router, prefix=settings.api_prefix, tags=["Analytics"])
+app.include_router(merchants_router, prefix=settings.api_prefix, tags=["Merchants"])
+app.include_router(transactions_router, prefix=settings.api_prefix, tags=["Transactions"])
+app.include_router(anomalies_router, prefix=settings.api_prefix, tags=["Anomalies"])
+app.include_router(incidents_router, prefix=settings.api_prefix, tags=["Incidents"])
+app.include_router(summary_router, prefix=settings.api_prefix, tags=["Summary"])
+app.include_router(export_router, prefix=settings.api_prefix, tags=["Export"])
 
 
 @app.get("/", include_in_schema=False)

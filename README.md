@@ -9,8 +9,13 @@ Operational monitoring and anomaly detection monorepo for the TechnoCraft 2026 h
 This repository contains an end-to-end foundation designed for parallel development across backend services and frontend visualization:
 
 - **Backend**: FastAPI with Python 3.11+, Pydantic Settings, Uvicorn, and SQLite with SQLAlchemy.
+- **AI Pipeline**: One-Class SVM anomaly detection, template explainability, 7-day forecasting, and Look-Ahead (`make ai`).
 - **Frontend**: Single-page application using React, Vite, and TypeScript with an integrated development proxy.
 - **Data & Outputs**: Segregated directories for raw/processed datasets and export artifacts.
+
+### How the AI Pipeline and Backend Fit Together
+1. Run `make ai` (`python -m pipeline.ai_run_all` in `backend/`) to process `data/raw/*.csv`, score anomalies, generate forecasts/look-ahead, and export CSV tables to `data/processed/db/`.
+2. Run `make pipeline` (`python -m pipeline.run_all` in `backend/`) to rebuild `data/processed/satim.db` from `schema_sqlite.sql`, ingest `data/processed/db/*.csv`, compute financial impact, severity, incidents, and health scores, and verify integrity.
 
 ---
 
