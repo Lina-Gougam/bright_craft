@@ -1,0 +1,32 @@
+"""Write submissions, explanations and database tables.  From backend/:  python -m pipeline.run_all
+
+Uses the saved model; it does not retrain (see pipeline.train).
+"""
+import json
+
+import pandas as pd
+
+from . import clean, predict, explain, export_db, look_ahead
+
+
+def main():
+    raw = clean.load_raw()
+    bundle = predict.load_bundle()
+    out = clean.ROOT / "outputs"
+    out.mkdir(parents=True, exist_ok=True)
+    for model, name in [("ocsvm", "y_pred_anomalies.csv"), ("rules", "y_pred_rules.csv")]:
+        sub, scored = predict.predict(raw["train"], raw["test"], raw["template"], bundle, model)
+        sub.to_csv(out / name, index=False)
+        print(f"{name}: {len(sub)} rows, {int(sub.is_anomaly.sum())} flagged ({model})")
+        if model == predict.DEFAULT_MODEL:
+            ex = [explain.explain(r, bundle) for _, r in scored[scored.is_anomaly == 1].iterrows()]
+            (out / "anomaly_explanations.json").write_text(json.dumps(ex, indent=1))
+    tx = clean.clean_transactions(pd.concat([raw["train"], raw["test"]], ignore_index=True))
+    table, accuracy, alerts = look_ahead.run(tx)
+    look_ahead.save(table, accuracy, alerts)
+    print(f"look_ahead.csv: {len(table)} rows, {int((table.alert != 'none').sum())} alerts")
+    export_db.main()
+
+
+if __name__ == "__main__":
+    main()

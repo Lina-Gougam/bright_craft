@@ -103,3 +103,8 @@ category_median_rejection_rate,category median rejection rate,daily aggregate of
 f_vs_category_count,Peer deviation,count ratio minus category median same day,official transaction files,anomaly detection,yes (end of day d)
 f_vs_category_rejection,Peer rejection gap,rate minus category median same day,official transaction files,anomaly detection,yes (end of day d)
 category_count_percentile,category count percentile,daily aggregate of day d,official transaction files,baselines / forecasting / dashboard,yes (end of day d)
+surge,activity above expected,"max(0,(n - expected)/sqrt(expected))",official transaction files,anomaly detection,yes (end of day d)
+drop,activity below expected over 5 days,"max(0,(sum expected - sum n)/sqrt(sum expected)), centred window",official transaction files,anomaly detection,no (needs 2 later days)
+amount,typical amount above usual,"max(0, log(median amount/usual) * sqrt(n) / spread)",official transaction files,anomaly detection,yes (end of day d)
+declined,improbable number of declines,"-log10 P(Binomial(n, overall share) >= k)",official transaction files,anomaly detection,yes (end of day d)
+run,accumulated low days,"max(0, previous + shortfall z - 1); 0 on a day at or above expected",official transaction files,anomaly detection,yes (end of day d)
