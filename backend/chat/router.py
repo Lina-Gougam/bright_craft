@@ -11,6 +11,8 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from chat.guard import check_safety_gate, verify_output
+from chat.qwen import classify_with_qwen
+from chat.rephrase import rephrase
 import chat.tools_extra  # noqa: F401  (registers the 7 extra tools)
 from chat.templates_extra import RENDERERS as _EXTRA_RENDERERS
 from chat.lexicon import (
@@ -254,9 +256,11 @@ def extract_entities(
         alias_cat = _match_synonym(norm, CATEGORY_SYNONYMS)
         if alias_cat is not None:
             if known_categories:
-                alias_norm = normalise_question(alias_cat)
+                alias_norms = {normalise_question(alias_cat)} | {
+                    normalise_question(a) for a in CATEGORY_SYNONYMS.get(alias_cat, ())
+                }
                 for cat in known_categories:
-                    if normalise_question(cat) == alias_norm:
+                    if normalise_question(cat) in alias_norms:
                         slots.category = cat
                         break
             if slots.category is None:
@@ -562,9 +566,29 @@ def route_question(
     # Step 4: entities
     slots = extract_entities(norm, data_as_of, first_date, known_categories)
 
-    # Step 5: intent scoring
+    # Step 5: intent scoring (with optional guarded Qwen2.5:3b fallback when ambiguous)
     scores = score_intents(norm, slots)
     status, selected_intent = _pick_intent(scores, slots)
+
+    if status in ("out_of_scope", "clarify"):
+        qwen_res = classify_with_qwen(
+            question,
+            fallback_language=lang,
+            known_categories=known_categories,
+            data_as_of=data_as_of,
+            existing_slots=slots,
+        )
+        if qwen_res is not None:
+            q_intent, q_lang, q_slots = qwen_res
+            if requested_language not in ("fr", "en"):
+                lang = q_lang
+            slots = q_slots
+            if q_intent == "out_of_scope":
+                status, selected_intent = "out_of_scope", None
+            elif q_intent == "clarify":
+                status, selected_intent = "clarify", None
+            else:
+                status, selected_intent = "ok", q_intent
 
     if status == "out_of_scope":
         early = ChatResponsePayload(
@@ -696,8 +720,14 @@ def _execute_and_render(
             suggestions=[],
         )
 
+    final_answer = rephrase(
+        guard_res.answer,
+        language=language,
+        evidence=tool_result.evidence,
+    )
+
     return ChatResponsePayload(
-        answer=guard_res.answer,
+        answer=final_answer,
         evidence=tool_result.evidence,
         refused=False,
         intent=intent,

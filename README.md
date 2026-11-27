@@ -63,11 +63,20 @@ satim/
 
 ---
 
-## Prerequisites
+## Prerequisites & Dependencies
 
-- **Python**: 3.11 or higher
-- **Node.js**: 18.0 or higher
-- **Package Managers**: `pip` and `npm`
+- **Python**: 3.11 or higher (tested with Python 3.14)
+- **Backend Python packages** (`backend/requirements.txt`):
+  - `fastapi>=0.115.0`, `uvicorn[standard]>=0.30.0`, `pydantic-settings>=2.4.0`, `sqlalchemy>=2.0.30`
+  - `pytest>=8.0.0`, `httpx>=0.27.0`
+  - `numpy`, `pandas`, `scipy`, `scikit-learn==1.9.1`, `joblib`, `matplotlib`
+- **Node.js**: 18.0 or higher (`npm` included)
+- **Frontend Node packages** (`frontend/package.json`):
+  - `react`, `react-dom`, `react-router-dom`, `@tanstack/react-query`
+  - Dev/build: `vite`, `@vitejs/plugin-react`, `oxlint`
+- **Optional Local LLM (Ollama)** *(off by default; only needed when `CHAT_REPHRASE=1`)*:
+  - [Ollama](https://ollama.com/) running locally on `http://127.0.0.1:11434`
+  - Model: `ollama pull qwen2.5:3b` (`CHAT_REPHRASE_MODEL=qwen2.5:3b`)
 - **Git**: Installed and configured
 
 ---
@@ -95,21 +104,32 @@ python -m pip install -r backend/requirements.txt
 cd frontend && npm install && cd ..
 ```
 
-### 2. Start Backend Service
+### 2. Build / Verify the Database (if `data/processed/satim.db` is not present)
+
+```bash
+# 1. Run AI pipeline (generates CSV exports under data/processed/db/)
+make ai
+
+# 2. Rebuild SQLite database from schema_sqlite.sql and processed CSVs
+make pipeline
+```
+
+### 3. Start Backend Service
 
 ```bash
 # Using Makefile
 make run-backend
 
-# Or directly:
+# Or directly (from repository root or backend/):
 python -m uvicorn app.main:app --app-dir backend --reload --port 8000
 ```
 
 - API Base: `http://localhost:8000/api`
 - Interactive OpenAPI Docs: `http://localhost:8000/api/docs`
 - Health Check: `http://localhost:8000/api/health`
+- Chat Endpoints: `POST /api/chat` and `GET /api/chat/suggestions`
 
-### 3. Start Frontend Dashboard
+### 4. Start Frontend Dashboard & Chat Drawer
 
 In a separate terminal window:
 ```bash
@@ -123,19 +143,38 @@ npm run dev
 
 - Web UI: `http://localhost:5173`
 - The Vite dev server automatically proxies `/api/*` calls to `http://localhost:8000/api/*`.
+- **Chat Drawer Integration**: `ChatDrawer.jsx` (`postChat` and `getChatSuggestions` in `frontend/src/api/home.js`) is wired directly to `POST /api/chat` and `GET /api/chat/suggestions` against the running FastAPI backend. Set `VITE_CHAT_USE_MOCK=true` in `frontend/.env` only if you want static mock chat replies without the backend.
+
+### 5. Local Ollama (`qwen2.5:3b`) AI Assistant Mode
+
+By default (`CHAT_LLM=0`, `CHAT_REPHRASE=0`), `/api/chat` uses deterministic rule-based routing and templates with zero external calls. To enable the guarded local `qwen2.5:3b` integration (intent/slot fallback for natural phrasing + evidence-checked wording polish):
+```powershell
+ollama pull qwen2.5:3b
+
+# PowerShell (from backend/):
+$env:CHAT_LLM="1"
+$env:CHAT_REPHRASE="1"
+$env:CHAT_LLM_MODEL="qwen2.5:3b"
+$env:CHAT_REPHRASE_MODEL="qwen2.5:3b"
+python -m uvicorn app.main:app --reload --port 8000
+```
+Safety invariants remain enforced even with Qwen enabled: the input safety gate blocks prohibited requests before calling Qwen, Qwen can only select from allowlisted read-only tools, and `verify_output` rejects any reworded response whose numbers, dates, or merchant IDs are not grounded in database evidence.
 
 ---
 
-## Automated Tests
+## Automated Tests & Hand-Test Script
 
-Run backend tests using Pytest:
+Run backend tests, forbidden-word scan, and chat hand-test script:
 ```bash
 # Using Makefile
 make test
+make check
 
 # Or directly:
 cd backend
-pytest
+python -m pytest
+python -m pipeline.check_forbidden
+python hand_test_chat.py
 ```
 
 ---

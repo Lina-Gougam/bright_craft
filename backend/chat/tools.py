@@ -6,9 +6,12 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Any, Callable
 
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.api.deps import CommonFilters
+from app.services.common import round_money
+from chat import CURRENCY
 from app.services.analytics import get_breakdown, get_kpis
 from app.services.anomalies import get_anomaly_detail, list_anomalies as service_list_anomalies
 from app.services.calendar import get_holiday_effect as service_holiday_effect
@@ -81,14 +84,24 @@ def _filters(slots: ChatSlots) -> CommonFilters:
 
 
 def get_top_incidents(session: Session, slots: ChatSlots) -> ToolResult:
+    _, as_of = get_data_bounds(session)
+    as_of_str = as_of.isoformat() if as_of else None
+    is_today_snapshot = (
+        not slots.explicit_date_requested
+        and slots.date is not None
+        and slots.start_date == slots.date
+        and slots.end_date == slots.date
+        and slots.date == as_of_str
+    )
     result = list_incidents(
         session,
         level=slots.level,
         incident_type=slots.anomaly_type,
         status=slots.incident_status,
         merchant=slots.merchant_id,
-        date_from=slots.start_date,
-        date_to=slots.end_date,
+        category=slots.category,
+        date_from=None if is_today_snapshot else slots.start_date,
+        date_to=None if is_today_snapshot else slots.end_date,
         date_as_of=slots.date,
         active_only=False,
         limit=5,
@@ -103,12 +116,14 @@ def get_top_incidents(session: Session, slots: ChatSlots) -> ToolResult:
         }
         for item in result["items"]
     ]
-    fields = {
+    fields: dict[str, Any] = {
         "items": items,
         "total": result["total"],
         "shown": len(items),
         "as_of": result["as_of"],
     }
+    if slots.category is not None:
+        fields["category"] = slots.category
     return ToolResult(
         data=items,
         evidence=[{"source": "/api/incidents", "fields": fields}],
@@ -129,6 +144,34 @@ def explain_anomaly(session: Session, slots: ChatSlots) -> ToolResult:
         limit=10,
     )
     if not matches["items"]:
+        if slots.merchant_id:
+            latest = service_list_anomalies(
+                session,
+                CommonFilters(
+                    date_from=None,
+                    date_to=None,
+                    merchant=slots.merchant_id,
+                    category=None,
+                    channel=None,
+                ),
+                include_watch=False,
+                sort="date",
+                order="desc",
+                limit=1,
+            )
+            latest_item = latest["items"][0] if latest["items"] else None
+            missing_info = {
+                "merchant_id": slots.merchant_id,
+                "requested_date": slots.date or slots.start_date,
+                "latest_anomaly_date": latest_item["date"] if latest_item else None,
+                "latest_anomaly_id": latest_item["id"] if latest_item else None,
+            }
+            return ToolResult(
+                data=missing_info,
+                evidence=[{"source": "/api/anomalies", "fields": missing_info}],
+                empty=True,
+                note="missing_anomaly_on_date",
+            )
         return ToolResult(data=[], empty=True, note="no_data")
 
     selected = matches["items"][:1] if slots.merchant_id else matches["items"][:3]
@@ -136,12 +179,19 @@ def explain_anomaly(session: Session, slots: ChatSlots) -> ToolResult:
     evidence: list[dict[str, Any]] = []
     for match in selected:
         detail = get_anomaly_detail(session, match["id"])
+        change_pct = detail.get("change_pct")
+        deviation_pct = (
+            round(abs(float(change_pct)), 1)
+            if change_pct is not None
+            else None
+        )
+        detail["deviation_pct"] = deviation_pct
         details.append(detail)
         fields = {
             key: detail[key]
             for key in (
                 "id", "merchant", "date", "type", "level", "indicator",
-                "observed", "expected", "impact_dzd",
+                "observed", "expected", "change_pct", "deviation_pct", "impact_dzd",
             )
         }
         evidence.append(
@@ -153,58 +203,238 @@ def explain_anomaly(session: Session, slots: ChatSlots) -> ToolResult:
 def get_merchant_status(session: Session, slots: ChatSlots) -> ToolResult:
     if not slots.merchant_id:
         return ToolResult(data={}, empty=True, note="missing_merchant")
+    if not merchant_exists(session, slots.merchant_id):
+        return ToolResult(
+            data={"merchant_id": slots.merchant_id},
+            empty=True,
+            note="unknown_merchant",
+        )
     result = get_merchant_detail(session, slots.merchant_id)
     profile = result["profile"]
     health = result["health"]
     anomalies = result["anomalies"]
-    data = {
-        "merchant_id": profile["id"],
-        "category": profile["category"],
-        "health_score": health["score"],
-        "health_band": health["band"],
-        "health_date": profile["last_seen"],
-        "active_anomaly_count": len(anomalies),
-        "active_anomalies": anomalies,
-    }
-    fields = {
-        "merchant_id": profile["id"],
-        "category": profile["category"],
-        "health_score": health["score"],
-        "health_band": health["band"],
-        "health_date": profile["last_seen"],
-        "active_anomaly_count": len(anomalies),
-    }
-    return ToolResult(
-        data=data,
-        evidence=[{"source": f"/api/merchants/{profile['id']}", "fields": fields}],
+    active_statuses = {"Active", "Acknowledged", "Recovering"}
+    active_anomalies = [
+        a
+        for a in anomalies
+        if a.get("status") in active_statuses or a.get("incident_id") is None
+    ]
+    latest_anomaly = anomalies[0] if anomalies else None
+
+    inc_res = list_incidents(
+        session,
+        merchant=slots.merchant_id,
+        date_as_of=slots.date,
+        include_low=True,
+        limit=10,
     )
+    inc_items = inc_res["items"]
+    active_incidents = [
+        inc for inc in inc_items if inc["status"] in active_statuses
+    ]
+    top_incident = active_incidents[0] if active_incidents else (inc_items[0] if inc_items else None)
 
+    incident_summary_items = [
+        {
+            "id": inc["id"],
+            "level": inc["level"],
+            "status": inc["status"],
+            "type": inc["type"],
+            "start_date": inc["start_date"],
+            "end_date": inc["end_date"],
+            "impact_dzd": inc["impact_dzd"],
+        }
+        for inc in inc_items[:3]
+    ]
 
-def total_impact(session: Session, slots: ChatSlots) -> ToolResult:
-    as_of = slots.date if slots.explicit_date_requested else None
-    summary = get_summary(session, date_as_of=as_of)
-    if summary["date"] is None:
-        return ToolResult(data={}, empty=True, note="no_data")
     data = {
-        "total_impact_dzd": summary["money_at_risk"],
-        "incident_count": summary["active_incidents"]["total"],
-        "start_date": summary["date"],
-        "end_date": summary["date"],
+        "merchant_id": profile["id"],
+        "category": profile["category"],
+        "health_score": health["score"],
+        "health_band": health["band"],
+        "health_date": profile["last_seen"],
+        "active_anomaly_count": len(active_anomalies),
+        "recent_anomaly_count": len(anomalies),
+        "latest_anomaly": latest_anomaly,
+        "active_anomalies": active_anomalies,
+        "active_incident_count": len(active_incidents),
+        "total_incidents": inc_res["total"],
+        "top_incident": top_incident,
+        "incidents": incident_summary_items,
+    }
+    merchant_fields: dict[str, Any] = {
+        "merchant_id": profile["id"],
+        "category": profile["category"],
+        "health_score": health["score"],
+        "health_band": health["band"],
+        "health_date": profile["last_seen"],
+        "active_anomaly_count": len(active_anomalies),
+        "recent_anomaly_count": len(anomalies),
+        "latest_anomaly": latest_anomaly,
+    }
+    incident_fields: dict[str, Any] = {
+        "merchant_id": profile["id"],
+        "active_incident_count": len(active_incidents),
+        "total_incidents": inc_res["total"],
+        "items": incident_summary_items,
     }
     return ToolResult(
         data=data,
         evidence=[
-            {
-                "source": "/api/summary",
-                "fields": {
-                    "date": summary["date"],
-                    "money_at_risk": summary["money_at_risk"],
-                    "active_incidents": {
-                        "total": summary["active_incidents"]["total"],
-                    },
-                },
-            }
+            {"source": f"/api/merchants/{profile['id']}", "fields": merchant_fields},
+            {"source": "/api/incidents", "fields": incident_fields},
         ],
+    )
+
+
+def total_impact(session: Session, slots: ChatSlots) -> ToolResult:
+    if slots.merchant_id and not merchant_exists(session, slots.merchant_id):
+        return ToolResult(
+            data={"merchant_id": slots.merchant_id},
+            empty=True,
+            note="unknown_merchant",
+        )
+
+    first_date, as_of = get_data_bounds(session)
+    if as_of is None:
+        return ToolResult(data={}, empty=True, note="no_data")
+
+    as_of_str = as_of.isoformat()
+    is_today_snapshot = (
+        not slots.explicit_date_requested
+        and slots.date is not None
+        and slots.start_date == slots.date
+        and slots.end_date == slots.date
+        and slots.date == as_of_str
+    )
+    has_filters = any(
+        val is not None
+        for val in (
+            slots.merchant_id,
+            slots.category,
+            slots.level,
+            slots.anomaly_type,
+            slots.incident_status,
+        )
+    )
+    has_date_window = (slots.start_date is not None or slots.end_date is not None) and not is_today_snapshot
+
+    if not has_filters and not has_date_window:
+        req_as_of = slots.date if slots.explicit_date_requested else None
+        summary = get_summary(session, date_as_of=req_as_of)
+        if summary["date"] is None:
+            return ToolResult(data={}, empty=True, note="no_data")
+        data = {
+            "total_impact_dzd": summary["money_at_risk"],
+            "currency": CURRENCY,
+            "incident_count": summary["active_incidents"]["total"],
+            "anomaly_count": None,
+            "period_mode": "as_of",
+            "start_date": summary["date"],
+            "end_date": summary["date"],
+            "category": None,
+            "merchant_id": None,
+        }
+        return ToolResult(
+            data=data,
+            evidence=[
+                {
+                    "source": "/api/summary",
+                    "fields": {
+                        "date": summary["date"],
+                        "money_at_risk": summary["money_at_risk"],
+                        "active_incidents": {
+                            "total": summary["active_incidents"]["total"],
+                        },
+                        "currency": CURRENCY,
+                    },
+                }
+            ],
+            empty=False,
+        )
+
+    start_str = slots.start_date or slots.date or (first_date.isoformat() if first_date else as_of_str)
+    end_str = slots.end_date or slots.date or as_of_str
+    if is_today_snapshot:
+        start_str = first_date.isoformat() if first_date else as_of_str
+        end_str = as_of_str
+
+    clauses = [
+        "a.is_flagged = 1",
+        "a.date >= :start_date",
+        "a.date <= :end_date",
+    ]
+    params: dict[str, Any] = {"start_date": start_str, "end_date": end_str}
+
+    if slots.incident_status is not None:
+        clauses.append("COALESCE(i.status, 'Active') = :incident_status")
+        params["incident_status"] = slots.incident_status
+    else:
+        clauses.append("(i.status IS NULL OR i.status != 'Dismissed')")
+
+    if slots.merchant_id is not None:
+        clauses.append("a.merchant_id = :merchant_id")
+        params["merchant_id"] = slots.merchant_id
+    if slots.category is not None:
+        clauses.append("LOWER(m.category) = LOWER(:category)")
+        params["category"] = slots.category
+    if slots.level is not None:
+        clauses.append("a.level = :level")
+        params["level"] = slots.level
+    if slots.anomaly_type is not None:
+        clauses.append("a.type = :anomaly_type")
+        params["anomaly_type"] = slots.anomaly_type
+
+    where_sql = " AND ".join(clauses)
+    row = session.execute(
+        text(
+            f"""
+            SELECT
+                COALESCE(SUM(a.impact_dzd), 0.0) AS total_impact_dzd,
+                COUNT(a.id) AS anomaly_count,
+                COUNT(DISTINCT CASE WHEN a.incident_id IS NOT NULL THEN 'i:' || a.incident_id ELSE 'a:' || a.id END) AS incident_count
+            FROM anomalies a
+            JOIN merchants m ON a.merchant_id = m.merchant_id
+            LEFT JOIN incidents i ON a.incident_id = i.id
+            WHERE {where_sql}
+            """
+        ),
+        params,
+    ).fetchone()
+
+    total_dzd = round_money(row[0] if row else 0.0)
+    anomaly_count = int(row[1] or 0) if row else 0
+    incident_count = int(row[2] or 0) if row else 0
+    period_mode = "single_day" if start_str == end_str else "range"
+
+    data = {
+        "total_impact_dzd": total_dzd,
+        "currency": CURRENCY,
+        "incident_count": incident_count,
+        "anomaly_count": anomaly_count,
+        "period_mode": period_mode,
+        "start_date": start_str,
+        "end_date": end_str,
+        "category": slots.category,
+        "merchant_id": slots.merchant_id,
+    }
+    evidence_fields: dict[str, Any] = {
+        "start_date": start_str,
+        "end_date": end_str,
+        "money_at_risk": total_dzd,
+        "total_impact_dzd": total_dzd,
+        "incident_count": incident_count,
+        "anomaly_count": anomaly_count,
+        "currency": CURRENCY,
+    }
+    if slots.category is not None:
+        evidence_fields["category"] = slots.category
+    if slots.merchant_id is not None:
+        evidence_fields["merchant_id"] = slots.merchant_id
+
+    return ToolResult(
+        data=data,
+        evidence=[{"source": "/api/anomalies", "fields": evidence_fields}],
         empty=False,
     )
 

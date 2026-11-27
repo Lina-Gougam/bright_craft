@@ -13,6 +13,7 @@ help:
 	@echo "  make check         - Scan repository for forbidden terms"
 	@echo "  make test          - Run backend automated test suite"
 	@echo "  make run-backend   - Start FastAPI backend with Uvicorn (port 8000)"
+	@echo "  make run-backend-qwen - Start FastAPI backend with local Ollama Qwen2.5:3b enabled"
 	@echo "  make run-frontend  - Start React Vite frontend dev server (port 5173)"
 	@echo "  make build-frontend- Build production frontend bundle"
 	@echo "  make clean         - Remove caches, temporary files, and build artifacts"
@@ -52,6 +53,9 @@ test-backend:
 
 run-backend:
 	cd backend && python -m uvicorn app.main:app --reload --port 8000
+
+run-backend-qwen:
+	cd backend && CHAT_LLM=1 CHAT_REPHRASE=1 CHAT_LLM_MODEL=qwen2.5:3b CHAT_REPHRASE_MODEL=qwen2.5:3b python -m uvicorn app.main:app --reload --port 8000
 
 run-frontend:
 	cd frontend && npm run dev
