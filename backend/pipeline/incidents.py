@@ -2,6 +2,7 @@ import json
 import logging
 import sqlite3
 from datetime import date
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from app.services.incident_rules import (
@@ -16,6 +17,134 @@ from pipeline.enrich import TIER_NAMES, TIER_ORDER, _load_required_config
 logger = logging.getLogger(__name__)
 
 LEVEL_RANK = {"Low": 0, "Medium": 1, "High": 2, "Critical": 3}
+
+
+def capture_status_events(conn: sqlite3.Connection) -> List[Dict[str, Any]]:
+    """Capture operator events with a stable incident identity before engine rebuilds."""
+    has_events = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'status_events'"
+    ).fetchone()
+    if not has_events:
+        return []
+    cur = conn.execute(
+        """
+        SELECT e.id, e.event_type, e.status, e.actor, e.note, e.payload_json, e.ts,
+               i.start_date, i.end_date, i.type, i.scope, i.merchants_json
+        FROM status_events AS e
+        JOIN incidents AS i ON i.id = e.incident_id
+        ORDER BY e.id
+        """
+    )
+    rows = cur.fetchall()
+    columns = [item[0] for item in cur.description]
+    return [
+        dict(row)
+        if isinstance(row, sqlite3.Row)
+        else dict(zip(columns, row))
+        for row in rows
+    ]
+
+
+def capture_status_events_from_path(db_path: Path) -> List[Dict[str, Any]]:
+    """Read operator events before run_all recreates the SQLite database."""
+    if not db_path.exists():
+        return []
+    conn = sqlite3.connect(str(db_path))
+    conn.row_factory = sqlite3.Row
+    try:
+        return capture_status_events(conn)
+    finally:
+        conn.close()
+
+
+def _incident_identity(
+    start_date: str, scope: str, merchants_json: str
+) -> Tuple[str, str, Tuple[str, ...]]:
+    merchants = tuple(sorted(json.loads(merchants_json)))
+    return start_date, scope, merchants
+
+
+def restore_status_events(
+    conn: sqlite3.Connection, events: List[Dict[str, Any]]
+) -> Dict[str, int]:
+    """Reattach captured audit events to matching incidents after a clean rebuild."""
+    if not events:
+        return {"restored": 0, "unmatched": 0}
+    rows = conn.execute(
+        "SELECT id, start_date, scope, merchants_json FROM incidents"
+    ).fetchall()
+    columns = ("id", "start_date", "scope", "merchants_json")
+    current_incidents = [
+        dict(row)
+        if isinstance(row, sqlite3.Row)
+        else dict(zip(columns, row))
+        for row in rows
+    ]
+    incident_ids = {
+        _incident_identity(
+            str(row["start_date"]), str(row["scope"]), str(row["merchants_json"])
+        ): int(row["id"])
+        for row in current_incidents
+    }
+
+    pending = []
+    unmatched = 0
+    for event in events:
+        identity = _incident_identity(
+            str(event["start_date"]),
+            str(event["scope"]),
+            str(event["merchants_json"]),
+        )
+        new_incident_id = incident_ids.get(identity)
+        if new_incident_id is None:
+            unmatched += 1
+            continue
+        pending.append(
+            (
+                int(event["id"]),
+                new_incident_id,
+                event["event_type"],
+                event["status"],
+                event["actor"],
+                event["note"],
+                event["payload_json"],
+                event["ts"],
+            )
+        )
+
+    if pending:
+        conn.executemany(
+            """
+            INSERT INTO status_events
+                (id, incident_id, event_type, status, actor, note, payload_json, ts)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            pending,
+        )
+        latest_statuses = conn.execute(
+            """
+            SELECT incident_id, status
+            FROM status_events
+            WHERE event_type = 'status_change' AND status IS NOT NULL
+            ORDER BY ts DESC, id DESC
+            """
+        ).fetchall()
+        seen_incidents = set()
+        for row in latest_statuses:
+            incident_id, status = int(row[0]), str(row[1])
+            if incident_id not in seen_incidents:
+                conn.execute(
+                    "UPDATE incidents SET status = ? WHERE id = ?",
+                    (status, incident_id),
+                )
+                seen_incidents.add(incident_id)
+        conn.commit()
+    if unmatched:
+        logger.warning(
+            "Could not reattach %d status_events because their incidents no longer exist after rebuild.",
+            unmatched,
+        )
+    return {"restored": len(pending), "unmatched": unmatched}
 
 
 class _UnionFind:
@@ -42,10 +171,18 @@ def build_incidents(conn: sqlite3.Connection, as_of: Optional[str] = None) -> Di
     try:
         cfg = _load_required_config(
             conn,
-            ["incident_grouping", "priority_weights", "status_rules", "playbook", "confidence_rules"],
+            [
+                "incident_grouping",
+                "priority_weights",
+                "cluster_actionability",
+                "status_rules",
+                "playbook",
+                "confidence_rules",
+            ],
         )
         grouping_cfg = cfg["incident_grouping"]
-        weights_cfg = cfg["priority_weights"]
+        weights_cfg = dict(cfg["priority_weights"])
+        weights_cfg["cluster_actionability"] = cfg["cluster_actionability"]
         status_cfg = cfg["status_rules"]
         playbook_cfg = cfg["playbook"]
         conf_cfg = cfg["confidence_rules"]
@@ -63,6 +200,8 @@ def build_incidents(conn: sqlite3.Connection, as_of: Optional[str] = None) -> Di
             row = cur.fetchone()
             as_of = str(row[0]) if row and row[0] is not None else None
 
+        status_event_snapshot = capture_status_events(conn)
+
         # Clear existing incidents for clean rebuild
         cur.execute("UPDATE anomalies SET incident_id = NULL, duration_days = NULL")
         cur.execute("DELETE FROM incidents")
@@ -71,7 +210,8 @@ def build_incidents(conn: sqlite3.Connection, as_of: Optional[str] = None) -> Di
             """
             SELECT a.id, a.merchant_id, a.date, a.score, a.level, a.type,
                    a.change_pct, a.impact_dzd, a.confidence, a.confidence_score,
-                   a.dominant_channel, m.category, a.holiday_related, a.level_before_adjust
+                   a.dominant_channel, m.category, a.holiday_related, a.level_before_adjust,
+                   a.cluster_id
             FROM anomalies a
             JOIN merchants m ON a.merchant_id = m.merchant_id
             WHERE a.is_flagged = 1
@@ -104,8 +244,18 @@ def build_incidents(conn: sqlite3.Connection, as_of: Optional[str] = None) -> Di
                     "category": str(r[11]),
                     "holiday_related": int(r[12] or 0),
                     "orig_level": str(r[13]) if r[13] is not None else str(r[4]),
+                    "cluster_id": int(r[14]) if r[14] is not None else None,
                     "direction": anomaly_direction(str(r[5]), float(r[6]) if r[6] is not None else None),
                 }
+            )
+
+        cluster_recurrence_weeks: Dict[int, int] = {}
+        for cluster_row in cur.execute(
+            "SELECT id, stats_json FROM anomaly_clusters"
+        ).fetchall():
+            cluster_stats = json.loads(cluster_row[1]) if cluster_row[1] else {}
+            cluster_recurrence_weeks[int(cluster_row[0])] = int(
+                cluster_stats.get("recurrence_weeks", 0)
             )
 
         if as_of is None:
@@ -242,6 +392,22 @@ def build_incidents(conn: sqlite3.Connection, as_of: Optional[str] = None) -> Di
                 fallback_count += 1
                 fallback_combos.add((scope, dom_type))
 
+            cluster_counts: Dict[int, int] = {}
+            for member in members:
+                member_cluster_id = member["cluster_id"]
+                if member_cluster_id is not None:
+                    cluster_counts[member_cluster_id] = (
+                        cluster_counts.get(member_cluster_id, 0) + 1
+                    )
+            incident_cluster_id = (
+                min(
+                    cluster_counts,
+                    key=lambda cluster_id: (-cluster_counts[cluster_id], cluster_id),
+                )
+                if cluster_counts
+                else None
+            )
+
             incident_drafts.append(
                 {
                     "start_date": start_date,
@@ -262,6 +428,12 @@ def build_incidents(conn: sqlite3.Connection, as_of: Optional[str] = None) -> Di
                     "auto_status": auto_status,
                     "status": auto_status,
                     "recovered_on": recovered_on,
+                    "cluster_id": incident_cluster_id,
+                    "cluster_recurrence_weeks": cluster_recurrence_weeks.get(
+                        incident_cluster_id, 0
+                    )
+                    if incident_cluster_id is not None
+                    else 0,
                     "members": members,
                 }
             )
@@ -281,7 +453,7 @@ def build_incidents(conn: sqlite3.Connection, as_of: Optional[str] = None) -> Di
                 level, impact_dzd, impact_pct, confidence_score, actionability, priority_score,
                 rank, who_acts, first_actions_json, auto_status, status, recovered_on,
                 cluster_id, holiday_related, level_before_adjust
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """
         anomaly_link_updates: List[Tuple[int, int, int]] = []
         by_scope: Dict[str, int] = {}
@@ -309,6 +481,7 @@ def build_incidents(conn: sqlite3.Connection, as_of: Optional[str] = None) -> Di
                     inc["auto_status"],
                     inc["status"],
                     inc["recovered_on"],
+                    inc["cluster_id"],
                     inc["holiday_related"],
                     inc["level_before_adjust"],
                 ),
@@ -329,6 +502,7 @@ def build_incidents(conn: sqlite3.Connection, as_of: Optional[str] = None) -> Di
             anomaly_link_updates,
         )
 
+        restore_status_events(conn, status_event_snapshot)
         conn.commit()
         logger.info("Built %d incidents. By scope: %s", len(ranked), by_scope)
         if fallback_count > 0:

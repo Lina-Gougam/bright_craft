@@ -373,6 +373,40 @@ class AnomalyEvidenceResponse(BaseModel):
 
 
 # ---------------------------------------------------------------------
+# Anomaly clusters
+# ---------------------------------------------------------------------
+
+class ClusterDefiningFeature(BaseModel):
+    feature: str
+    cluster_mean: float
+    global_mean: float
+    difference: float
+
+
+class ClusterListItem(BaseModel):
+    id: int
+    name: str
+    size: int
+    share: float
+    holiday_lift: Optional[float] = None
+    silhouette: Optional[float] = None
+    ari: Optional[float] = None
+    low_quality: bool
+    small_cluster: bool
+
+
+class ClustersListResponse(BaseModel):
+    items: List[ClusterListItem]
+    total: int
+
+
+class ClusterDetailResponse(ClusterListItem):
+    defining_features: List[ClusterDefiningFeature]
+    member_anomaly_ids: List[str]
+    outlier_anomaly_ids: List[str]
+
+
+# ---------------------------------------------------------------------
 # Incidents
 # ---------------------------------------------------------------------
 

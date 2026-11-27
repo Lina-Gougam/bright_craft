@@ -235,11 +235,13 @@ def get_anomaly_detail(session: Session, raw_id: str) -> Dict[str, Any]:
                 COALESCE(i.status, 'Active') AS eff_status,
                 i.who_acts, i.first_actions_json, a.recommended_action,
                 a.holiday_window, c.holiday_name, c.holiday_distance, a.holiday_related,
-                a.cluster_id, a.peer_share_deviating, a.dominant_channel, a.level_before_adjust
+                a.cluster_id, cl.name, cl.size, cl.share, cl.holiday_lift, cl.stats_json,
+                a.peer_share_deviating, a.dominant_channel, a.level_before_adjust
             FROM anomalies a
             JOIN merchants m ON a.merchant_id = m.merchant_id
             LEFT JOIN incidents i ON a.incident_id = i.id
             LEFT JOIN calendar c ON a.date = c.date
+            LEFT JOIN anomaly_clusters cl ON a.cluster_id = cl.id
             WHERE a.id = :a_id
             """
         ),
@@ -250,6 +252,7 @@ def get_anomaly_detail(session: Session, raw_id: str) -> Dict[str, Any]:
         raise HTTPException(status_code=404, detail="Anomaly not found")
 
     factors = json.loads(row[19]) if row[19] is not None else None
+    cluster_stats = json.loads(row[37]) if row[37] is not None else {}
 
     who_acts = str(row[25]) if row[25] is not None else None
     first_actions: List[str] = json.loads(row[26]) if row[26] is not None else []
@@ -291,7 +294,7 @@ def get_anomaly_detail(session: Session, raw_id: str) -> Dict[str, Any]:
         "type": str(row[5]),
         "detector_type": str(row[6]) if row[6] is not None else None,
         "level": str(row[7]),
-        "level_before_adjust": str(row[35]) if row[35] is not None else None,
+        "level_before_adjust": str(row[40]) if row[40] is not None else None,
         "score": float(row[8]),
         "indicator": str(row[9]) if row[9] is not None else None,
         "observed": float(row[10]) if row[10] is not None else None,
@@ -319,9 +322,25 @@ def get_anomaly_detail(session: Session, raw_id: str) -> Dict[str, Any]:
             # Stays False until the holiday-effect step exists
             "related": bool(row[31]),
         },
-        "cluster": None,
-        "peer_share_deviating": float(row[33]) if row[33] is not None else None,
-        "dominant_channel": str(row[34]) if row[34] is not None else None,
+        "cluster": (
+            {
+                "id": int(row[32]),
+                "name": str(row[33]),
+                "size": int(row[34]),
+                "share": float(row[35]) if row[35] is not None else 0.0,
+                "holiday_lift": float(row[36]) if row[36] is not None else None,
+                "silhouette": cluster_stats.get("silhouette"),
+                "ari": cluster_stats.get("ari"),
+                "low_quality": bool(cluster_stats.get("low_quality", True)),
+                "small_cluster": bool(cluster_stats.get("small_cluster", False)),
+                "is_outlier": int(row[0])
+                in cluster_stats.get("outlier_anomaly_ids", []),
+            }
+            if row[32] is not None
+            else None
+        ),
+        "peer_share_deviating": float(row[38]) if row[38] is not None else None,
+        "dominant_channel": str(row[39]) if row[39] is not None else None,
     }
 
 

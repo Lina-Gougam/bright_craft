@@ -201,8 +201,17 @@ def priority_components(
     )
     confidence = float(incident.get("confidence_score", 0.0))
 
-    # TODO: Add cluster_actionability bonus when anomaly_clusters is populated
     actionability = 0.5 if incident.get("type") == "atypical" else 1.0
+    cluster_rules = weights.get("cluster_actionability", {})
+    if (
+        incident.get("cluster_id") is not None
+        and int(incident.get("cluster_recurrence_weeks", 0))
+        >= int(cluster_rules.get("recurring_min_weeks", 3))
+    ):
+        actionability = min(
+            float(cluster_rules.get("cap", 1.0)),
+            actionability + float(cluster_rules.get("bonus", 0.2)),
+        )
 
     priority_score = (
         float(weights["impact"]) * impact_pct

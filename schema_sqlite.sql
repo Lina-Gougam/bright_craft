@@ -254,13 +254,13 @@ CREATE TABLE merchant_day_scores (
 CREATE INDEX ix_mds_date ON merchant_day_scores (date);
 
 -- Anomaly clusters (Section 13: Clustering).
--- HDBSCAN noise points get anomalies.cluster_id = NULL.
+-- Production K-means assignments include outlier flags in stats_json.
 CREATE TABLE anomaly_clusters (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     name          TEXT NOT NULL,
     size          INTEGER NOT NULL,
     share         REAL,
-    stats_json    TEXT CHECK (stats_json IS NULL OR json_valid(stats_json)), -- mean/max impact, median duration, recovery, top categories/channels, recurrence_weeks
+    stats_json    TEXT CHECK (stats_json IS NULL OR json_valid(stats_json)), -- quality, defining features, members, outliers, recurrence weeks
     centroid_json TEXT CHECK (centroid_json IS NULL OR json_valid(centroid_json)),
     holiday_lift  REAL,
     algorithm     TEXT                          -- 'hdbscan' or 'kmeans'
