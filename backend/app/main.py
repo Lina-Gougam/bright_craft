@@ -13,6 +13,7 @@ from app.api.export import router as export_router
 from app.api.forecast import router as forecast_router
 from app.api.replay import router as replay_router
 from app.api.notify import router as notify_router
+from app.api.evaluation import router as evaluation_router
 
 settings = get_settings()
 
@@ -43,6 +44,7 @@ app.include_router(export_router, prefix=settings.api_prefix, tags=["Export"])
 app.include_router(forecast_router, prefix=settings.api_prefix, tags=["Forecast"])
 app.include_router(replay_router, prefix=settings.api_prefix, tags=["Replay"])
 app.include_router(notify_router, prefix=settings.api_prefix, tags=["Notify"])
+app.include_router(evaluation_router, prefix=settings.api_prefix, tags=["Evaluation"])
 
 
 @app.get("/", include_in_schema=False)

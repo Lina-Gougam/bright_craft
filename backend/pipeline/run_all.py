@@ -12,6 +12,7 @@ from pipeline.enrich import enrich_anomalies
 from pipeline.health import compute_health
 from pipeline.incidents import build_incidents
 from pipeline.load_db import load_all, verify
+from pipeline.load_reports import load_eval_reports
 from pipeline.predictions import generate_predictions
 
 logging.basicConfig(
@@ -124,6 +125,16 @@ def main() -> None:
             "skipped": 0,
         }
         logger.info("Step 2b completed in %.2fs.", time.perf_counter() - t_cln)
+
+        t_ev = time.perf_counter()
+        logger.info("Step 2c: eval_results...")
+        ev_res = load_eval_reports(conn)
+        report["eval_results"] = {
+            "read": ev_res["inserted"] - 1,
+            "inserted": ev_res["inserted"],
+            "skipped": len(ev_res["missing"]),
+        }
+        logger.info("Step 2c completed in %.2fs.", time.perf_counter() - t_ev)
 
         if not args.skip_engine:
             t2 = time.perf_counter()

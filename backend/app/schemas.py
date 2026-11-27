@@ -679,3 +679,47 @@ class NotifyDraftResponse(BaseModel):
     anomaly_id: str
     incident_id: str
     logged: bool = True
+
+
+# ---------------------------------------------------------------------
+# Evaluation
+# ---------------------------------------------------------------------
+
+class CleaningCardItem(BaseModel):
+    rule_id: str
+    description: str
+    action: str
+    rows_affected: int
+
+
+class CleaningNotAvailableItem(BaseModel):
+    rule: str
+    description: str
+    reason: str
+
+
+class EvaluationQuality(BaseModel):
+    cards: List[CleaningCardItem]
+    not_available: List[CleaningNotAvailableItem]
+
+
+class EvaluationConfig(BaseModel):
+    threshold: Optional[Any] = None
+    bands: Optional[Any] = None
+    costs: Optional[Any] = None
+    confirmations: Dict[str, str]
+
+
+class EvaluationResponse(BaseModel):
+    quality: EvaluationQuality
+    metrics: Optional[Any] = None
+    alternative: Optional[Any] = None
+    blind_spots: Optional[Any] = None
+    backtest: Optional[Any] = None
+    look_ahead: Optional[Any] = None
+    clustering: Optional[Any] = None
+    signals: Optional[Any] = None
+    pr_curve: Optional[Any] = None
+    config: EvaluationConfig
+    missing: List[str]
+    generated_from: str = "docs/reports"

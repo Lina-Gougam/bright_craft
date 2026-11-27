@@ -29,6 +29,7 @@ def test_all_endpoints_safe_on_empty_db(empty_client):
         ("/api/forecast/alerts", {}),
         ("/api/replay", {"date": "2026-03-29"}),
         ("/api/replay/days", {}),
+        ("/api/evaluation", {}),
     ]
 
     for path, params in endpoints_200:

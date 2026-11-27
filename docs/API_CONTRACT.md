@@ -435,6 +435,20 @@ Returns per-day slider markers (`date`, `active_incidents`, `alerts_fired`, `net
 Generates a localized (`fr` | `en`) draft for `merchant` or `acquiring_bank` using computed values and estimate-only impact wording, and logs one `notify_draft` row in `status_events` without modifying `incidents.status`.
 **Body:** `{"anomaly_id": "a_0001", "recipient": "merchant" | "acquiring_bank", "language": "fr" | "en"}`.
 
+### `GET /api/evaluation`
+Returns database-derived `cleaning_log` quality cards + `not_available` rules, unchanged AI report payloads (`metrics`, `alternative`, `blind_spots`, `backtest`, `look_ahead`, `clustering`, `signals`), `pr_curve: null`, `config` confirmations, and `missing` items.
+
+**Example Response (`200 OK`, trimmed):**
+```json
+{
+  "quality": {"cards": [{"rule_id": "CLN-01", "action": "keep", "rows_affected": 33161}], "not_available": []},
+  "metrics": {"source_files": ["model_validation.csv"], "tables": {}},
+  "pr_curve": null,
+  "missing": ["pr_curve", "episode_precision"],
+  "generated_from": "docs/reports"
+}
+```
+
 ---
 
 ## 5. Planned Endpoints (Not Implemented)
@@ -443,7 +457,6 @@ Blocked on upstream modeling and interactive capabilities:
 
 - `GET /api/anomalies/{id}/similar` — Nearest-neighbor anomalous days.
 - `POST /api/chat` — Natural-language analytics assistant (`answer`, `tool_calls`, `citations`).
-- `GET /api/evaluation` — Model metrics, threshold curves, and config rationale (`metrics`, `curves`, `config`).
 - `GET /api/compare` & `GET /api/compare/periods` — Period/cohort comparison with significance testing (`delta`, `p_value`, `effect_size`).
 - `GET /api/clusters` — Behavioral anomaly cluster summaries (`items`, `total`).
 - `GET /api/inventory` — Merchant behavioral segments and data coverage inventory (`segments`, `coverage`).
