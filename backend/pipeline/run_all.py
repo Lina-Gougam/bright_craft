@@ -11,6 +11,7 @@ from pipeline.cleaning_stats import compute_cleaning_log
 from pipeline.enrich import enrich_anomalies
 from pipeline.health import compute_health
 from pipeline.holiday_calendar import populate_holiday_calendar
+from pipeline.holiday_effect import compute_holiday_effect
 from pipeline.incidents import build_incidents
 from pipeline.load_db import load_all, verify
 from pipeline.load_reports import load_eval_reports
@@ -152,6 +153,16 @@ def main() -> None:
             logger.info("Step 3: enrich_anomalies...")
             enrich_res = enrich_anomalies(conn)
             logger.info("Step 3 completed in %.2fs (%s).", time.perf_counter() - t2, enrich_res)
+
+            t_he = time.perf_counter()
+            logger.info("Step 3b: holiday_effect...")
+            he_res = compute_holiday_effect(conn)
+            report["holiday_effect"] = {
+                "read": report["merchant_day"]["inserted"],
+                "inserted": 1 + he_res["merchant_rows"],
+                "skipped": 0,
+            }
+            logger.info("Step 3b completed in %.2fs (%s).", time.perf_counter() - t_he, he_res)
 
             t3 = time.perf_counter()
             logger.info("Step 4: build_incidents...")
