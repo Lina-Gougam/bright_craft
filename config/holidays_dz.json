@@ -1,0 +1,43 @@
+{
+  "metadata": {
+    "country": "DZ",
+    "year": 2026,
+    "coverage": "2026-01-01 to 2026-12-31",
+    "citation": "Loi n° 63-278 du 26 juillet 1963 fixant la liste des fêtes légales (Journal Officiel de la République Algérienne), modifiée et complétée (notamment par la loi n° 18-12 pour Yennayer et la loi n° 23-10).",
+    "source_url": "https://www.joradp.dz/",
+    "access_date": "2026-11-27",
+    "limitations": "Includes only the five fixed civil/national public holidays anchored in Loi n° 63-278 (1 Jan, 12 Jan, 1 May, 5 Jul, 1 Nov). Moveable Islamic religious holidays (Eid al-Fitr, Eid al-Adha, Awal Moharram, Ashura, El-Mawlid Ennabawi) depend on official lunar moon-sighting communiqués issued by the Algerian Ministry of Religious Affairs and the Ministry of Labor; because no authoritative official communiqué for the exact 2026 civil dates is cited here, religious holidays are intentionally omitted rather than guessed."
+  },
+  "holidays": [
+    {
+      "date": "2026-01-01",
+      "name": "New Year's Day (Jour de l'An)",
+      "kind": "fixed",
+      "source": "Loi n° 63-278 du 26 juillet 1963"
+    },
+    {
+      "date": "2026-01-12",
+      "name": "Yennayer (Amazigh New Year)",
+      "kind": "fixed",
+      "source": "Loi n° 63-278 du 26 juillet 1963 (amendée)"
+    },
+    {
+      "date": "2026-05-01",
+      "name": "Labour Day (Fête du Travail)",
+      "kind": "fixed",
+      "source": "Loi n° 63-278 du 26 juillet 1963"
+    },
+    {
+      "date": "2026-07-05",
+      "name": "Independence Day (Fête de l'Indépendance)",
+      "kind": "fixed",
+      "source": "Loi n° 63-278 du 26 juillet 1963"
+    },
+    {
+      "date": "2026-11-01",
+      "name": "Revolution Anniversary (Fête de la Révolution)",
+      "kind": "fixed",
+      "source": "Loi n° 63-278 du 26 juillet 1963"
+    }
+  ]
+}
