@@ -6,6 +6,7 @@ import { evaluationData } from './mockEvaluation'
 
 // true = dummy data (design preview) | false = real backend
 export const USE_MOCK = true
+export const CHAT_USE_MOCK = import.meta.env.VITE_CHAT_USE_MOCK === 'true'
 
 // params.lang ('en' | 'fr' | 'ar') is sent to the backend so texts come back translated
 export async function api(path, params = {}) {
@@ -37,13 +38,27 @@ export const getHourly = (p) => api('/trends', { ...p, metric: 'count', granular
 export const getForecast = (p) => api('/forecast', { scope: 'network', ...p })
 export const getMerchants = (p) => api('/merchants', p)
 
-// POST /chat -> { answer, evidence:[{source, fields}], refused }
+// POST /chat -> { answer, evidence:[{source, fields}], refused, intent, language, suggestions }
 export async function postChat(question, language) {
-  if (USE_MOCK) {
+  if (CHAT_USE_MOCK) {
     await new Promise((r) => setTimeout(r, 700))
     return mockChat(question, language)
   }
-  const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question, language }) })
+  const apiLang = language === 'fr' || language === 'en' ? language : 'auto'
+  const r = await fetch('/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ question, language: apiLang }),
+  })
+  if (!r.ok) throw new Error(String(r.status))
+  return r.json()
+}
+
+// GET /chat/suggestions?language=en|fr -> { suggestions: [...] }
+export async function getChatSuggestions(language) {
+  if (CHAT_USE_MOCK) return null
+  const apiLang = language === 'fr' ? 'fr' : 'en'
+  const r = await fetch(`/api/chat/suggestions?language=${apiLang}`)
   if (!r.ok) throw new Error(String(r.status))
   return r.json()
 }

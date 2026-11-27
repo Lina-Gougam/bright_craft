@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { postChat } from '../api/home'
+import { getChatSuggestions, postChat } from '../api/home'
 import { useLang } from '../i18n/LanguageContext'
 
-const fmtEv = (e) => `${e.source}: ${Object.entries(e.fields || {}).map(([k, v]) => `${k}=${v}`).join(', ')}`
+const fmtVal = (v) => (v !== null && typeof v === 'object' ? JSON.stringify(v) : String(v))
+const fmtEv = (e) => `${e.source}: ${Object.entries(e.fields || {}).map(([k, v]) => `${k}=${fmtVal(v)}`).join(', ')}`
 
 export default function ChatDrawer() {
     const { t, lang } = useLang()
@@ -10,6 +11,7 @@ export default function ChatDrawer() {
     const [msgs, setMsgs] = useState([])
     const [busy, setBusy] = useState(false)
     const [q, setQ] = useState('')
+    const [apiSuggestions, setApiSuggestions] = useState(null)
     const end = useRef(null), input = useRef(null)
 
     useEffect(() => {
@@ -17,6 +19,20 @@ export default function ChatDrawer() {
         window.addEventListener('open-chat', o)
         return () => window.removeEventListener('open-chat', o)
     }, [])
+    useEffect(() => {
+        if (!open) return
+        let cancelled = false
+        getChatSuggestions(lang)
+            .then((res) => {
+                if (!cancelled && res?.suggestions?.length) {
+                    setApiSuggestions(res.suggestions)
+                }
+            })
+            .catch(() => {
+                if (!cancelled) setApiSuggestions(null)
+            })
+        return () => { cancelled = true }
+    }, [open, lang])
     useEffect(() => {
         if (!open) return
         const id = setTimeout(() => input.current?.focus(), 60)
@@ -35,11 +51,14 @@ export default function ChatDrawer() {
         try {
             const r = await postChat(text, lang)
             setMsgs((m) => [...m, { role: 'bot', text: r.answer, evidence: r.evidence }])
+            if (r.suggestions?.length) setApiSuggestions(r.suggestions)
         } catch {
             setMsgs((m) => [...m, { role: 'bot', text: t.chat.error }])
         }
         setBusy(false)
     }
+
+    const suggestions = apiSuggestions || t.chat.suggestions
 
     if (!open) return null
     return (
@@ -60,7 +79,7 @@ export default function ChatDrawer() {
                     {busy && <div className="bub b typing"><i /><i /><i /></div>}
                     <div ref={end} />
                 </div>
-                <div className="sugg">{t.chat.suggestions.map((s) => <button key={s} onClick={() => send(s)}>{s}</button>)}</div>
+                <div className="sugg">{suggestions.map((s) => <button key={s} onClick={() => send(s)}>{s}</button>)}</div>
                 <form className="cbox" onSubmit={(e) => { e.preventDefault(); send(q) }}>
                     <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.chat.placeholder} />
                     <button className="send" disabled={busy || !q.trim()} aria-label={t.chat.send}><span>➤</span></button>
