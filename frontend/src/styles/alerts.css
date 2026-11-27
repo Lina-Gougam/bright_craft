@@ -1,0 +1,290 @@
+/* ===== Admin alerts: bell, panel and pop-ups ===== */
+.al {
+    position: relative
+}
+
+.al-bell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    color: var(--tx)
+}
+
+.al-bell b {
+    position: absolute;
+    top: -4px;
+    inset-inline-end: -4px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 99px;
+    background: var(--red);
+    color: #fff;
+    font-size: 10.5px;
+    line-height: 17px
+}
+
+.al-panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    inset-inline-end: 0;
+    z-index: 60;
+    width: 330px;
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+    padding: 16px;
+    border-radius: 18px;
+    border: 1px solid var(--bd);
+    background: #fff;
+    box-shadow: 0 20px 50px rgba(150, 30, 40, .22);
+    color: var(--tx);
+    font-size: 13px;
+    text-align: start
+}
+
+.al-panel h3 {
+    margin: 0 0 10px;
+    font-size: 16px
+}
+
+.al-panel h4 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--mu)
+}
+
+.al-panel ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px
+}
+
+.al-panel li button {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 9px 12px;
+    border: 1px solid var(--bd);
+    border-inline-start: 4px solid var(--c);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--tx);
+    font: inherit;
+    text-align: start;
+    cursor: pointer
+}
+
+.al-panel li button:hover {
+    background: rgba(220, 19, 40, .06)
+}
+
+.al em,
+.al-toast em {
+    font-style: normal;
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--c)
+}
+
+.al-panel li span {
+    font-weight: 600
+}
+
+.al-panel small,
+.al-mu {
+    color: var(--mu);
+    font-size: 12px
+}
+
+.al-mu {
+    margin: 4px 0
+}
+
+.al-skel {
+    height: 70px;
+    border-radius: 12px;
+    background: rgba(220, 19, 40, .08)
+}
+
+.al-set {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--bd)
+}
+
+.al-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    font-weight: 600
+}
+
+.al-panel select,
+.al-input {
+    padding: 7px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--bd);
+    background: #fff;
+    color: var(--tx);
+    font: inherit;
+    font-size: 12.5px
+}
+
+.al-input {
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 8px
+}
+
+.al-switch {
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 36px;
+    height: 20px;
+    margin: 0;
+    border-radius: 99px;
+    background: rgba(130, 100, 105, .3);
+    cursor: pointer;
+    transition: background .2s
+}
+
+.al-switch::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform .2s
+}
+
+.al-switch:checked {
+    background: var(--red)
+}
+
+.al-switch:checked::after {
+    transform: translateX(16px)
+}
+
+.al-switch:disabled {
+    opacity: .45;
+    cursor: not-allowed
+}
+
+.al-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 10px
+}
+
+.al-save {
+    padding: 7px 16px;
+    border: 0;
+    border-radius: 99px;
+    background: var(--red);
+    color: #fff;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer
+}
+
+.al-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--red);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer
+}
+
+.al-note {
+    min-height: 16px;
+    margin: 6px 0 0;
+    font-size: 12px;
+    font-weight: 600
+}
+
+.al-toasts {
+    position: fixed;
+    bottom: 90px;
+    inset-inline-end: 22px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(340px, calc(100vw - 44px))
+}
+
+.al-toast {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 14px 16px;
+    border-radius: 16px;
+    border: 1px solid var(--bd);
+    border-inline-start: 5px solid var(--c);
+    background: #fff;
+    color: var(--tx);
+    box-shadow: 0 16px 40px rgba(120, 20, 35, .24);
+    animation: al-in .3s ease-out
+}
+
+.al-toast>div {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    font-size: 13px
+}
+
+.al-toast small {
+    color: var(--mu)
+}
+
+.al-toast .al-save {
+    margin-top: 4px
+}
+
+.al-x {
+    border: 0;
+    background: none;
+    color: var(--mu);
+    cursor: pointer
+}
+
+@keyframes al-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px)
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    .al-toast {
+        animation: none
+    }
+}
+
+/* dark */
+[data-theme=dark] .al-panel,
+[data-theme=dark] .al-toast,
+[data-theme=dark] .al-panel select,
+[data-theme=dark] .al-input {
+    background: #241316
+}

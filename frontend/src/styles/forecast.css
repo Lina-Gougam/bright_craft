@@ -1,0 +1,88 @@
+/* ===== Forecast ===== */
+.fcbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    padding: 14px 18px;
+    border-radius: 22px
+}
+
+.fcbar select.pill {
+    cursor: pointer
+}
+
+/* vertical line "observed | estimate" and the dashed estimate line */
+.fc-cut {
+    stroke: #a39a9c;
+    stroke-width: 1.5
+}
+
+.fc-dash {
+    fill: none;
+    stroke: #e11d2e;
+    stroke-width: 4.5;
+    stroke-dasharray: 10 8;
+    stroke-linejoin: round
+}
+
+.fcgrid {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr;
+    gap: 16px
+}
+
+.fct tbody tr {
+    cursor: default
+}
+
+.fct td:first-child {
+    font-weight: 400
+}
+
+.fcw {
+    font-weight: 700
+}
+
+.fcw.expected_drop {
+    color: var(--red)
+}
+
+.mchips.tight {
+    margin-top: 0
+}
+
+.bt {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 14px
+}
+
+.bt b {
+    display: block;
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1.15
+}
+
+.bt span {
+    font-size: 13px;
+    color: var(--mu)
+}
+
+@media(max-width:1100px) {
+    .fcgrid {
+        grid-template-columns: 1fr
+    }
+}
+
+/* Incidents: the incident opened from a chart point */
+.iw.foc .irow {
+    box-shadow: 0 0 0 2px var(--c), 0 14px 34px rgba(190, 60, 70, .22)
+}
+
+/* dark */
+[data-theme=dark] .fc-cut {
+    stroke: #7a6a6d
+}

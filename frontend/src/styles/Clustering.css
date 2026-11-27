@@ -1,0 +1,460 @@
+/* ===== Clustering ===== */
+.cl-mode button {
+    padding: 9px 20px;
+    white-space: nowrap
+}
+
+.kpi.cl-kpi {
+    padding-bottom: 18px
+}
+
+.cl-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2.2fr) minmax(250px, 1fr);
+    gap: 16px
+}
+
+.cl-space {
+    min-width: 0
+}
+
+.cl-stage {
+    position: relative;
+    direction: ltr;
+    user-select: none;
+    border-radius: 18px;
+    border: 1px solid var(--bd);
+    background: radial-gradient(120% 90% at 50% 0, #fff 0, #fff3f4 45%, #fbdde0 100%)
+}
+
+.cl-stage svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    cursor: grab;
+    touch-action: none;
+    user-select: none
+}
+
+.cl-stage svg:active {
+    cursor: grabbing
+}
+
+.cl-floor {
+    fill: rgba(220, 19, 40, .06)
+}
+
+.cl-wall {
+    fill: rgba(255, 255, 255, .35)
+}
+
+.cl-gridline {
+    stroke: rgba(150, 40, 55, .14);
+    stroke-width: 1
+}
+
+.cl-tick {
+    font-size: 11px;
+    fill: var(--mu)
+}
+
+.cl-axis {
+    font-size: 12px;
+    font-weight: 700;
+    fill: var(--tx)
+}
+
+.cl-shadow {
+    fill: rgba(110, 20, 35, .13);
+    pointer-events: none
+}
+
+.cl-halo {
+    pointer-events: none
+}
+
+.cl-dot {
+    cursor: pointer
+}
+
+.cl-dot * {
+    stroke: rgba(255, 255, 255, .7);
+    stroke-width: .12px
+}
+
+.cl-dot circle {
+    stroke-width: .8px
+}
+
+.cl-tag {
+    cursor: pointer
+}
+
+.cl-tag rect {
+    fill: rgba(255, 255, 255, .88)
+}
+
+.cl-tag text {
+    font-size: 12px;
+    font-weight: 700;
+    fill: var(--tx)
+}
+
+.cl-tip {
+    position: absolute;
+    z-index: 5;
+    transform: translate(14px, -50%);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 13px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .96);
+    border: 1px solid var(--bd);
+    box-shadow: 0 12px 30px rgba(150, 30, 40, .22);
+    font-size: 12px;
+    white-space: nowrap;
+    pointer-events: none
+}
+
+.cl-tip.flip {
+    transform: translate(calc(-100% - 14px), -50%)
+}
+
+.cl-tip em {
+    font-style: normal;
+    font-weight: 700;
+    color: var(--red)
+}
+
+.cl-tools {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: flex;
+    gap: 6px
+}
+
+.cl-tools button {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--bd);
+    background: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer
+}
+
+.cl-tools button:hover {
+    background: var(--red);
+    color: #fff
+}
+
+/* selected cluster panel */
+.cl-detail {
+    border-top: 4px solid var(--c);
+    animation: cl-in .35s ease-out
+}
+
+@keyframes cl-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px)
+    }
+}
+
+.cl-title {
+    display: flex;
+    gap: 12px;
+    align-items: center
+}
+
+.cl-title h3 {
+    margin: 0;
+    font-size: 17px
+}
+
+.cl-title small {
+    color: var(--mu);
+    font-size: 12px
+}
+
+.cl-ico {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--c);
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--c) 40%, transparent)
+}
+
+.cl-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px
+}
+
+.cl-stats b {
+    display: block;
+    font-size: 21px;
+    font-weight: 800
+}
+
+.cl-stats span {
+    font-size: 12px;
+    color: var(--mu)
+}
+
+.cl-hol {
+    margin: 14px 0 0;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--bd);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--mu)
+}
+
+.cl-hol.hot {
+    border-color: var(--red);
+    background: rgba(220, 19, 40, .08);
+    color: var(--red)
+}
+
+.cl-detail h4 {
+    margin: 16px 0 8px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--mu)
+}
+
+.cl-detail .tp {
+    display: inline-block
+}
+
+.cl-detail .mchips {
+    margin-top: 0
+}
+
+.cl-hours {
+    direction: ltr;
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 70px
+}
+
+.cl-hours i {
+    flex: 1;
+    border-radius: 4px 4px 0 0;
+    background: color-mix(in srgb, var(--c) 45%, transparent);
+    transition: height .4s
+}
+
+.cl-hours i.pk {
+    background: var(--c)
+}
+
+.cl-scale {
+    direction: ltr;
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--mu);
+    margin-top: 4px
+}
+
+/* cluster cards */
+.cl-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px
+}
+
+.cl-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: start;
+    cursor: pointer;
+    padding: 16px;
+    border-radius: 20px;
+    border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--c) 16%, #fff), #fff 70%);
+    box-shadow: 0 10px 26px rgba(190, 60, 70, .09);
+    transition: transform .25s, box-shadow .25s
+}
+
+.cl-card:hover {
+    transform: perspective(600px) rotateX(5deg) translateY(-4px);
+    box-shadow: 0 18px 34px color-mix(in srgb, var(--c) 28%, transparent)
+}
+
+.cl-card.sel {
+    box-shadow: 0 0 0 2px var(--c), 0 18px 34px color-mix(in srgb, var(--c) 28%, transparent)
+}
+
+.cl-name {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 700
+}
+
+.cl-num {
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1.15
+}
+
+.cl-card small {
+    font-size: 12px;
+    color: var(--mu)
+}
+
+.cl-card small b {
+    color: var(--tx)
+}
+
+.cl-bar {
+    display: block;
+    height: 6px;
+    margin-top: 8px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--c) 18%, transparent)
+}
+
+.cl-bar i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--c)
+}
+
+/* calendar distribution */
+.cl-cal {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: separate;
+    border-spacing: 4px;
+    font-size: 12px
+}
+
+.cl-cal th {
+    font-weight: 600;
+    color: var(--mu)
+}
+
+.cl-cal th small,
+.cl-cal th em {
+    display: block;
+    font-size: 10px;
+    font-style: normal;
+    font-weight: 400
+}
+
+.cl-cal th em {
+    color: var(--red);
+    font-size: 12px
+}
+
+.cl-cal th:first-child,
+.cl-cal td:first-child {
+    width: 1%;
+    text-align: start;
+    white-space: nowrap;
+    font-weight: 600;
+    padding-inline-end: 10px
+}
+
+.cl-cal tbody tr {
+    cursor: pointer;
+    transition: opacity .2s
+}
+
+.cl-cal tr.dim {
+    opacity: .35
+}
+
+.cl-cal td span {
+    display: grid;
+    place-items: center;
+    height: 32px;
+    border-radius: 9px;
+    border: 1px solid var(--bd);
+    background: color-mix(in srgb, var(--c) var(--k), transparent)
+}
+
+.cl-cal td span.deep {
+    color: #fff;
+    font-weight: 700
+}
+
+@media(max-width:1100px) {
+    .cl-grid {
+        grid-template-columns: 1fr
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+
+    .cl-detail {
+        animation: none
+    }
+
+    .cl-card,
+    .cl-card:hover {
+        transition: none;
+        transform: none
+    }
+}
+
+/* dark */
+[data-theme=dark] .cl-stage {
+    background: radial-gradient(120% 90% at 50% 0, #4a1b24 0, #26131a 50%, #170c10 100%)
+}
+
+[data-theme=dark] .cl-wall {
+    fill: rgba(255, 255, 255, .025)
+}
+
+[data-theme=dark] .cl-gridline {
+    stroke: rgba(255, 150, 160, .14)
+}
+
+[data-theme=dark] .cl-shadow {
+    fill: rgba(0, 0, 0, .35)
+}
+
+[data-theme=dark] .cl-tag rect {
+    fill: rgba(36, 19, 22, .9)
+}
+
+[data-theme=dark] .cl-tip,
+[data-theme=dark] .cl-tools button {
+    background: #241316
+}
+
+[data-theme=dark] .cl-tools button:hover {
+    background: var(--red)
+}
+
+[data-theme=dark] .cl-card {
+    background: linear-gradient(160deg, color-mix(in srgb, var(--c) 28%, #241316), #1e1013 75%);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .4)
+}
+
+[data-theme=dark] .cl-card.sel {
+    box-shadow: 0 0 0 2px var(--c), 0 18px 34px rgba(0, 0, 0, .5)
+}
+
+[data-theme=dark] .cl-hol.hot {
+    color: #ff6b75;
+    border-color: #ff5a64
+}

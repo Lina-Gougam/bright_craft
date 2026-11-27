@@ -1,0 +1,110 @@
+/* ===== Transactions ===== */
+.txbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    padding: 14px 18px;
+    border-radius: 22px
+}
+
+.txbar select.pill {
+    cursor: pointer
+}
+
+.txbar .dl {
+    font-size: 14px;
+    color: var(--tx)
+}
+
+.txbar input[type=date] {
+    font-family: inherit;
+    color: var(--tx);
+    min-width: 150px
+}
+
+/* KPI cards without a sparkline: same look as .kpi, grey caption under the number */
+.tk {
+    padding-bottom: 20px
+}
+
+.tk b {
+    font-size: 32px
+}
+
+.tk span {
+    color: var(--mu);
+    font-weight: 400
+}
+
+/* table: rows are not clickable, only the merchant pill is */
+.txt tbody tr {
+    cursor: default
+}
+
+.txt td:first-child {
+    font-weight: 400
+}
+
+.mlink {
+    display: inline-block;
+    color: var(--tx);
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .15s
+}
+
+.mlink:hover {
+    border-color: var(--red);
+    color: var(--red);
+    box-shadow: 0 4px 12px rgba(220, 19, 40, .18)
+}
+
+.spill.cancelled {
+    color: var(--tx)
+}
+
+.pager {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    padding-top: 18px;
+    font-size: 15px
+}
+
+.pager .mb {
+    padding: 12px 26px;
+    font-size: 15px;
+    font-weight: 600
+}
+
+.pager .mb:disabled {
+    opacity: .45;
+    cursor: default
+}
+
+.txnote {
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--mu);
+    margin: 10px 0 0
+}
+
+@media(max-width:640px) {
+
+    .txbar select.pill,
+    .txbar input[type=date] {
+        flex: 1 1 100%
+    }
+}
+
+/* dark */
+[data-theme=dark] .txbar input[type=date] {
+    color-scheme: dark
+}
+
+[data-theme=dark] .mlink:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .5)
+}
