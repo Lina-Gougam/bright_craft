@@ -59,5 +59,5 @@ def test_trends_anomaly_markers_match_anomalies_api(engine_client):
     a_resp = engine_client.get("/api/anomalies")
     assert a_resp.status_code == 200
     assert len(markers) == a_resp.json()["total"]
-    assert markers[0]["anomaly_id"] == "a_0001"
-    assert markers[0]["merchant_id"] == "M_01"
+    assert markers[0]["anomaly_id"] == "a_0002"
+    assert markers[0]["merchant_id"] == "M_02"

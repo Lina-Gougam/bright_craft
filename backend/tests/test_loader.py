@@ -87,20 +87,22 @@ def test_loader_end_to_end(tmp_db_path: Path, sample_csv_dir: dict):
     assert json.loads(cfg["dashboard_banner"]) == "Welcome to SATIM Analytics"
 
     # 7. anomalies stub
-    cur.execute("SELECT id, merchant_id, detector_type, type, level, confidence FROM anomalies WHERE id = 1")
+    cur.execute("SELECT id, merchant_id, detector_type, type, level, confidence, detector_agreement FROM anomalies WHERE id = 1")
     an_row = cur.fetchone()
     assert an_row is not None
     assert an_row["merchant_id"] == "M_01"
-    assert an_row["detector_type"] == "DROP_VOLUME"
+    assert an_row["detector_type"] == "drop"
     assert an_row["type"] == "sudden_drop"
     assert an_row["level"] == "Medium"
     assert an_row["confidence"] == "low"
+    assert an_row["detector_agreement"] == "both"
 
-    # 8. pipeline_runs recorded with latest data_as_of
-    cur.execute("SELECT data_as_of FROM pipeline_runs ORDER BY run_id DESC LIMIT 1")
-    run_row = cur.fetchone()
-    assert run_row is not None
-    assert run_row["data_as_of"] == "2026-03-29"
+    # 8. pipeline_runs recorded with latest data_as_of and threshold
+    cur.execute("SELECT data_as_of, threshold FROM pipeline_runs ORDER BY run_id DESC LIMIT 1")
+    pr = cur.fetchone()
+    assert pr is not None
+    assert pr["data_as_of"] == "2026-03-29"
+    assert pr["threshold"] == 0.5
 
     # 9. Foreign keys verification
     cur.execute("PRAGMA foreign_key_check")

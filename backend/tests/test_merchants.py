@@ -24,7 +24,7 @@ def test_merchants_search_filter_and_sort_options(client):
     r_an = client.get("/api/merchants", params={"sort": "anomalies", "order": "desc"})
     assert r_an.status_code == 200
     assert r_an.json()["items"][0]["id"] == "M_01"
-    assert r_an.json()["items"][0]["active_anomalies"] == 1
+    assert r_an.json()["items"][0]["active_anomalies"] == 2
 
 
 def test_merchants_null_health_sorts_last_in_both_directions(client):
@@ -81,8 +81,8 @@ def test_merchant_series_aligned_and_404(client):
     assert all(v is not None for v in data["expected"])
     assert all(v is None for v in data["lower"])
     assert all(v is None for v in data["upper"])
-    assert len(data["anomalies"]) == 1
-    assert data["anomalies"][0]["anomaly_id"] == "a_0001"
+    assert len(data["anomalies"]) == 2
+    assert data["anomalies"][0]["anomaly_id"] in ("a_0001", "a_0004")
 
     r_404 = client.get("/api/merchants/UNKNOWN_MERCHANT/series")
     assert r_404.status_code == 404

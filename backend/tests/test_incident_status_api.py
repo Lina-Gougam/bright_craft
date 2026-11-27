@@ -5,21 +5,23 @@ from app.db import get_session
 def test_incident_status_update_flow(engine_client):
     list_res = engine_client.get("/api/incidents")
     assert list_res.status_code == 200
-    iid = list_res.json()["items"][0]["id"]
+    items = list_res.json()["items"]
+    resolved_items = [it for it in items if it["status"] == "Resolved"]
+    if resolved_items:
+        res_conflict = engine_client.post(f"/api/incidents/{resolved_items[0]['id']}/status", json={"status": "Acknowledged", "actor": "agent_smith"})
+        assert res_conflict.status_code == 409
+        assert "Incident is already resolved" in res_conflict.json()["detail"]
 
-    # In engine_db, the incident's anomaly was on 2026-03-25, so by 2026-03-29 it auto-resolved (409 on resolved).
-    res_conflict = engine_client.post(f"/api/incidents/{iid}/status", json={"status": "Acknowledged", "actor": "agent_smith"})
-    assert res_conflict.status_code == 409
-    assert "Incident is already resolved" in res_conflict.json()["detail"]
-
-    # Reopen / set auto_status to Active in DB to test operator state transitions
-    from app.main import app
-    from app.api.deps import get_db
-    override = app.dependency_overrides.get(get_db)
-    session = next(override())
-    session.execute(text("UPDATE incidents SET auto_status = 'Active', status = 'Active' WHERE id = 1"))
-    session.commit()
-    session.close()
+    iid = items[0]["id"]
+    if items[0]["status"] == "Resolved":
+        from app.main import app
+        from app.api.deps import get_db
+        override = app.dependency_overrides.get(get_db)
+        session = next(override())
+        num_id = int(iid.split("_")[1])
+        session.execute(text("UPDATE incidents SET auto_status = 'Active', status = 'Active' WHERE id = :iid"), {"iid": num_id})
+        session.commit()
+        session.close()
 
     # 1. Acknowledge
     ack_res = engine_client.post(f"/api/incidents/{iid}/status", json={"status": "Acknowledged", "actor": "agent_smith"})

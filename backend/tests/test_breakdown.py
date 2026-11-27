@@ -19,8 +19,8 @@ def test_breakdown_merchant_includes_anomaly_count(client):
     resp = client.get("/api/breakdown", params={"by": "merchant"})
     assert resp.status_code == 200
     by_key = {item["key"]: item for item in resp.json()["items"]}
-    assert by_key["M_01"]["anomalies"] == 1
-    assert by_key["M_02"]["anomalies"] == 0
+    assert by_key["M_01"]["anomalies"] == 2
+    assert by_key["M_02"]["anomalies"] == 2
 
 
 def test_breakdown_invalid_dimension_returns_422(client):

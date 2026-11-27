@@ -32,9 +32,9 @@ def test_kpis_filters_change_numbers_and_channel_uses_channel_table(client):
     r_ch = client.get("/api/kpis", params={"channel": "ecom"})
     assert r_ch.status_code == 200
     d_ch = r_ch.json()
-    assert d_ch["count"] == 8
+    assert d_ch["count"] == 7
     assert d_ch["success_amount"] is None
-    assert d_ch["rejection_rate"] == 0.25
+    assert round(d_ch["rejection_rate"], 4) == round(1 / 7, 4)
     assert d_ch["vs_usual"] == {"count": None, "amount": None, "rejection_rate": None}
 
     # Date range filter

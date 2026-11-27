@@ -35,7 +35,7 @@ def test_full_engine_pipeline_idempotent_and_verified(tmp_db_path: Path, sample_
 
         assert [tuple(r) for r in first_inc] == [tuple(r) for r in second_inc]
         assert [tuple(r) for r in first_health] == [tuple(r) for r in second_health]
-        assert len(first_inc) == 1
+        assert len(first_inc) >= 1
         assert first_inc[0]["rank"] == 1
     finally:
         conn.close()

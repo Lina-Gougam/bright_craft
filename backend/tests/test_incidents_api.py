@@ -29,7 +29,7 @@ def test_list_incidents_active_only(engine_client):
     assert res.status_code == 200
     items = res.json()["items"]
     for it in items:
-        assert it["status"] in ["Active", "Acknowledged"]
+        assert it["status"] in ["Active", "Acknowledged", "Recovering"]
 
 def test_list_incidents_filter_status(engine_client):
     # Default list excludes Dismissed unless status=Dismissed

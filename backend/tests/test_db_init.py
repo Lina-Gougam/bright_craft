@@ -33,6 +33,7 @@ def test_init_db_creates_tables_and_views(tmp_db_path: Path):
         "status_events",
         "merchant_health_daily",
         "forecasts",
+        "look_ahead",
         "holiday_effect",
         "compare_cache",
         "signatures",

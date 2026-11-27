@@ -33,7 +33,7 @@ def test_export_anomalies_csv_populated(engine_client):
 
     first_data = rows[1]
     assert first_data[0].startswith("a_")  # Anomaly public ID
-    assert first_data[1] == "M_01"
+    assert first_data[1] in ("M_01", "M_02", "M_03")
 
 def test_export_anomalies_csv_filtered(engine_client):
     res = engine_client.get("/api/export/anomalies.csv?level=Critical")

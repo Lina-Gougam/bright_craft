@@ -92,7 +92,7 @@ def sample_csv_dir(tmp_path: Path) -> dict:
         # 2026-03-29 (Sun, test)
         {"merchant_id": "M_01", "ts": "2026-03-29 09:00:00", "date": "2026-03-29", "amount": 1600.0, "channel": "pos", "status_group": "success", "status_raw": "APPROVED", "category": "retail", "is_refund": 0},
         {"merchant_id": "M_02", "ts": "2026-03-29 11:00:00", "date": "2026-03-29", "amount": 1200.0, "channel": "ecom", "status_group": "success", "status_raw": "APPROVED", "category": "grocery", "is_refund": 0},
-        {"merchant_id": "M_03", "ts": "2026-03-29 13:00:00", "date": "2026-03-29", "amount": 700.0, "channel": "ecom", "status_group": "rejected", "status_raw": "DECLINED", "category": "retail", "is_refund": 0},
+        {"merchant_id": "M_03", "ts": "2026-03-29 13:00:00", "date": "2026-03-29", "amount": 700.0, "channel": "Unknown", "status_group": "rejected", "status_raw": "DECLINED", "category": "retail", "is_refund": 0},
     ]
     pd.DataFrame(txn_records).to_csv(export_dir / "transactions_clean.csv", index=False)
 
@@ -171,7 +171,7 @@ def sample_csv_dir(tmp_path: Path) -> dict:
                 }
             )
 
-            for ch in ("pos", "ecom"):
+            for ch in ("pos", "ecom", "Unknown"):
                 ch_txns = [t for t in m_txns if t["channel"] == ch]
                 if ch_txns:
                     mcd_records.append(
@@ -206,11 +206,23 @@ def sample_csv_dir(tmp_path: Path) -> dict:
     ]
     pd.DataFrame(cfg_records).to_csv(export_dir / "config.csv", index=False)
 
-    # anomalies.csv
+    # anomalies.csv (new AI export format: a_0001, raw detector types, confidence high/review)
     an_records = [
-        {"id": 1, "merchant_id": "M_01", "date": "2026-03-25", "score": 0.95, "type": "DROP_VOLUME", "is_flagged": 1, "indicator": "transaction_count", "observed": 2.0, "expected": 5.0, "ratio": 0.4, "factors_json": '{"volume_drop": 0.6}', "explanation": "Significant volume decrease detected"},
+        {"id": "a_0001", "merchant_id": "M_01", "date": "2026-03-25", "score": 0.95, "type": "drop", "confidence": "high", "is_flagged": 1, "indicator": "transaction_count", "observed": 2.0, "expected": 5.0, "ratio": 0.4, "factors_json": '[{"label": "Volume drop", "text": "Transactions dropped", "observed": 2, "expected": 5, "times_normal_limit": 2.1}]', "explanation": "Significant volume decrease detected"},
+        {"id": "a_0002", "merchant_id": "M_02", "date": "2026-03-24", "score": 0.72, "type": "amount", "confidence": "review", "is_flagged": 1, "indicator": "total_amount", "observed": 2000.0, "expected": 1000.0, "ratio": 2.0, "factors_json": '[]', "explanation": "Amount higher than expected"},
+        {"id": "a_0003", "merchant_id": "M_03", "date": "2026-03-27", "score": 0.88, "type": "declined", "confidence": "high", "is_flagged": 1, "indicator": "rejection_rate", "observed": 1.0, "expected": 0.1, "ratio": 10.0, "factors_json": '[]', "explanation": "Declined share spike"},
+        {"id": "a_0004", "merchant_id": "M_01", "date": "2026-03-27", "score": 0.65, "type": "surge", "confidence": "review", "is_flagged": 1, "indicator": "transaction_count", "observed": 10.0, "expected": 5.0, "ratio": 2.0, "factors_json": '[]', "explanation": "Activity surge"},
+        {"id": "a_0005", "merchant_id": "M_02", "date": "2026-03-28", "score": 0.60, "type": "run", "confidence": "review", "is_flagged": 1, "indicator": "zero_day", "observed": 1.0, "expected": 0.0, "ratio": None, "factors_json": '[]', "explanation": "Consecutive low days"},
+        {"id": "a_0006", "merchant_id": "M_03", "date": "2026-03-29", "score": 0.91, "type": "drop+declined", "confidence": "high", "is_flagged": 1, "indicator": None, "observed": None, "expected": None, "ratio": None, "factors_json": '[]', "explanation": "Combined drop and declined signal"},
     ]
     pd.DataFrame(an_records).to_csv(export_dir / "anomalies.csv", index=False)
+
+    # look_ahead.csv
+    la_records = [
+        {"scope": "network", "merchant_id": "", "target": "transaction_count", "date": "2026-03-30", "expected": 120.0, "lower": 100.0, "upper": 140.0, "normal_low": 90.0, "normal_high": 150.0, "p_below_normal": 0.05, "p_above_normal": 0.05, "alert": "none", "alert_level": "", "low_history": 0, "message": "Normal expected", "generated_from": "2026-03-29"},
+        {"scope": "merchant", "merchant_id": "M_01", "target": "total_amount", "date": "2026-03-30", "expected": 800.0, "lower": 600.0, "upper": 1000.0, "normal_low": 1200.0, "normal_high": 2000.0, "p_below_normal": None, "p_above_normal": None, "alert": "expected_drop", "alert_level": "watch", "low_history": 1, "message": "Possible drop ahead", "generated_from": "2026-03-29"},
+    ]
+    pd.DataFrame(la_records).to_csv(export_dir / "look_ahead.csv", index=False)
 
     # y_pred_template.csv in raw_dir (matches test split 2026-03-29)
     template_records = [
