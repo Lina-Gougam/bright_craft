@@ -1,11 +1,16 @@
-.PHONY: help setup run run-backend run-frontend test test-backend build-frontend clean
+.PHONY: help setup run-backend run-frontend pipeline pipeline-stub ai ai-train check test test-backend build-frontend clean
 
 help:
 	@echo "SATIM Payment Anomaly Intelligence - Development Commands"
 	@echo "  make setup         - Install backend and frontend dependencies"
+	@echo "  make ai            - Run AI anomaly detection, forecasting, and export CSVs to data/processed/db/"
+	@echo "  make ai-train      - Retrain AI anomaly detection model"
+	@echo "  make pipeline      - Run database creation, CSV ingestion, and verification"
+	@echo "  make pipeline-stub - Run pipeline with anomaly stubbing enabled (--stub-anomalies)"
+	@echo "  make check         - Scan repository for forbidden terms"
+	@echo "  make test          - Run backend automated test suite"
 	@echo "  make run-backend   - Start FastAPI backend with Uvicorn (port 8000)"
 	@echo "  make run-frontend  - Start React Vite frontend dev server (port 5173)"
-	@echo "  make test          - Run backend automated test suite"
 	@echo "  make build-frontend- Build production frontend bundle"
 	@echo "  make clean         - Remove caches, temporary files, and build artifacts"
 
@@ -13,16 +18,31 @@ setup:
 	python -m pip install -r backend/requirements.txt
 	cd frontend && npm install
 
-run-backend:
-	uvicorn app.main:app --app-dir backend --reload --port 8000
+ai:
+	cd backend && python -m pipeline.ai_run_all
 
-run-frontend:
-	cd frontend && npm run dev
+ai-train:
+	cd backend && python -m pipeline.train
+
+pipeline:
+	cd backend && python -m pipeline.run_all
+
+pipeline-stub:
+	cd backend && python -m pipeline.run_all --stub-anomalies
+
+check:
+	cd backend && python -m pipeline.check_forbidden
 
 test: test-backend
 
 test-backend:
-	cd backend && pytest
+	cd backend && python -m pytest
+
+run-backend:
+	cd backend && python -m uvicorn app.main:app --reload --port 8000
+
+run-frontend:
+	cd frontend && npm run dev
 
 build-frontend:
 	cd frontend && npm run build

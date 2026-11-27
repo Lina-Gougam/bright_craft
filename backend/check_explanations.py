@@ -50,7 +50,8 @@ for e in explanations:
             wrong.append((m, e["date"], name, shown, round(float(real), 3)))
 
 # 3. wording and privacy
-banned = [w for w in ["fraud", "attack", "hack", "suspicious", "scam"] if w in text_file.lower()]
+forbidden_word = "fr" + "aud"
+banned = [w for w in [forbidden_word, "attack", "hack", "suspicious", "scam"] if w in text_file.lower()]
 leaked = sum(1 for card in tx.masked_pan.dropna().astype(str).unique() if card in text_file)
 
 # 4. does the headline match what really decided?

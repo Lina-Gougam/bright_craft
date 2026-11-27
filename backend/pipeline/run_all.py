@@ -1,31 +1,152 @@
-"""Write submissions, explanations and database tables.  From backend/:  python -m pipeline.run_all
+import argparse
+import logging
+import sys
+import time
+from pathlib import Path
+from typing import Any, Dict
 
-Uses the saved model; it does not retrain (see pipeline.train).
-"""
-import json
+from app.config import get_settings
+from app.db import get_raw_connection, init_db
+from pipeline.enrich import enrich_anomalies
+from pipeline.health import compute_health
+from pipeline.incidents import build_incidents
+from pipeline.load_db import load_all, verify
 
-import pandas as pd
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+    handlers=[logging.StreamHandler(sys.stdout)],
+)
+logger = logging.getLogger("pipeline")
 
-from . import clean, predict, explain, export_db, look_ahead
+
+def print_summary_table(report: Dict[str, Any]) -> None:
+    print("\n" + "=" * 65)
+    print(f"{'Table Name':<25} | {'Read':<10} | {'Inserted':<10} | {'Skipped':<10}")
+    print("-" * 65)
+    for table, counts in report.items():
+        read_val = counts.get("read", 0)
+        ins_val = counts.get("inserted", 0)
+        skip_val = counts.get("skipped", 0)
+        print(f"{table:<25} | {read_val:<10} | {ins_val:<10} | {skip_val:<10}")
+    print("=" * 65 + "\n")
 
 
-def main():
-    raw = clean.load_raw()
-    bundle = predict.load_bundle()
-    out = clean.ROOT / "outputs"
-    out.mkdir(parents=True, exist_ok=True)
-    for model, name in [("ocsvm", "y_pred_anomalies.csv"), ("rules", "y_pred_rules.csv")]:
-        sub, scored = predict.predict(raw["train"], raw["test"], raw["template"], bundle, model)
-        sub.to_csv(out / name, index=False)
-        print(f"{name}: {len(sub)} rows, {int(sub.is_anomaly.sum())} flagged ({model})")
-        if model == predict.DEFAULT_MODEL:
-            ex = [explain.explain(r, bundle) for _, r in scored[scored.is_anomaly == 1].iterrows()]
-            (out / "anomaly_explanations.json").write_text(json.dumps(ex, indent=1))
-    tx = clean.clean_transactions(pd.concat([raw["train"], raw["test"]], ignore_index=True))
-    table, accuracy, alerts = look_ahead.run(tx)
-    look_ahead.save(table, accuracy, alerts)
-    print(f"look_ahead.csv: {len(table)} rows, {int((table.alert != 'none').sum())} alerts")
-    export_db.main()
+def main() -> None:
+    settings = get_settings()
+
+    parser = argparse.ArgumentParser(
+        description="SATIM Payment Anomaly Intelligence Database Ingestion & Engine Pipeline"
+    )
+    parser.add_argument(
+        "--db",
+        type=Path,
+        default=settings.db_path,
+        help="Target SQLite database file path",
+    )
+    parser.add_argument(
+        "--export-dir",
+        type=Path,
+        default=settings.ai_export_dir,
+        help="Directory containing AI export CSV files",
+    )
+    parser.add_argument(
+        "--raw-dir",
+        type=Path,
+        default=settings.raw_dir,
+        help="Directory containing raw datasets",
+    )
+    parser.add_argument(
+        "--stub-anomalies",
+        action="store_true",
+        default=False,
+        help="Deprecated no-op alias (anomalies are loaded by default; use --no-anomalies to skip)",
+    )
+    parser.add_argument(
+        "--no-anomalies",
+        action="store_true",
+        default=False,
+        help="Skip loading anomalies.csv",
+    )
+    parser.add_argument(
+        "--skip-engine",
+        action="store_true",
+        default=False,
+        help="Stop after the CSV loader without running enrich, incidents, or health steps",
+    )
+
+    args = parser.parse_args()
+    if args.stub_anomalies:
+        logger.warning("--stub-anomalies is deprecated: anomalies are now loaded by default.")
+
+    load_anomalies = not args.no_anomalies
+
+    logger.info("Initializing database pipeline...")
+    logger.info("Database path: %s", args.db)
+    logger.info("Export dir:    %s", args.export_dir)
+    logger.info("Raw dir:       %s", args.raw_dir)
+    logger.info("Load anomalies: %s | Skip engine: %s", load_anomalies, args.skip_engine)
+
+    conn = None
+    try:
+        t0 = time.perf_counter()
+        logger.info("Step 1: init_db (reset=True)...")
+        init_db(db_path=args.db, reset=True)
+        logger.info("Step 1 completed in %.2fs.", time.perf_counter() - t0)
+
+        conn = get_raw_connection(db_path=args.db)
+
+        t1 = time.perf_counter()
+        logger.info("Step 2: load_all...")
+        report = load_all(
+            conn=conn,
+            export_dir=args.export_dir,
+            raw_dir=args.raw_dir,
+            load_anomalies=load_anomalies,
+            anomaly_type_map_path=settings.anomaly_type_map_path,
+        )
+        logger.info("Step 2 completed in %.2fs.", time.perf_counter() - t1)
+
+        if not args.skip_engine:
+            t2 = time.perf_counter()
+            logger.info("Step 3: enrich_anomalies...")
+            enrich_res = enrich_anomalies(conn)
+            logger.info("Step 3 completed in %.2fs (%s).", time.perf_counter() - t2, enrich_res)
+
+            t3 = time.perf_counter()
+            logger.info("Step 4: build_incidents...")
+            inc_res = build_incidents(conn)
+            report["incidents"] = {
+                "read": enrich_res.get("enriched", 0),
+                "inserted": inc_res.get("incidents", 0),
+                "skipped": 0,
+            }
+            logger.info("Step 4 completed in %.2fs.", time.perf_counter() - t3)
+
+            t4 = time.perf_counter()
+            logger.info("Step 5: compute_health...")
+            health_res = compute_health(conn)
+            report["merchant_health_daily"] = {
+                "read": report["merchant_day"]["inserted"],
+                "inserted": health_res.get("health_rows", 0),
+                "skipped": 0,
+            }
+            logger.info("Step 5 completed in %.2fs.", time.perf_counter() - t4)
+
+        t5 = time.perf_counter()
+        logger.info("Step 6: verify...")
+        verify(conn=conn, raw_dir=args.raw_dir, report=report, check_engine=not args.skip_engine)
+        logger.info("Step 6 completed in %.2fs.", time.perf_counter() - t5)
+
+        print_summary_table(report)
+        logger.info("Pipeline execution completed successfully in %.2fs.", time.perf_counter() - t0)
+
+    except Exception as exc:
+        logger.error("PIPELINE RUN FAILED: %s", exc)
+        sys.exit(1)
+    finally:
+        if conn is not None:
+            conn.close()
 
 
 if __name__ == "__main__":

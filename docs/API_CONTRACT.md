@@ -1,47 +1,434 @@
-# API Contract
+# API Contract — SATIM Payment Anomaly Intelligence
 
-## Specification: SATIM Payment Anomaly Intelligence
+## 1. Conventions
 
-Base URL in development: `http://localhost:8000/api` (proxied via frontend Vite dev server at `/api`).
+- **Base Path:** `/api` (e.g., `http://localhost:8000/api`, proxied via Vite dev server at `/api`).
+- **Format:** JSON (`application/json`) for all endpoints except CSV exports.
+- **Dates:** ISO-8601 date strings (`YYYY-MM-DD`).
+- **Units & Rounding:**
+  - Monetary amounts in **DZD**, rounded to **2 decimal places**.
+  - Rates (`rejection_rate`, `share`, `share_of_count`) are proportions in `[0, 1]`, rounded to **4 decimal places** (`null` when denominator is `0` or `null`).
+- **List Envelope:** List endpoints return `{"items": [...], "total": N}`.
+- **Error Format:**
+  - `404 Not Found`: `{"detail": "Merchant not found"}`
+  - `422 Unprocessable Entity`: `{"detail": "<readable reason listing allowed values>"}`
+- **Privacy & Compliance:** No cardholder PAN or card column is ever stored, queried, or returned.
 
 ---
 
-### 1. System Health
+## 2. Metric Definitions
 
-#### `GET /api/health`
+- **`count`**: `SUM(txn_count)` across the filtered scope.
+- **`amount`**: `SUM(total_amount)` (all transaction statuses, **refunds excluded**). When a `channel` filter is active, sourced from `SUM(merchant_channel_day.amount)`.
+- **`success_amount`**: `SUM(success_amount)` where available (`null` when filtered by `channel`, since `merchant_channel_day` does not split by status amount).
+- **`rejection_rate`**: Weighted rate `SUM(rejected_count) / SUM(txn_count)` (never an unweighted mean of daily rates). Returns `null` when transaction count is `0`.
+- **Zero-transaction days**: `count = 0`, `amount = 0.0`, `rejection_rate = null`.
 
-Checks the operational status of the backend API service and returns current timestamp information.
+---
 
-##### Request
-- **Method:** `GET`
-- **Path:** `/api/health`
-- **Headers:** None required
+## 3. Currently Null or Empty on Purpose
 
-##### Response (200 OK)
-- **Content-Type:** `application/json`
-- **Body Schema:**
-  ```json
-  {
-    "status": "string",
-    "data_as_of": "string (ISO 8601 timestamp)"
-  }
-  ```
+The following fields are structurally present in responses but return `null` or `[]` until upstream AI/pipeline tables are populated:
+- `expected_band` (Trends) and `lower` / `upper` (Merchant series) — waiting for `merchant_day_scores` reference bands. (`vs_usual` on `/api/kpis` and `expected` on `/api/merchants/{id}/series` are now populated from `merchant_day_expected`, except `vs_usual` stays `null` when a `channel` filter is active.)
+- `holiday_markers` (Trends) — empty until public holiday calendar is ingested into `calendar`.
+- `segment` (Merchant detail) — waiting for `merchant_segments`.
+- `threshold` (Config) — `null` until calibration writes the `threshold` key to `config`.
 
-##### Example Response
+---
+
+## 4. Implemented Endpoints
+
+### `GET /api/health`
+Returns service liveness and the latest pipeline run's `data_as_of` date.
+
+**Parameters:** None.
+
+**Example Response (`200 OK`):**
 ```json
 {
   "status": "ok",
-  "data_as_of": "2026-11-26T23:38:42+01:00"
+  "data_as_of": "2026-03-29"
+}
+```
+*Notes:* `data_as_of` is `null` if the database or `pipeline_runs` is empty.
+
+---
+
+### `GET /api/filters`
+Returns all valid filter values for populating dashboard controls.
+
+**Parameters:** None.
+
+**Example Response (`200 OK`):**
+```json
+{
+  "merchants": [
+    {"id": "M_01", "category": "retail", "is_new": false},
+    {"id": "M_02", "category": "grocery", "is_new": false}
+  ],
+  "categories": ["grocery", "retail"],
+  "channels": ["ecom", "pos"],
+  "date_min": "2026-03-24",
+  "date_max": "2026-03-29",
+  "data_as_of": "2026-03-29"
+}
+```
+*Notes:* Returns empty lists and `null` dates when the database is empty.
+
+---
+
+### `GET /api/kpis`
+Returns aggregated KPIs for the active filter selection.
+
+**Query Parameters:**
+- `from` (`string`, optional): Start date (`YYYY-MM-DD`).
+- `to` (`string`, optional): End date (`YYYY-MM-DD`).
+- `merchant` (`string`, optional): Merchant ID.
+- `category` (`string`, optional): Merchant category.
+- `channel` (`string`, optional): Payment channel.
+
+**Example Response (`200 OK`):**
+```json
+{
+  "count": 18,
+  "amount": 26300.0,
+  "success_amount": 21200.0,
+  "rejection_rate": 0.2222,
+  "vs_usual": {
+    "count": null,
+    "amount": null,
+    "rejection_rate": null
+  },
+  "period": {
+    "from": "2026-03-24",
+    "to": "2026-03-29"
+  }
+}
+```
+*Notes:* If `channel` is set, aggregates from `merchant_channel_day` and sets `success_amount` to `null`. `period` reflects the actual min/max dates aggregated.
+
+---
+
+### `GET /api/trends`
+Returns time-series points over real data dates (`network_day` spine, excluding future calendar forecast dates).
+
+**Query Parameters:**
+- `metric` (`string`, default `"count"`): Allowed: `count | amount | rejection_rate`.
+- `granularity` (`string`, default `"day"`): Allowed: `day | hour`.
+- Common filters (`from`, `to`, `merchant`, `category`, `channel`).
+
+**Example Response (`200 OK`, `granularity=day`):**
+```json
+{
+  "metric": "count",
+  "granularity": "day",
+  "points": [
+    {"date": "2026-03-24", "value": 3},
+    {"date": "2026-03-25", "value": 4}
+  ],
+  "expected_band": [],
+  "anomaly_markers": [],
+  "holiday_markers": []
+}
+```
+*Notes:* `day` granularity zero-fills missing dates (`rejection_rate` -> `null` on zero days). `hour` granularity aggregates `transactions_clean` by `(date, hour)` returning `{"ts": "YYYY-MM-DD HH:00", "value": ...}`, or returns `422` if timestamps in the range have no time part (`hour IS NULL`).
+
+---
+
+### `GET /api/breakdown`
+Returns metrics grouped by a chosen dimension, sorted by `count` descending.
+
+**Query Parameters:**
+- `by` (`string`, **required**): Allowed: `channel | category | merchant`.
+- Common filters (`from`, `to`, `merchant`, `category`, `channel`).
+
+**Example Response (`200 OK`):**
+```json
+{
+  "items": [
+    {
+      "key": "pos",
+      "label": "pos",
+      "count": 11,
+      "amount": 16500.0,
+      "rejection_rate": 0.1818,
+      "share_of_count": 0.6111,
+      "anomalies": 0
+    }
+  ],
+  "total": 1
 }
 ```
 
 ---
 
-### 2. Error Conventions
+### `GET /api/merchants`
+Lists all merchants with summary volume, health, and active anomaly counts.
 
-Standard HTTP status codes are used:
-- `200 OK`: Request succeeded.
-- `400 Bad Request`: Invalid payload or parameters.
-- `404 Not Found`: Resource does not exist.
-- `422 Unprocessable Entity`: Request validation failure.
-- `500 Internal Server Error`: Unhandled server exception.
+**Query Parameters:**
+- `search` (`string`, optional): Case-insensitive substring match on `merchant_id`.
+- `category` (`string`, optional): Exact category filter.
+- `sort` (`string`, default `"id"`): Allowed: `id | health | volume | anomalies`.
+- `order` (`string`, default `"asc"`): Allowed: `asc | desc`.
+
+**Example Response (`200 OK`):**
+```json
+{
+  "items": [
+    {
+      "id": "M_01",
+      "category": "retail",
+      "first_seen": "2026-03-24",
+      "active_days": 6,
+      "is_new": false,
+      "health": {"score": null, "band": null},
+      "active_anomalies": 1,
+      "txn_count_total": 8
+    }
+  ],
+  "total": 1
+}
+```
+*Notes:* Merchants with `health.score = null` always sort last regardless of `order`.
+
+---
+
+### `GET /api/merchants/{id}`
+Returns detailed profile, KPIs, 7-day weekday profile, and channel distribution for a single merchant.
+
+**Path Parameters:**
+- `id` (`string`): Merchant ID.
+
+**Query Parameters:**
+- `from` (`string`, optional): KPI start date (`YYYY-MM-DD`). Defaults to 7-day window ending at `data_as_of`.
+- `to` (`string`, optional): KPI end date (`YYYY-MM-DD`).
+
+**Example Response (`200 OK`):**
+```json
+{
+  "profile": {
+    "id": "M_01",
+    "category": "retail",
+    "first_seen": "2026-03-24",
+    "last_seen": "2026-03-29",
+    "active_days": 6,
+    "is_new": false,
+    "in_train": true
+  },
+  "health": {"score": null, "band": null},
+  "kpis": {
+    "count": 8,
+    "amount": 13700.0,
+    "rejection_rate": 0.25,
+    "vs_usual": {"count": null, "amount": null, "rejection_rate": null},
+    "period": {"from": "2026-03-24", "to": "2026-03-29"}
+  },
+  "weekday_profile": [
+    {"weekday": 0, "avg_count": null, "avg_amount": null, "avg_rejection_rate": null, "n_days": 0}
+  ],
+  "channels": [
+    {"channel": "pos", "count": 8, "amount": 13700.0, "rejection_rate": 0.25, "share": 1.0}
+  ],
+  "segment": null
+}
+```
+*Notes:* `weekday_profile` always contains 7 entries (`0` = Monday through `6` = Sunday), computed across non-zero days. Returns `404` if merchant does not exist.
+
+---
+
+### `GET /api/merchants/{id}/series`
+Returns the daily metric series for a merchant with index-aligned reference arrays.
+
+**Path Parameters:**
+- `id` (`string`): Merchant ID.
+
+**Query Parameters:**
+- `metric` (`string`, default `"count"`): Allowed: `count | amount | rejection_rate`.
+- `from` (`string`, optional): Start date (`YYYY-MM-DD`).
+- `to` (`string`, optional): End date (`YYYY-MM-DD`).
+
+**Example Response (`200 OK`):**
+```json
+{
+  "merchant_id": "M_01",
+  "metric": "count",
+  "points": [
+    {"date": "2026-03-24", "value": 2},
+    {"date": "2026-03-25", "value": 2}
+  ],
+  "expected": [null, null],
+  "lower": [null, null],
+  "upper": [null, null],
+  "anomalies": [
+    {"date": "2026-03-25", "anomaly_id": 1, "level": "Medium", "score": 0.95}
+  ]
+}
+```
+
+---
+
+### `GET /api/transactions`
+Returns paginated transactions ordered by `ts DESC, tx_id DESC` along with full-filter summary metrics.
+
+**Query Parameters:**
+- Common filters (`from`, `to`, `merchant`, `category`, `channel`).
+- `status` (`string`, optional): Allowed: `success | rejected | cancelled | other`.
+- `page` (`integer`, default `1`, min `1`).
+- `page_size` (`integer`, default `50`, min `1`, max `200`).
+
+**Example Response (`200 OK`):**
+```json
+{
+  "items": [
+    {
+      "ts": "2026-03-29 13:00:00",
+      "date": "2026-03-29",
+      "merchant_id": "M_03",
+      "category": "retail",
+      "channel": "ecom",
+      "status_group": "rejected",
+      "amount": 700.0,
+      "is_refund": false
+    }
+  ],
+  "total": 18,
+  "page": 1,
+  "page_size": 50,
+  "summary": {
+    "count": 18,
+    "amount": 26300.0,
+    "rejection_rate": 0.2222
+  }
+}
+```
+
+---
+
+### `GET /api/transactions/export`
+Streams filtered transactions as a downloadable CSV (`text/csv`, `Content-Disposition: attachment; filename=transactions.csv`).
+
+**Query Parameters:** Same filters as `GET /api/transactions` (without `page` or `page_size`).
+
+**Headers:**
+- `X-Truncated: true` if matching rows exceed `100,000`.
+
+**CSV Columns:** `ts,date,merchant_id,category,channel,status_group,amount,is_refund`
+
+---
+
+### `GET /api/config`
+Returns parsed JSON configuration values and descriptions.
+
+**Parameters:** None.
+
+**Example Response (`200 OK`):**
+```json
+{
+  "threshold": null,
+  "bands": {
+    "critical_score": 0.85,
+    "critical_impact_top_pct": 10
+  },
+  "costs": {
+    "review_cost_dzd": 1500
+  },
+  "all": {
+    "cluster_min_size": {
+      "value": 5,
+      "description": "Minimum cluster size for HDBSCAN anomaly grouping"
+    }
+  }
+}
+```
+
+### `GET /api/anomalies`
+Returns a paginated list of anomalies with filtering, severity sorting, and parent incident status.
+
+**Parameters:**
+- `from`, `to`, `merchant`, `category`, `channel` (Standard filters)
+- `type`: Optional anomaly type filter (`sudden_drop`, `surge`, `rejection_rise`, `interruption`, `atypical`, `gradual_decline`)
+- `level`: Optional level filter (`Critical`, `High`, `Medium`, `Low`)
+- `min_score`: Optional float threshold (`0.0` to `1.0`)
+- `status`: Optional parent incident effective status filter (`Active`, `Acknowledged`, `Recovering`, `Resolved`, `Dismissed`)
+- `cluster`: Optional integer cluster ID
+- `day_type`: Optional day type filter (`working`, `friday`, `saturday`, `holiday`)
+- `holiday_window`: Optional boolean filter for holiday proximity
+- `include_watch`: Boolean (default `false`); when false, returns only flagged anomalies (`is_flagged = 1`)
+- `sort`: `date` (default), `score`, `impact`, `level`
+- `order`: `desc` (default), `asc`
+- `limit`: int in `[1, 200]` (default `50`)
+- `offset`: int `>= 0` (default `0`)
+
+**Example Response (`200 OK`):**
+```json
+{
+  "items": [
+    {
+      "id": "a_0001",
+      "merchant_id": "M_01",
+      "category": "retail",
+      "date": "2026-03-25",
+      "type": "sudden_drop",
+      "level": "High",
+      "score": 0.95,
+      "indicator": "transaction_count",
+      "observed": 2.0,
+      "expected": 5.0,
+      "change_pct": -0.6,
+      "impact_dzd": 12500.0,
+      "impact_txn": 3,
+      "confidence": "high",
+      "is_flagged": true,
+      "incident_id": "i_001",
+      "status": "Active",
+      "cluster_id": null,
+      "day_type": "working",
+      "holiday_window": false
+    }
+  ],
+  "total": 1
+}
+```
+
+### `GET /api/anomalies/{id}`
+Returns full anomaly detail, context, factor attribution, and playbook guidance. Public ID format: `a_0001`. Note: `factors` items from the AI export use the shape `{label, text, observed, expected, times_normal_limit}` and are passed through unchanged.
+
+### `GET /api/anomalies/{id}/evidence`
+Returns aggregate evidence drawer metrics (observed vs baseline windows, counts, amounts, rates, channel breakdown, and category peer comparison).
+
+### `GET /api/incidents`
+Returns prioritized incidents as of a specified date with global rank preservation across filters. Public ID format: `i_001`.
+
+**Parameters:**
+- `date`: Optional as-of date for historical replay (`YYYY-MM-DD`). Re-ranks incidents and computes auto-status as of that date. Operator overlays are not back-applied to past dates.
+- `level`, `type`, `status`, `merchant`, `from`, `to`, `min_score`, `cluster`, `day_type`, `holiday_window`, `include_low`, `active_only`, `limit`, `offset`.
+
+### `GET /api/incidents/{id}`
+Returns full incident dossier including stepper, recovery duration, member anomalies, diagnosis, priority components, and audit timeline.
+
+### `POST /api/incidents/{id}/status`
+Applies an operator status transition (`Active`, `Acknowledged`, `Dismissed`). Dismissal requires a non-empty `note`. `Recovering` and `Resolved` are set automatically by the engine.
+
+### `GET /api/summary`
+Returns executive summary banner with deterministic English narrative text, network status chip (`Stable` | `Watch` | `Disrupted`), active incident counts by severity, money at risk, and network health score/change.
+
+### `GET /api/export/anomalies.csv`
+Streams filtered anomalies directly as a 17-column CSV file with public IDs (capped at 100,000 rows).
+
+---
+
+## 5. Planned Endpoints (Not Implemented)
+
+Blocked on upstream modeling and interactive capabilities:
+
+- `POST /api/incidents/{id}/notify-draft` — Generate merchant notification draft (`draft`, `language`, `recipient`).
+- `GET /api/anomalies/{id}/similar` — Nearest-neighbor anomalous days.
+- `GET /api/forecast` — Network and merchant forecasts (`scope`, `metric`, `points`, `low_history`).
+- `GET /api/replay` — Historical incident replay for a target date (`date`, `incidents`, `health`).
+- `POST /api/chat` — Natural-language analytics assistant (`answer`, `tool_calls`, `citations`).
+- `GET /api/evaluation` — Model metrics, threshold curves, and config rationale (`metrics`, `curves`, `config`).
+- `GET /api/compare` & `GET /api/compare/periods` — Period/cohort comparison with significance testing (`delta`, `p_value`, `effect_size`).
+- `GET /api/clusters` — Behavioral anomaly cluster summaries (`items`, `total`).
+- `GET /api/inventory` — Merchant behavioral segments and data coverage inventory (`segments`, `coverage`).
+- `GET /api/calendar` & `GET /api/holiday-effect` — Calendar context and holiday lift analysis (`days`, `lift_stats`).
+- `GET /api/look-ahead` — Early-warning 7-day watch list from `look_ahead` table (no endpoint yet; planned).
