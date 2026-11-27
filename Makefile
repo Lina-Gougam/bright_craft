@@ -1,8 +1,10 @@
-.PHONY: help setup run-backend run-frontend pipeline pipeline-stub check test test-backend build-frontend clean
+.PHONY: help setup run-backend run-frontend pipeline pipeline-stub ai ai-train check test test-backend build-frontend clean
 
 help:
 	@echo "SATIM Payment Anomaly Intelligence - Development Commands"
 	@echo "  make setup         - Install backend and frontend dependencies"
+	@echo "  make ai            - Run AI anomaly detection, forecasting, and export CSVs to data/processed/db/"
+	@echo "  make ai-train      - Retrain AI anomaly detection model"
 	@echo "  make pipeline      - Run database creation, CSV ingestion, and verification"
 	@echo "  make pipeline-stub - Run pipeline with anomaly stubbing enabled (--stub-anomalies)"
 	@echo "  make check         - Scan repository for forbidden terms"
@@ -15,6 +17,12 @@ help:
 setup:
 	python -m pip install -r backend/requirements.txt
 	cd frontend && npm install
+
+ai:
+	cd backend && python -m pipeline.ai_run_all
+
+ai-train:
+	cd backend && python -m pipeline.train
 
 pipeline:
 	cd backend && python -m pipeline.run_all
