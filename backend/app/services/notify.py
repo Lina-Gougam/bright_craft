@@ -30,6 +30,193 @@ FR_DAY_TYPE = {
     "holiday": "jour férié",
 }
 
+ACTION_SENTENCES: Dict[str, Dict[str, Dict[str, str]]] = {
+    "Check gateway status for the channel": {
+        "merchant": {
+            "en": "Could you please verify whether transactions are going through normally on this payment channel?",
+            "fr": "Pourriez-vous vérifier si les paiements passent normalement sur ce canal de paiement ?",
+        },
+        "acquiring_bank": {
+            "en": "Could you please check the gateway status and routing health for this payment channel?",
+            "fr": "Pourriez-vous vérifier l'état de la passerelle et du routage pour ce canal de paiement ?",
+        },
+    },
+    "Compare decline codes": {
+        "merchant": {
+            "en": "Could you please let us know if customers are seeing specific error messages at checkout?",
+            "fr": "Pourriez-vous nous indiquer si vos clients rencontrent des messages d'erreur particuliers lors du paiement ?",
+        },
+        "acquiring_bank": {
+            "en": "Could you please review and compare the recent decline codes on this channel?",
+            "fr": "Pourriez-vous analyser et comparer les codes de refus récents sur ce canal ?",
+        },
+    },
+    "Inform acquiring banks": {
+        "merchant": {
+            "en": "We are coordinating with the acquiring bank; please let us know if you notice any local terminal issue.",
+            "fr": "Nous nous coordonnons avec la banque acquéreuse ; merci de nous signaler tout incident sur votre terminal.",
+        },
+        "acquiring_bank": {
+            "en": "Could you please check the acquirer link and decline codes for the affected channel?",
+            "fr": "Pourriez-vous vérifier la liaison acquéreur ainsi que les codes de refus sur le canal concerné ?",
+        },
+    },
+    "Check the terminal and the acquirer link": {
+        "merchant": {
+            "en": "Could you please check your payment terminal and network connection, and let us know if anything changed recently?",
+            "fr": "Pourriez-vous vérifier votre terminal de paiement et votre connexion réseau, et nous confirmer si tout fonctionne normalement ?",
+        },
+        "acquiring_bank": {
+            "en": "Could you please check the acquirer link and terminal connectivity for this merchant?",
+            "fr": "Pourriez-vous vérifier la liaison acquéreur et la connectivité du terminal pour ce marchand ?",
+        },
+    },
+    "Ask merchant about recent changes": {
+        "merchant": {
+            "en": "Could you please let us know if there were any recent changes to your terminal, software, or checkout setup?",
+            "fr": "Pourriez-vous nous indiquer si des changements récents ont été effectués sur votre terminal, votre logiciel ou votre caisse ?",
+        },
+        "acquiring_bank": {
+            "en": "Could you please confirm whether any configuration or parameter changes were applied for this merchant?",
+            "fr": "Pourriez-vous confirmer si des changements de configuration ou de paramètres ont été appliqués pour ce marchand ?",
+        },
+    },
+    "Compare with a healthy peer (page P13)": {
+        "merchant": {
+            "en": "Could you please check your terminal, connectivity, and opening hours to confirm everything is operating normally?",
+            "fr": "Pourriez-vous vérifier votre terminal, votre connectivité et vos horaires d'ouverture pour nous confirmer que tout est normal ?",
+        },
+        "acquiring_bank": {
+            "en": "Could you please check the acquirer link and channel status for this merchant compared with normal traffic?",
+            "fr": "Pourriez-vous vérifier la liaison acquéreur et l'état du canal pour ce marchand par rapport au trafic habituel ?",
+        },
+    },
+    "Call the merchant": {
+        "merchant": {
+            "en": "Could you please check your terminal power and network connectivity and confirm your current status?",
+            "fr": "Pourriez-vous vérifier l'alimentation et la connectivité de votre terminal et nous confirmer votre situation ?",
+        },
+        "acquiring_bank": {
+            "en": "Could you please verify whether this merchant's terminal link is currently reachable?",
+            "fr": "Pourriez-vous vérifier si la liaison du terminal de ce marchand est actuellement joignable ?",
+        },
+    },
+    "Check terminal power and connectivity": {
+        "merchant": {
+            "en": "Could you please check your terminal power supply and network connectivity?",
+            "fr": "Pourriez-vous vérifier l'alimentation électrique et la connectivité réseau de votre terminal ?",
+        },
+        "acquiring_bank": {
+            "en": "Could you please check the acquirer link and gateway reachability for this merchant?",
+            "fr": "Pourriez-vous vérifier la liaison acquéreur et l'accessibilité de la passerelle pour ce marchand ?",
+        },
+    },
+    "Check regional or category outage": {
+        "merchant": {
+            "en": "Could you please confirm whether you are experiencing a local power or connectivity interruption?",
+            "fr": "Pourriez-vous nous confirmer si vous rencontrez une coupure locale d'électricité ou de connexion ?",
+        },
+        "acquiring_bank": {
+            "en": "Could you please check for any regional or category-wide acquirer link interruption?",
+            "fr": "Pourriez-vous vérifier s'il existe une interruption régionale ou sectorielle sur la liaison acquéreur ?",
+        },
+    },
+    "Compare affected merchants": {
+        "merchant": {
+            "en": "Could you please confirm whether your payment terminal and connection are working normally?",
+            "fr": "Pourriez-vous nous confirmer si votre terminal de paiement et votre connexion fonctionnent normalement ?",
+        },
+        "acquiring_bank": {
+            "en": "Could you please review decline codes and link status across the affected merchants on this channel?",
+            "fr": "Pourriez-vous vérifier les codes de refus et l'état de la liaison pour les marchands concernés sur ce canal ?",
+        },
+    },
+    "Confirm opening hours or a known incident": {
+        "merchant": {
+            "en": "Could you please confirm your opening hours and let us know if there is a known operational incident on your side?",
+            "fr": "Pourriez-vous confirmer vos horaires d'ouverture et nous indiquer s'il y a un incident connu de votre côté ?",
+        },
+        "acquiring_bank": {
+            "en": "Could you please check the acquirer link and verify whether any scheduled maintenance affects this merchant?",
+            "fr": "Pourriez-vous vérifier la liaison acquéreur et confirmer si une maintenance planifiée concerne ce marchand ?",
+        },
+    },
+    "Check capacity headroom": {
+        "merchant": {
+            "en": "Could you please confirm whether your checkout capacity is handling the higher transaction volume smoothly?",
+            "fr": "Pourriez-vous nous confirmer si votre capacité d'encaissement absorbe normalement cette hausse d'activité ?",
+        },
+        "acquiring_bank": {
+            "en": "Could you please verify that the acquirer link and channel capacity have sufficient headroom?",
+            "fr": "Pourriez-vous vérifier que la liaison acquéreur et le canal disposent d'une capacité suffisante ?",
+        },
+    },
+    "Check for a known promotion": {
+        "merchant": {
+            "en": "Could you please confirm whether this higher activity is linked to a planned promotion or commercial campaign?",
+            "fr": "Pourriez-vous nous confirmer si cette hausse d'activité correspond à une promotion ou à une opération commerciale ?",
+        },
+        "acquiring_bank": {
+            "en": "Could you please check whether the acquirer link is handling the elevated volume without throttling?",
+            "fr": "Pourriez-vous vérifier que la liaison acquéreur absorbe ce volume élevé sans limitation ?",
+        },
+    },
+    "Plan a merchant check-in": {
+        "merchant": {
+            "en": "Could you please let us know if your payment terminal and checkout operations have been running normally over recent days?",
+            "fr": "Pourriez-vous nous indiquer si votre terminal et votre activité d'encaissement fonctionnent normalement ces derniers jours ?",
+        },
+        "acquiring_bank": {
+            "en": "Could you please check the acquirer link and decline trends for this merchant over recent days?",
+            "fr": "Pourriez-vous vérifier la liaison acquéreur et l'évolution des refus pour ce marchand sur les derniers jours ?",
+        },
+    },
+    "Open the evidence drawer and decide": {
+        "merchant": {
+            "en": "Could you please check your terminal, connectivity, and opening hours to confirm everything is normal on your side?",
+            "fr": "Pourriez-vous vérifier votre terminal, votre connectivité et vos horaires d'ouverture afin de confirmer que tout est normal ?",
+        },
+        "acquiring_bank": {
+            "en": "Could you please inspect the acquirer link and decline codes for this merchant's channel?",
+            "fr": "Pourriez-vous vérifier la liaison acquéreur et les codes de refus sur le canal de ce marchand ?",
+        },
+    },
+    "Confirm the holiday effect on peers before contacting anyone": {
+        "merchant": {
+            "en": "Could you please confirm your holiday opening hours and let us know if operations are normal on your side?",
+            "fr": "Pourriez-vous confirmer vos horaires d'ouverture pendant cette période et nous indiquer si tout est normal ?",
+        },
+        "acquiring_bank": {
+            "en": "Could you please confirm whether the acquirer link is operating normally during this holiday period?",
+            "fr": "Pourriez-vous confirmer que la liaison acquéreur fonctionne normalement pendant cette période ?",
+        },
+    },
+    "Keep watching until two normal days have passed": {
+        "merchant": {
+            "en": "Could you please let us know if your payment operations have returned to normal?",
+            "fr": "Pourriez-vous nous confirmer si votre activité de paiement est revenue à la normale ?",
+        },
+        "acquiring_bank": {
+            "en": "Could you please confirm that the acquirer link and decline codes have returned to normal?",
+            "fr": "Pourriez-vous confirmer que la liaison acquéreur et les codes de refus sont revenus à la normale ?",
+        },
+    },
+}
+
+
+def get_action_sentence(first_actions: List[str], recipient: str, language: str) -> str:
+    """Return a natural localized request sentence for the first playbook action."""
+    for act in first_actions:
+        if act in ACTION_SENTENCES:
+            return ACTION_SENTENCES[act][recipient][language]
+    if language == "fr":
+        if recipient == "merchant":
+            return "Pourriez-vous vérifier votre terminal, votre connectivité et vos horaires d'ouverture et nous confirmer que tout est normal ?"
+        return "Pourriez-vous vérifier la liaison acquéreur et les codes de refus pour ce canal ?"
+    if recipient == "merchant":
+        return "Could you please check your terminal, connectivity, and opening hours and let us know if operations are normal?"
+    return "Could you please inspect the acquirer link and decline codes for the affected channel?"
+
 
 def _format_thousands(val: float, decimals: int = 0) -> str:
     """Locale-independent thousands formatter using spaces (e.g. 125 000 or 125 000.50)."""
@@ -156,16 +343,13 @@ def _build_draft_text(
             else ""
         )
 
+        action_line = get_action_sentence(first_actions, recipient, language)
         if recipient == "merchant":
             subject = f"Point d'attention SATIM — {merchant_id} ({category}) — {long_date}"
             greeting = f"Bonjour,\n\nLe système a détecté un incident pour le marchand {merchant_id} (catégorie : {category}) le {long_date}."
-            check_hint = first_actions[0] if first_actions else "vérifier le terminal, la connectivité et vos horaires d'ouverture"
-            action_line = f"Nous vous remercions de bien vouloir vérifier en priorité : {check_hint} (terminal, connectivité, horaires d'ouverture) et de nous confirmer si tout est normal de votre côté."
         else:
             subject = f"Notification acquéreur SATIM — {merchant_id} ({category}) — {long_date}"
             greeting = f"Bonjour,\n\nLe système a détecté un incident concernant le marchand {merchant_id} (catégorie : {category}) le {long_date}."
-            check_hint = first_actions[0] if first_actions else "vérifier la liaison acquéreur et les codes de refus sur le canal"
-            action_line = f"Nous vous prions de bien vouloir vérifier la liaison acquéreur et les codes de refus pour ce canal ({check_hint})."
 
         lines = [greeting, f"Constat : {metric_phrase}.", scope_line]
         if impact_line:
@@ -187,16 +371,13 @@ def _build_draft_text(
         else ""
     )
 
+    action_line = get_action_sentence(first_actions, recipient, language)
     if recipient == "merchant":
         subject = f"SATIM Monitoring Notice — {merchant_id} ({category}) — {long_date}"
         greeting = f"Hello,\n\nThe system detected an incident for merchant {merchant_id} (category: {category}) on {long_date}."
-        check_hint = first_actions[0] if first_actions else "check terminal power, connectivity, and opening hours"
-        action_line = f"Could you please check the following first: {check_hint} (terminal, connectivity, opening hours) and let us know if operations are normal on your side?"
     else:
         subject = f"SATIM Acquirer Notice — {merchant_id} ({category}) — {long_date}"
         greeting = f"Hello,\n\nThe system detected an incident involving merchant {merchant_id} (category: {category}) on {long_date}."
-        check_hint = first_actions[0] if first_actions else "check the acquirer link and decline codes for the channel"
-        action_line = f"Could you please inspect the acquirer link and decline codes for the affected channel ({check_hint})?"
 
     lines = [greeting, f"Observation: {metric_phrase}.", scope_line]
     if impact_line:
