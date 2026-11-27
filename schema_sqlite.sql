@@ -293,7 +293,8 @@ CREATE TABLE incidents (
                      CHECK (status IN ('Active','Acknowledged','Recovering','Resolved','Dismissed')), -- effective (with operator overlay)
     recovered_on     TEXT,                     -- used by similar cases ("how it ended")
     cluster_id       INTEGER REFERENCES anomaly_clusters(id) ON DELETE SET NULL,  -- dominant cluster of member anomalies
-    holiday_related  INTEGER NOT NULL DEFAULT 0                                   -- peers shifted the same way; playbook switches to Analyst review
+    holiday_related  INTEGER NOT NULL DEFAULT 0,                                  -- peers shifted the same way; playbook switches to Analyst review
+    level_before_adjust TEXT                                                      -- set only when the level was lowered one step because the item is holiday-related; NULL otherwise
 );
 CREATE INDEX ix_inc_dates   ON incidents (start_date, end_date);
 CREATE INDEX ix_inc_status  ON incidents (status, level);
@@ -307,6 +308,7 @@ CREATE TABLE anomalies (
     date                 TEXT NOT NULL,
     score                REAL NOT NULL,
     level                TEXT NOT NULL CHECK (level IN ('Critical','High','Medium','Low')),
+    level_before_adjust  TEXT,                                -- set only when the level was lowered one step because the item is holiday-related; NULL otherwise
     -- Pipeline must map real anomaly_type values from y_train_labels.csv / detector_type onto these 6 canonical types
     type                 TEXT NOT NULL CHECK (type IN
                            ('sudden_drop','surge','rejection_rise','interruption','atypical','gradual_decline')),

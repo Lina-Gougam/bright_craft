@@ -105,4 +105,19 @@ INSERT OR REPLACE INTO config (key, value, description) VALUES
     'summary_forecast_rules',
     '{"horizon_days": 7, "min_alert_level": "likely", "merchant_alert_min_count": 3}',
     'Team assumption (to confirm): executive summary highlights the earliest non-low-history look-ahead alert within 7 days at or above min_alert_level, preferring network alerts or >=3 merchant alerts.'
+),
+(
+    'holiday_peer_share_min',
+    '0.5',
+    'Minimum share of active category peers that must shift the same way (0.5 = majority) for an anomaly in a holiday window to be tagged holiday_related.'
+),
+(
+    'holiday_peer_shift_ratio',
+    '{"down_max": 0.85, "up_min": 1.15}',
+    'Ratio bounds (observed / expected txn_count) defining when a peer counts as shifted down (<= 0.85) or up (>= 1.15) on a holiday.'
+),
+(
+    'holiday_effect_min_window_days',
+    '3',
+    'Minimum number of holiday-window days with a usable ratio_count required to compute holiday_data; below 3 days the merchant row falls back to weekend_proxy.'
 );
