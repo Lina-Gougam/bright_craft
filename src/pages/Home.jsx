@@ -6,6 +6,7 @@ import { useLang } from '../i18n/LanguageContext'
 import { ForecastChart, pulseInfo, Radar } from '../components/Charts'
 import Async from '../components/Async'
 import Kpi from '../components/Kpi'
+import HomeClusters from '../components/HomeClusters'
 import { money } from '../lib/format'
 
 const bold = (s) => s.split(/\*\*(.+?)\*\*/g).map((x, i) => (i % 2 ? <b key={i}>{x}</b> : x))
@@ -57,7 +58,7 @@ export default function Home() {
             </>
           }}</Async>
         </section>
-        <section>
+        <section className="hm-side">
           <div className="hd"><h3 className="big">{t.inc.title}</h3><Link to="/incidents" className="lnk">{t.inc.all}</Link></div>
           <Async q={incidents} h={300}>{d => <>{d.items.map(i => (
             <Link key={i.id} to={`/incidents/${i.id}`} className="inc" style={{ borderInlineStartColor: LV[i.level][0] }}>
@@ -68,6 +69,7 @@ export default function Home() {
                 <small>{t.inc.impact} <b>{money(i.impact, t)}</b> &nbsp; {i.ongoing ? t.inc.ongoing : `${t.inc.since} ${new Date(i.start_date).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}`} &nbsp; {t.inc.acts} <b>{i.who_acts}</b></small>
               </div>
             </Link>))}</>}</Async>
+          <HomeClusters />
         </section>
       </div>
 

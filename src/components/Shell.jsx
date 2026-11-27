@@ -1,19 +1,24 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { getFilters } from '../api/home'
 import { useFilters } from '../hooks/useFilters'
 import { useLang } from '../i18n/LanguageContext'
 import ChatDrawer from './ChatDrawer'
+import AlertCenter from './AlertCenter'
+import { logout } from '../api/auth'
 import { LANGS } from '../i18n/translations'
 
-const NAV = [['/', '◉'], ['/overview', '▤'], ['/incidents', '⚠'], ['/merchants', '⌂'],
-['/transactions', '⇄'], ['/forecast', '↗'], ['/replay', '↺'], ['/evaluation', '✓']]
+// [path, icon, index of the label in t.nav]
+const NAV = [['/', '◉', 0], ['/overview', '▤', 1], ['/incidents', '⚠', 2], ['/clustering', '❖', 8], ['/merchants', '⌂', 3], ['/compare', '◫', 9],
+['/transactions', '⇄', 4], ['/forecast', '↗', 5], ['/replay', '↺', 6], ['/evaluation', '✓', 7]]
+const LOGOUT = { en: 'Sign out', fr: 'Se déconnecter', ar: 'تسجيل الخروج' }
 
 export default function Shell() {
     const f = useFilters()
     const { pathname, search } = useLocation()
     const qc = useQueryClient()
+    const navigate = useNavigate()
     const { lang, setLang, t, locale } = useLang()
     const opts = useQuery({ queryKey: ['filters'], queryFn: getFilters })
     const [scrolled, setScrolled] = useState(false)
@@ -37,22 +42,26 @@ export default function Shell() {
         </select>)
     const nextLang = () => setLang(LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length])
 
+    const signOut = () => { logout(); navigate('/login', { replace: true }) }
+
     return (
         <div className="shell">
             <aside className="side">
                 <div className="brand"><div className="logo">S</div><div><b>SATIM</b><small>{t.brandSub}</small></div></div>
-                <nav>{NAV.map(([to, ic], i) => <NavLink key={to} to={{ pathname: to, search }} end={to === '/'} className={({ isActive }) => 'nav' + (isActive ? ' on' : '')}><span>{ic}</span>{t.nav[i]}</NavLink>)}</nav>
+                <nav>{NAV.map(([to, ic, i]) => <NavLink key={to} to={{ pathname: to, search }} end={to === '/'} className={({ isActive }) => 'nav' + (isActive ? ' on' : '')}><span>{ic}</span>{t.nav[i]}</NavLink>)}</nav>
                 <div className="asof"><span><i />{t.dataUpTo}</span><b>{f.asOf ? long(f.asOf) : '…'}</b></div>
             </aside>
             <main className="main">
                 <header className={'top' + (scrolled ? ' glass' : '')}>
-                    <h1>{t.nav[Math.max(0, NAV.findIndex(([to]) => pathname === to || (to !== '/' && pathname.startsWith(to + '/'))))]}</h1>
+                    <h1>{t.nav[NAV.find(([to]) => pathname === to || (to !== '/' && pathname.startsWith(to + '/')))?.[2] ?? 0]}</h1>
                     <div className="tools">
                         <input className="pill search" placeholder={t.search} />
                         <button className="round" title={t.refresh} onClick={() => qc.invalidateQueries()}>↻</button>
                         <button className="round" title={t.theme} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? '☀' : '☾'}</button>
+                        <AlertCenter />
                         <button className="ask" onClick={() => window.dispatchEvent(new Event('open-chat'))}>{t.ask}</button>
                         <button className="lang" onClick={nextLang}>{lang.toUpperCase()}</button>
+                        <button className="round" title={LOGOUT[lang]} aria-label={LOGOUT[lang]} onClick={signOut}>⏻</button>
                     </div>
                     <div className="tools row2">
                         <div className="seg">{['day', 'week', 'month', 'year'].map(p => <button key={p} className={p === f.period ? 'on' : ''} onClick={() => f.set('period', p)}>{t.period[p]}</button>)}</div>
