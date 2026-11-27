@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import CommonFilters
 from app.services.analytics import get_kpis
+from app.services.calendar import get_holiday_context_for_date
 from app.services.common import round_money
 from app.services.health import network_health, network_health_change
 from app.services.incidents import ACTIVE_STATUSES, incidents_as_of
@@ -225,6 +226,7 @@ def get_summary(session: Session, date_as_of: Optional[str] = None) -> Dict[str,
             "txn_vs_usual": None,
             "top_incident": None,
             "forecast_warning": None,
+            "holiday": None,
             "holiday_banner": None,
         }
 
@@ -300,5 +302,6 @@ def get_summary(session: Session, date_as_of: Optional[str] = None) -> Dict[str,
         "txn_vs_usual": txn_vs_usual,
         "top_incident": top_incident,
         "forecast_warning": fw,
+        "holiday": get_holiday_context_for_date(session, resolved_as_of),
         "holiday_banner": None,
     }

@@ -31,7 +31,6 @@
 The following fields are structurally present in responses but return `null` or `[]` until upstream AI/pipeline tables are populated:
 - `lower` / `upper` (Merchant series) are populated for `metric=count` from `merchant_day_scores.lower_count` / `upper_count` when `merchant_day_scores.csv` is loaded, and stay `null` otherwise (or for `amount` / `rejection_rate`).
 - `expected_band` (Trends) — waiting for network-level bands in `merchant_day_scores`. (`vs_usual` on `/api/kpis` and `expected` on `/api/merchants/{id}/series` are populated from `merchant_day_expected`, except `vs_usual` stays `null` when a `channel` filter is active.)
-- `holiday_markers` (Trends) — empty until public holiday calendar is ingested into `calendar`.
 - `segment` (Merchant detail) — waiting for `merchant_segments`.
 - `threshold` (Config) — `null` until calibration writes the `threshold` key to `config`.
 
@@ -129,7 +128,9 @@ Returns time-series points over real data dates (`network_day` spine, excluding 
   ],
   "expected_band": [],
   "anomaly_markers": [],
-  "holiday_markers": []
+  "holiday_markers": [
+    {"date": "2026-11-01", "name": "Revolution Anniversary (Fête de la Révolution)"}
+  ]
 }
 ```
 *Notes:* `day` granularity zero-fills missing dates (`rejection_rate` -> `null` on zero days). `hour` granularity aggregates `transactions_clean` by `(date, hour)` returning `{"ts": "YYYY-MM-DD HH:00", "value": ...}`, or returns `422` if timestamps in the range have no time part (`hour IS NULL`).
@@ -411,7 +412,28 @@ Returns full incident dossier including stepper, recovery duration, member anoma
 Applies an operator status transition (`Active`, `Acknowledged`, `Dismissed`). Dismissal requires a non-empty `note`. `Recovering` and `Resolved` are set automatically by the engine.
 
 ### `GET /api/summary`
-Returns executive summary banner with deterministic English narrative text, network status chip (`Stable` | `Watch` | `Disrupted`), active incident counts by severity, money at risk, and network health score/change.
+Returns executive summary banner with deterministic English narrative text, network status chip (`Stable` | `Watch` | `Disrupted`), active incident counts by severity, money at risk, network health score/change, and a nullable `holiday` object (`{in_window, name, distance}`) for `data_as_of`.
+
+### `GET /api/calendar`
+Returns calendar days with holiday context and daily flagged anomaly counts and impact.
+**Parameters:** `from` (`YYYY-MM-DD`, optional), `to` (`YYYY-MM-DD`, optional).
+
+**Example Response (`200 OK`, trimmed):**
+```json
+{
+  "days": [
+    {
+      "date": "2026-11-01",
+      "day_type": "holiday",
+      "holiday_name": "Revolution Anniversary (Fête de la Révolution)",
+      "holiday_window": true,
+      "anomaly_count": 1,
+      "impact_dzd": 12500.0
+    }
+  ],
+  "total": 1
+}
+```
 
 ### `GET /api/export/anomalies.csv`
 Streams filtered anomalies directly as a 17-column CSV file with public IDs (capped at 100,000 rows).
@@ -467,4 +489,4 @@ Blocked on upstream modeling and interactive capabilities:
 - `GET /api/compare` & `GET /api/compare/periods` — Period/cohort comparison with significance testing (`delta`, `p_value`, `effect_size`).
 - `GET /api/clusters` — Behavioral anomaly cluster summaries (`items`, `total`).
 - `GET /api/inventory` — Merchant behavioral segments and data coverage inventory (`segments`, `coverage`).
-- `GET /api/calendar` & `GET /api/holiday-effect` — Calendar context and holiday lift analysis (`days`, `lift_stats`).
+- `GET /api/holiday-effect` — Holiday lift analysis (`lift_stats`).

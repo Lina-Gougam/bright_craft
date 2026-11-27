@@ -525,6 +525,12 @@ class SummaryForecastWarning(BaseModel):
     merchants_count: int
 
 
+class SummaryHolidayInfo(BaseModel):
+    in_window: bool
+    name: Optional[str] = None
+    distance: Optional[int] = None
+
+
 class SummaryResponse(BaseModel):
     date: Optional[str] = None
     text: str
@@ -536,7 +542,22 @@ class SummaryResponse(BaseModel):
     txn_vs_usual: Optional[float] = None
     top_incident: Optional[SummaryTopIncident] = None
     forecast_warning: Optional[SummaryForecastWarning] = None
+    holiday: Optional[SummaryHolidayInfo] = None
     holiday_banner: Optional[Any] = None
+
+
+class CalendarDayItem(BaseModel):
+    date: str
+    day_type: str
+    holiday_name: Optional[str] = None
+    holiday_window: bool
+    anomaly_count: int
+    impact_dzd: float
+
+
+class CalendarResponse(BaseModel):
+    days: List[CalendarDayItem]
+    total: int
 
 
 # ---------------------------------------------------------------------

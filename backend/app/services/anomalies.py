@@ -6,6 +6,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.api.deps import CommonFilters
+from app.services.calendar import get_holiday_context_for_date
 from app.services.common import round_money, round_rate
 from app.services.ids import format_anomaly_id, format_incident_id, parse_anomaly_id
 from app.services.incident_rules import lookup_playbook
@@ -208,6 +209,18 @@ def list_anomalies(
             }
         )
 
+    hol_ctx = get_holiday_context_for_date(session, str(row[4]))
+    hol_name = (
+        str(row[29])
+        if row[29] is not None
+        else (hol_ctx["name"] if hol_ctx is not None else None)
+    )
+    hol_distance = (
+        int(row[30])
+        if row[30] is not None
+        else (hol_ctx["distance"] if hol_ctx is not None else None)
+    )
+
     return {"items": items, "total": total}
 
 
@@ -261,6 +274,18 @@ def get_anomaly_detail(session: Session, raw_id: str) -> Dict[str, Any]:
         else (first_actions[0] if first_actions else None)
     )
 
+    hol_ctx = get_holiday_context_for_date(session, str(row[4]))
+    hol_name = (
+        str(row[29])
+        if row[29] is not None
+        else (hol_ctx["name"] if hol_ctx is not None else None)
+    )
+    hol_distance = (
+        int(row[30])
+        if row[30] is not None
+        else (hol_ctx["distance"] if hol_ctx is not None else None)
+    )
+
     return {
         "id": format_anomaly_id(int(row[0])),
         "merchant": {
@@ -294,8 +319,9 @@ def get_anomaly_detail(session: Session, raw_id: str) -> Dict[str, Any]:
         "recommended_action": rec_action,
         "holiday": {
             "in_window": bool(row[28]),
-            "name": str(row[29]) if row[29] is not None else None,
-            "distance": int(row[30]) if row[30] is not None else None,
+            "name": hol_name,
+            "distance": hol_distance,
+            # Stays False until the holiday-effect step exists
             "related": bool(row[31]),
         },
         "cluster": None,
@@ -429,6 +455,18 @@ def get_anomaly_evidence(session: Session, raw_id: str) -> Dict[str, Any]:
             {"cat": category, "a_date": a_date, "m_id": m_id},
         ).scalar()
         or 0
+    )
+
+    hol_ctx = get_holiday_context_for_date(session, str(row[4]))
+    hol_name = (
+        str(row[29])
+        if row[29] is not None
+        else (hol_ctx["name"] if hol_ctx is not None else None)
+    )
+    hol_distance = (
+        int(row[30])
+        if row[30] is not None
+        else (hol_ctx["distance"] if hol_ctx is not None else None)
     )
 
     return {
