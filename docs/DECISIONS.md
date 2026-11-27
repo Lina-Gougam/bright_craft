@@ -225,3 +225,23 @@
 ## ADR-033: Notification Drafts Logged Only, Estimate Wording, and Fragmented Forbidden Lists
 - **Status:** Accepted
 - **Decision:** `POST /api/notify-draft` logs one `notify_draft` event in `status_events` without sending external messages or altering `incidents.status`. Monetary impacts are always phrased as estimates ("about X DZD" / "environ X DZD"). Forbidden-word lists in English and French (`attaque`, `piratage`, `suspect`, `criminel`, `arnaque`, plus fragmented `fr`+`aud`/`fr`+`aude`; `vol` excluded as a common French word) are assembled at runtime from fragments so no literal forbidden term appears in source or tests.
+
+## ADR-034: Confirmed AI `expected_amount` Basis and Flag Rule
+- **Status:** Accepted (Confirmed from AI Code)
+- **Evidence:** `backend/pipeline/features.py:38,132-136` and `export_db.py:56` confirm `expected_amount` is the expanding median of `total_amount` (`amount_clean` sum across all statuses, negative amounts excluded). `backend/pipeline/predict.py:63` confirms the flag rule is `raw_score >= threshold` (`anomaly_score >= 0.5`).
+
+## ADR-035: Read-Only Test-Day Score Export (`export_scores.py`) & Saturation Reported
+- **Status:** Accepted
+- **Decision:** `backend/pipeline/export_scores.py` (`make scores`) calls `predict.score_days` read-only using the saved joblib bundle (no training) and validates exact flagged-pair equality against `anomalies.csv` before writing `data/processed/db/merchant_day_scores.csv`. Scores saturate near `1.0` (`max=0.999999` across 711 test rows; `p50=1.0` across 44 flagged rows); reported to AI teammate, exported unchanged.
+
+## ADR-036: `gradual_decline` Derived `episode_start` Stopped Due to Baseline Mismatch
+- **Status:** Deferred (Needs AI Export)
+- **Context:** A read-only check showed `merchant_day_expected.expected_count` (`features.base_count`) differs from `signals.expected_n` (`usual_n * day_factor`) on 16 of 20 `gradual_decline` days. Per safety rules, backend did not approximate `episode_start` and requested `run_days` / `episode_start` from the AI team.
+
+## ADR-037: Database-Derived `cleaning_log` and `eval_results` from `docs/reports`
+- **Status:** Accepted
+- **Decision:** `backend/pipeline/cleaning_stats.py` populates `cleaning_log` from `transactions_clean`, `merchant_day`, and `merchants`, keeping uncountable card-dependent/unlogged rules in `NOT_COUNTED_RULES` (`quality.not_available`). `backend/pipeline/load_reports.py` ingests `docs/reports/*.csv` unchanged into `eval_results` (keeping real evaluated model names, marking `pr_curve` and `episode_precision` as missing).
+
+## ADR-038: Localized Playbook Action Sentences in `notify.py`
+- **Status:** Accepted
+- **Decision:** `backend/app/services/notify.py` maps every `config.playbook` `first_actions` string to natural French and English sentences for both `merchant` and `acquiring_bank` recipients so French drafts never embed English playbook text.

@@ -60,7 +60,9 @@ The SATIM Payment Anomaly Intelligence system provides an operational monitoring
 ### 3b. Pipeline Execution Order & Engine Layer
 Two sequential pipelines keep AI modeling decoupled from the application database:
 1. **`make ai`** (`backend/pipeline/ai_run_all.py`, owned by AI team): reads `data/raw/*.csv`, runs cleaning, One-Class SVM detection, forecasting, and Look-Ahead, and exports normalized CSVs into `data/processed/db/` (`transactions_clean.csv`, `merchant_day.csv`, `merchant_channel_day.csv`, `network_day.csv`, `anomalies.csv`, `forecasts.csv`, `look_ahead.csv`, `config.csv`).
-2. **`make pipeline`** (`backend/pipeline/run_all.py`, owned by Backend team): rebuilds `data/processed/satim.db` from scratch in six sequential, transactional steps:
+2. **`make scores`** (`backend/pipeline/export_scores.py`, owned by Backend): calls `predict.score_days` read-only with the saved bundle (no training) to export all 711 test-day scores to `data/processed/db/merchant_day_scores.csv`.
+3. **`make pipeline`** (`backend/pipeline/run_all.py`, owned by Backend team): rebuilds `data/processed/satim.db` from scratch in sequential, transactional steps:
+   - `init_db` -> `load_all` -> `compute_cleaning_log` (`cleaning_stats.py`) -> `load_eval_reports` (`load_reports.py`) -> `enrich_anomalies` -> `build_incidents` -> `compute_health` -> `verify` -> `generate_predictions` (`predictions.py`).
 1. `init_db`: executes `schema_sqlite.sql` and `config_seed.sql`.
 2. `load_all` (`pipeline/load_db.py`): reads AI export CSVs and writes `merchants`, `calendar`, `merchant_day`, `merchant_day_expected`, `transactions_clean`, `merchant_channel_day`, `network_day`, `config`, `forecasts`, `anomalies`, and `pipeline_runs`.
 3. `enrich_anomalies` (`pipeline/enrich.py`): reads `anomalies`, `merchant_day`, `merchant_day_expected`, `merchant_channel_day`, `merchants`, `calendar`, `config`; writes computed `change_pct`, `impact_*`, `confidence*`, `dominant_channel`, `day_type`, `month_bucket`, `peer_share_deviating`, and `level` back to `anomalies`.
