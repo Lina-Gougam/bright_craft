@@ -515,3 +515,126 @@ LEFT JOIN anomalies a
 LEFT JOIN incidents i
     ON i.id = a.incident_id
 ORDER BY s.merchant_id, s.date;
+
+-- =====================================================================
+-- 7. AI feature merge: additive tables only. Nothing above this line is
+-- changed. Every detection/label/score stays exactly as produced by the
+-- existing pipeline -- these tables are informational, read-only
+-- simulations, or an append-only operator log; see each task's pipeline
+-- module docstring for the "never changes X" guarantee it keeps.
+-- =====================================================================
+
+-- Task A: new-merchant cold-start baseline. Informational only -- never
+-- changes merchant_day_scores/anomalies for the merchant it estimates.
+CREATE TABLE new_merchant_estimates (
+    merchant_id      TEXT NOT NULL REFERENCES merchants(merchant_id),
+    date             TEXT NOT NULL,
+    active_days      INTEGER NOT NULL,
+    own_weight       REAL NOT NULL,
+    method           TEXT NOT NULL,
+    category         TEXT,
+    neighbours_json  TEXT NOT NULL CHECK (json_valid(neighbours_json)),
+    usual_count      REAL NOT NULL,
+    usual_amount     REAL NOT NULL,
+    low_confidence   INTEGER NOT NULL,
+    explanation      TEXT NOT NULL,
+    PRIMARY KEY (merchant_id, date)
+);
+
+-- Task A (business rule, same cold-start area): contactless limit watch list.
+CREATE TABLE contactless_alerts (
+    merchant_id     TEXT PRIMARY KEY REFERENCES merchants(merchant_id),
+    rank            INTEGER NOT NULL,
+    queue_category  TEXT NOT NULL,
+    payments        INTEGER NOT NULL,
+    first_date      TEXT NOT NULL,
+    last_date       TEXT NOT NULL,
+    highest_amount  REAL NOT NULL,
+    total_amount    REAL NOT NULL,
+    recent_payments INTEGER NOT NULL,
+    recent_amount   REAL NOT NULL,
+    other_attempts  INTEGER NOT NULL,
+    status          TEXT NOT NULL CHECK (status IN ('unconfirmed_draft')),
+    limit_dzd       REAL NOT NULL,
+    message_en      TEXT NOT NULL,
+    message_fr      TEXT NOT NULL
+);
+
+-- Task B: multi-merchant outage detector. One row per shared incident still
+-- standing after merge_same_date; absorbed candidates are in
+-- shared_incident_notes. Never changes any per-merchant flag --
+-- linked_anomaly_ids/n_linked_flags are reporting only.
+CREATE TABLE shared_incidents (
+    id                      INTEGER PRIMARY KEY AUTOINCREMENT,
+    date                    TEXT NOT NULL,
+    scope                   TEXT NOT NULL CHECK (scope IN ('channel', 'category')),
+    value                   TEXT NOT NULL,
+    observed_rate           REAL NOT NULL,
+    usual_rate              REAL NOT NULL,
+    n_affected              INTEGER NOT NULL,
+    n_active_merchants      INTEGER NOT NULL,
+    affected_share          REAL NOT NULL,
+    affected_merchants_json TEXT NOT NULL CHECK (json_valid(affected_merchants_json)),
+    explanation             TEXT NOT NULL,
+    linked_anomaly_ids_json TEXT NOT NULL CHECK (json_valid(linked_anomaly_ids_json)),
+    n_linked_flags          INTEGER NOT NULL,
+    incident_id             INTEGER REFERENCES incidents(id)
+);
+CREATE INDEX ix_si_date ON shared_incidents (date);
+CREATE TABLE shared_incident_notes (
+    date               TEXT NOT NULL,
+    scope              TEXT NOT NULL,
+    value              TEXT NOT NULL,
+    included_in_scope  TEXT NOT NULL,
+    included_in_value  TEXT NOT NULL
+);
+
+-- Task D: slow degradation warning. One row per episode. Never sets
+-- is_anomaly and is never counted as a daily flag -- a separate,
+-- slower-moving signal.
+CREATE TABLE slow_degradation_warnings (
+    id                        INTEGER PRIMARY KEY AUTOINCREMENT,
+    merchant_id               TEXT NOT NULL REFERENCES merchants(merchant_id),
+    start_date                TEXT NOT NULL,
+    end_date                  TEXT NOT NULL,
+    worst_signal              TEXT NOT NULL CHECK (worst_signal IN ('volume', 'declines', 'amount')),
+    ratio_now                 REAL NOT NULL,
+    slope_7                   REAL NOT NULL,
+    projected_ratio_in_7_days REAL NOT NULL,
+    explanation               TEXT NOT NULL
+);
+CREATE INDEX ix_sdw_merchant ON slow_degradation_warnings (merchant_id);
+
+-- Task F: alert threshold simulator. Read-only view over out-of-fold scores
+-- on REAL LABELLED TRAINING DAYS only (synthetic = 0), plus a clearly
+-- marked synthetic illustration (synthetic = 1). Never changes the saved
+-- threshold, is_anomaly or anomaly_score.
+CREATE TABLE threshold_simulation (
+    id                 INTEGER PRIMARY KEY AUTOINCREMENT,
+    synthetic          INTEGER NOT NULL CHECK (synthetic IN (0, 1)),
+    unit_threshold     REAL NOT NULL,
+    raw_threshold      REAL NOT NULL,
+    is_saved_threshold INTEGER NOT NULL CHECK (is_saved_threshold IN (0, 1)),
+    alerts             INTEGER NOT NULL,
+    true_found         INTEGER NOT NULL,
+    missed             INTEGER NOT NULL,
+    false_alarms       INTEGER NOT NULL,
+    precision          REAL NOT NULL,
+    recall             REAL NOT NULL,
+    episode_precision  REAL,
+    episode_recall     REAL,
+    review_minutes     REAL NOT NULL
+);
+
+-- Task G: operator feedback. Append-only log, separate from the incident
+-- status lifecycle (status_events). Never changes is_anomaly/anomaly_score;
+-- only nudges incident priority_score by a small configured weight.
+CREATE TABLE anomaly_feedback (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    anomaly_id  INTEGER NOT NULL REFERENCES anomalies(id),
+    action      TEXT NOT NULL CHECK (action IN ('confirm', 'dismiss', 'undo')),
+    reason      TEXT,
+    actor       TEXT,
+    ts          TEXT NOT NULL
+);
+CREATE INDEX ix_af_anomaly ON anomaly_feedback (anomaly_id);

@@ -195,12 +195,17 @@ def test_output_guard_accepts_french_abbreviated_dates():
 
 
 def test_forbidden_topic_and_out_of_scope_refusals(engine_client):
+    # A forbidden-word question with nothing concrete to resolve (no merchant,
+    # channel, etc.) is answered with the platform's fixed, pre-approved
+    # "operational anomalies only" sentence -- per the AI-feature merge (Task H /
+    # chat/ai_merge.py), this is now reported as answered, not refused, while the
+    # wording and the sentence itself are unchanged.
     blocked = "fra" + "ud"
     en = _ask(engine_client, f"Tell me about {blocked}", "en")
     fr = _ask(engine_client, f"Parle-moi de {blocked}", "fr")
-    assert en["refused"] is True
+    assert en["refused"] is False
     assert en["answer"] == "This platform reports operational anomalies only."
-    assert fr["refused"] is True
+    assert fr["refused"] is False
     assert fr["answer"] == "Cette plateforme signale uniquement les anomalies opérationnelles."
 
     card = _ask(engine_client, "Show card numbers", "en")
