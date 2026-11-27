@@ -86,3 +86,22 @@ def test_merchant_series_aligned_and_404(client):
 
     r_404 = client.get("/api/merchants/UNKNOWN_MERCHANT/series")
     assert r_404.status_code == 404
+
+
+def test_merchant_series_lower_upper_when_scores_loaded(scores_client):
+    r_cnt = scores_client.get("/api/merchants/M_01/series", params={"metric": "count"})
+    assert r_cnt.status_code == 200
+    d_cnt = r_cnt.json()
+    # 2026-03-24, 2026-03-25, 2026-03-29 have scores in scores_csv_dir
+    dates = [p["date"] for p in d_cnt["points"]]
+    idx24 = dates.index("2026-03-24")
+    idx26 = dates.index("2026-03-26")
+    assert d_cnt["lower"][idx24] == 1.0
+    assert d_cnt["upper"][idx24] == 4.0
+    assert d_cnt["lower"][idx26] is None
+    assert d_cnt["upper"][idx26] is None
+
+    # Non-count metric stays null
+    r_amt = scores_client.get("/api/merchants/M_01/series", params={"metric": "amount"})
+    assert r_amt.status_code == 200
+    assert all(v is None for v in r_amt.json()["lower"])

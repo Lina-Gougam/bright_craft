@@ -25,6 +25,10 @@ def test_all_endpoints_safe_on_empty_db(empty_client):
         ("/api/anomalies", {}),
         ("/api/incidents", {}),
         ("/api/summary", {}),
+        ("/api/forecast", {}),
+        ("/api/forecast/alerts", {}),
+        ("/api/replay", {"date": "2026-03-29"}),
+        ("/api/replay/days", {}),
     ]
 
     for path, params in endpoints_200:
@@ -48,4 +52,5 @@ def test_all_endpoints_safe_on_empty_db(empty_client):
     assert empty_client.get("/api/merchants/M_01/series").status_code == 404
     assert empty_client.get("/api/anomalies/a_0001").status_code == 404
     assert empty_client.get("/api/anomalies/a_0001/evidence").status_code == 404
+    assert empty_client.post("/api/notify-draft", json={"anomaly_id": "a_0001", "recipient": "merchant", "language": "en"}).status_code == 404
     assert empty_client.get("/api/incidents/i_001").status_code == 404
