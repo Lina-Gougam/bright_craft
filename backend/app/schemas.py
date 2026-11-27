@@ -515,6 +515,16 @@ class SummaryTopIncident(BaseModel):
     who_acts: Optional[str] = None
 
 
+class SummaryForecastWarning(BaseModel):
+    date: str
+    weekday: str
+    scope: str
+    alert: str
+    alert_level: str
+    message: Optional[str] = None
+    merchants_count: int
+
+
 class SummaryResponse(BaseModel):
     date: Optional[str] = None
     text: str
@@ -525,5 +535,147 @@ class SummaryResponse(BaseModel):
     money_at_risk: float
     txn_vs_usual: Optional[float] = None
     top_incident: Optional[SummaryTopIncident] = None
-    forecast_warning: Optional[Any] = None
+    forecast_warning: Optional[SummaryForecastWarning] = None
     holiday_banner: Optional[Any] = None
+
+
+# ---------------------------------------------------------------------
+# Forecast & Look-Ahead Alerts
+# ---------------------------------------------------------------------
+
+class ForecastHistoryPoint(BaseModel):
+    date: str
+    value: Optional[float] = None
+
+
+class ForecastPoint(BaseModel):
+    date: str
+    yhat: float
+    lower: float
+    upper: float
+
+
+class ForecastAlertItem(BaseModel):
+    date: str
+    alert: str
+    alert_level: Optional[str] = None
+    message: Optional[str] = None
+    p_below_normal: Optional[float] = None
+    p_above_normal: Optional[float] = None
+    normal_low: Optional[float] = None
+    normal_high: Optional[float] = None
+    expected: Optional[float] = None
+    low_history: bool
+
+
+class ForecastResponse(BaseModel):
+    scope: str
+    merchant_id: Optional[str] = None
+    metric: str
+    label: str = "estimate"
+    generated_at: Optional[str] = None
+    method: Optional[str] = None
+    low_history: bool = False
+    history: List[ForecastHistoryPoint]
+    forecast: List[ForecastPoint]
+    alerts: List[ForecastAlertItem]
+    backtest: Optional[Any] = None
+
+
+class ForecastAlertsListItem(BaseModel):
+    scope: str
+    merchant_id: Optional[str] = None
+    category: Optional[str] = None
+    target: str
+    date: str
+    weekday: str
+    alert: str
+    alert_level: Optional[str] = None
+    message: Optional[str] = None
+    expected: Optional[float] = None
+    normal_low: Optional[float] = None
+    normal_high: Optional[float] = None
+    p_below_normal: Optional[float] = None
+    p_above_normal: Optional[float] = None
+    low_history: bool
+
+
+class ForecastAlertsResponse(BaseModel):
+    items: List[ForecastAlertsListItem]
+    total: int
+    generated_from: Optional[str] = None
+    note: str = "Early warnings: a watch list, not confirmed incidents."
+
+
+# ---------------------------------------------------------------------
+# Replay
+# ---------------------------------------------------------------------
+
+class ReplayRange(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+    date_from: str = Field(alias="from")
+    date_to: str = Field(alias="to")
+
+
+class ReplayMerchantState(BaseModel):
+    merchant_id: str
+    category: str
+    state: Optional[str] = None
+    score: Optional[float] = None
+    has_alert: bool
+    in_active_incident: bool
+
+
+class ReplayAlertFired(BaseModel):
+    id: str
+    merchant_id: str
+    level: str
+    type: str
+    score: float
+    incident_id: Optional[str] = None
+
+
+class ReplayResponse(BaseModel):
+    date: str
+    range: Optional[ReplayRange] = None
+    network_health: Optional[float] = None
+    network_health_change: Optional[float] = None
+    incidents_active: SummaryActiveIncidents
+    money_at_risk: float
+    merchant_states: List[ReplayMerchantState]
+    alerts_fired: List[ReplayAlertFired]
+    holiday: Optional[Any] = None
+    detector_trained_through: Optional[str] = None
+    in_sample: Optional[bool] = None
+
+
+class ReplayDayMarker(BaseModel):
+    date: str
+    active_incidents: int
+    alerts_fired: int
+    network_health: Optional[float] = None
+
+
+class ReplayDaysResponse(BaseModel):
+    items: List[ReplayDayMarker]
+    total: int
+
+
+# ---------------------------------------------------------------------
+# Notify Draft
+# ---------------------------------------------------------------------
+
+class NotifyDraftRequest(BaseModel):
+    anomaly_id: Union[str, int]
+    recipient: str
+    language: str
+
+
+class NotifyDraftResponse(BaseModel):
+    subject: str
+    body: str
+    language: str
+    recipient: str
+    anomaly_id: str
+    incident_id: str
+    logged: bool = True

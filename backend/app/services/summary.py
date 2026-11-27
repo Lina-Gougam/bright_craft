@@ -1,5 +1,5 @@
 import json
-from datetime import date
+from datetime import date, timedelta
 from typing import Any, Dict, List, Optional
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -98,6 +98,116 @@ def build_summary_text(
     return " ".join(parts)
 
 
+def _compute_forecast_warning(
+    session: Session,
+    resolved_as_of: str,
+) -> Optional[Dict[str, Any]]:
+    cfg_row = session.execute(
+        text("SELECT value FROM config WHERE key = 'summary_forecast_rules'")
+    ).fetchone()
+    if not cfg_row or cfg_row[0] is None:
+        raise ValueError("Missing required config key 'summary_forecast_rules'.")
+    fc_rules = json.loads(cfg_row[0])
+    horizon_days = int(fc_rules["horizon_days"])
+    min_level = str(fc_rules["min_alert_level"])
+    min_merchants = int(fc_rules["merchant_alert_min_count"])
+
+    allowed_levels = ("likely",) if min_level == "likely" else ("watch", "likely")
+
+    max_gen_row = session.execute(text("SELECT MAX(generated_from) FROM look_ahead")).fetchone()
+    newest_gen = str(max_gen_row[0]) if max_gen_row and max_gen_row[0] is not None else None
+    if newest_gen is None:
+        return None
+
+    end_str = (date.fromisoformat(resolved_as_of) + timedelta(days=horizon_days)).isoformat()
+    placeholders = ", ".join(f":lvl{i}" for i in range(len(allowed_levels)))
+    lvl_params = {f"lvl{i}": lvl for i, lvl in enumerate(allowed_levels)}
+
+    rows = session.execute(
+        text(
+            f"""
+            SELECT date, scope, merchant_id, alert, alert_level, message
+            FROM look_ahead
+            WHERE generated_from = :gen_from
+              AND date > :as_of
+              AND date <= :end_d
+              AND low_history = 0
+              AND alert != 'none'
+              AND alert_level IN ({placeholders})
+            ORDER BY date ASC
+            """
+        ),
+        {"gen_from": newest_gen, "as_of": resolved_as_of, "end_d": end_str, **lvl_params},
+    ).fetchall()
+
+    if not rows:
+        return None
+
+    # Group by date in ascending order
+    by_date: Dict[str, List[Any]] = {}
+    for r in rows:
+        by_date.setdefault(str(r[0]), []).append(r)
+
+    for d_str in sorted(by_date.keys()):
+        day_rows = by_date[d_str]
+        wd_name = WEEKDAYS[date.fromisoformat(d_str).weekday()]
+
+        # 1. Prefer network-level alert on the earliest date
+        net_rows = [r for r in day_rows if str(r[1]) == "network"]
+        if net_rows:
+            chosen = net_rows[0]
+            return {
+                "date": d_str,
+                "weekday": wd_name,
+                "scope": "network",
+                "alert": str(chosen[3]),
+                "alert_level": str(chosen[4]),
+                "message": str(chosen[5]) if chosen[5] is not None else None,
+                "merchants_count": 0,
+            }
+
+        # 2. Otherwise check merchant-level alerts meeting merchant_alert_min_count
+        by_alert: Dict[str, set] = {}
+        sample_msg: Dict[str, tuple] = {}
+        for r in day_rows:
+            if str(r[1]) == "merchant" and r[2] is not None:
+                al = str(r[3])
+                by_alert.setdefault(al, set()).add(str(r[2]))
+                if al not in sample_msg:
+                    sample_msg[al] = (str(r[4]), str(r[5]) if r[5] is not None else None)
+
+        qualifying = [(al, len(mset)) for al, mset in by_alert.items() if len(mset) >= min_merchants]
+        if qualifying:
+            qualifying.sort(key=lambda x: (-x[1], x[0]))
+            best_al, best_cnt = qualifying[0]
+            best_lvl, best_msg = sample_msg[best_al]
+            return {
+                "date": d_str,
+                "weekday": wd_name,
+                "scope": "merchant",
+                "alert": best_al,
+                "alert_level": best_lvl,
+                "message": best_msg,
+                "merchants_count": best_cnt,
+            }
+
+    return None
+
+
+def _forecast_warning_sentence(fw: Optional[Dict[str, Any]]) -> Optional[str]:
+    if fw is None:
+        return None
+    wd = fw["weekday"]
+    if fw["scope"] == "network":
+        if fw["alert"] == "expected_drop":
+            return f"Expected drop on {wd}."
+        return f"Expected capacity peak on {wd}."
+    cnt = fw["merchants_count"]
+    if fw["alert"] == "expected_drop":
+        return f"{cnt} merchants expected below normal on {wd}."
+    return f"{cnt} merchants expected above normal on {wd}."
+
+
 def get_summary(session: Session, date_as_of: Optional[str] = None) -> Dict[str, Any]:
     """Compute operational summary banner, active counts, money at risk, and network health."""
     resolved_as_of, all_incs = incidents_as_of(session, date_as_of)
@@ -163,6 +273,8 @@ def get_summary(session: Session, date_as_of: Optional[str] = None) -> Dict[str,
 
     nh = network_health(session, resolved_as_of)
     nh_chg = network_health_change(session, resolved_as_of)
+    fw = _compute_forecast_warning(session, resolved_as_of)
+    fw_sentence = _forecast_warning_sentence(fw)
 
     text_val = build_summary_text(
         target_date=resolved_as_of,
@@ -171,7 +283,7 @@ def get_summary(session: Session, date_as_of: Optional[str] = None) -> Dict[str,
         top_inc=top_raw,
         net_health=nh,
         net_health_chg=nh_chg,
-        forecast_warning=None,
+        forecast_warning=fw_sentence,
     )
 
     return {
@@ -187,6 +299,6 @@ def get_summary(session: Session, date_as_of: Optional[str] = None) -> Dict[str,
         "money_at_risk": money_at_risk,
         "txn_vs_usual": txn_vs_usual,
         "top_incident": top_incident,
-        "forecast_warning": None,
+        "forecast_warning": fw,
         "holiday_banner": None,
     }

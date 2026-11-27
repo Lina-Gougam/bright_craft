@@ -100,4 +100,9 @@ INSERT OR REPLACE INTO config (key, value, description) VALUES
     'summary_status_rules',
     '{"disrupted_min_active_critical": 1, "watch_min_active_incidents": 1}',
     'Team assumption (to confirm): network status is Disrupted when at least 1 active Critical incident exists, Watch when any active incident exists, otherwise Stable.'
+),
+(
+    'summary_forecast_rules',
+    '{"horizon_days": 7, "min_alert_level": "likely", "merchant_alert_min_count": 3}',
+    'Team assumption (to confirm): executive summary highlights the earliest non-low-history look-ahead alert within 7 days at or above min_alert_level, preferring network alerts or >=3 merchant alerts.'
 );
