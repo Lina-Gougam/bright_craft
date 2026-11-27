@@ -5,6 +5,8 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
+from app.services.common import compute_history_confidence
+
 logger = logging.getLogger(__name__)
 
 TIER_ORDER = {"low": 0, "medium": 1, "high": 2}
@@ -171,8 +173,8 @@ def enrich_anomalies(conn: sqlite3.Connection) -> Dict[str, Any]:
             for r in cur.fetchall()
         }
 
-        cur.execute("SELECT date, day_type, month_bucket FROM calendar")
-        cal_map = {r[0]: (r[1], r[2]) for r in cur.fetchall()}
+        cur.execute("SELECT date, day_type, month_bucket, holiday_window FROM calendar")
+        cal_map = {r[0]: (r[1], r[2], int(r[3] or 0)) for r in cur.fetchall()}
 
         # Preload merchant_channel_day
         cur.execute(
@@ -295,16 +297,7 @@ def enrich_anomalies(conn: sqlite3.Connection) -> Dict[str, Any]:
 
             # 3. confidence
             prior_active = sum(1 for dd in active_dates_by_merchant.get(m_id, []) if dd < a_date)
-            if prior_active >= high_min_days:
-                tier = TIER_ORDER["high"]
-            elif prior_active >= med_min_days:
-                tier = TIER_ORDER["medium"]
-            else:
-                tier = TIER_ORDER["low"]
-
-            if uses_peer == 1:
-                tier = min(tier, peer_cap_tier)
-            confidence = TIER_NAMES[tier]
+            confidence = compute_history_confidence(prior_active, uses_peer, conf_rules)
             confidence_score = round(score * float(conf_values[confidence]), 4)
 
             # 4. dominant_channel
@@ -337,6 +330,7 @@ def enrich_anomalies(conn: sqlite3.Connection) -> Dict[str, Any]:
             cal_info = cal_map.get(a_date)
             day_type = cal_info[0] if cal_info else None
             month_bucket = cal_info[1] if cal_info else None
+            holiday_window = cal_info[2] if cal_info else 0
 
             cat_active = active_merchants_by_cat_date.get((cat, a_date), set()) - {m_id}
             cat_flagged = flagged_by_cat_date.get((cat, a_date), set()) - {m_id}
@@ -358,6 +352,7 @@ def enrich_anomalies(conn: sqlite3.Connection) -> Dict[str, Any]:
                     "dominant_channel": dom_channel,
                     "day_type": day_type,
                     "month_bucket": month_bucket,
+                    "holiday_window": holiday_window,
                     "peer_share_deviating": peer_share,
                 }
             )
@@ -387,7 +382,7 @@ def enrich_anomalies(conn: sqlite3.Connection) -> Dict[str, Any]:
                 dominant_channel = ?,
                 day_type = ?,
                 month_bucket = ?,
-                holiday_window = 0,
+                holiday_window = ?,
                 peer_share_deviating = ?,
                 level = ?,
                 recommended_action = NULL
@@ -416,6 +411,7 @@ def enrich_anomalies(conn: sqlite3.Connection) -> Dict[str, Any]:
                     row["dominant_channel"],
                     row["day_type"],
                     row["month_bucket"],
+                    row["holiday_window"],
                     row["peer_share_deviating"],
                     level,
                     row["id"],

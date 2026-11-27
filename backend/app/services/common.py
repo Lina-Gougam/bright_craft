@@ -158,3 +158,30 @@ def date_spine(session: Session, filters: CommonFilters) -> List[str]:
     sql = text(f"SELECT date FROM network_day WHERE {where_sql} ORDER BY date ASC")
     rows = session.execute(sql, params).fetchall()
     return [str(r[0]) for r in rows]
+
+
+_CONF_TIER_ORDER = {"low": 0, "medium": 1, "high": 2}
+_CONF_TIER_NAMES = {0: "low", 1: "medium", 2: "high"}
+
+
+def compute_history_confidence(
+    prior_active_days: int,
+    uses_peer_reference: int,
+    conf_rules: Dict[str, Any],
+) -> str:
+    """Shared confidence tier rule from history length and peer reference cap."""
+    high_min_days = int(conf_rules["high_min_days"])
+    med_min_days = int(conf_rules["medium_min_days"])
+    peer_cap_str = str(conf_rules["peer_reference_max"])
+    peer_cap_tier = _CONF_TIER_ORDER[peer_cap_str]
+
+    if prior_active_days >= high_min_days:
+        tier = _CONF_TIER_ORDER["high"]
+    elif prior_active_days >= med_min_days:
+        tier = _CONF_TIER_ORDER["medium"]
+    else:
+        tier = _CONF_TIER_ORDER["low"]
+
+    if int(uses_peer_reference or 0) == 1:
+        tier = min(tier, peer_cap_tier)
+    return _CONF_TIER_NAMES[tier]

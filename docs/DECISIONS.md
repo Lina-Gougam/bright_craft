@@ -200,3 +200,86 @@
   - `drop` uses a centered 5-day window (reads up to 2 days ahead; last 2 days of a live feed are provisional).
   - Template-based explainability with signal ablation (`model_effect`, `decision_changes_without_it`).
   - 7-day forecasting (pooled boosting / ridge AR / damped Holt / expanding mean) and Look-Ahead (`E1`) watch-list alerts when probability of leaving 28-day P10/P90 is >= 25%.
+
+## ADR-029: Level Bands — Options and Numbers (Team to Decide)
+- **Status:** Open Decision
+- **Context:** On the real 44 flagged One-Class SVM anomalies, scores saturate near `1.0` (`min=0.5012`, `p25=0.9995`, `p50=1.0000`, `p75=1.0000`, `p90=1.0000`, `max=1.0000`).
+- **Options Evaluated:**
+  1. Current config (`critical_score: 0.85`, `high_score: 0.70`, top 10% impact): **Critical=4, High=36, Medium=4**.
+  2. Tighter static cutoffs (`critical_score: 0.90`, `high_score: 0.75`, top 10% impact): **Critical=4, High=36, Medium=4** (identical because 40/44 scores exceed 0.90).
+  3. Quantile-based (`Critical` = top 10% score AND top 10% impact, `High` = top 40% score, `Medium` = rest): **Critical=4, High=16, Medium=24**.
+- **Decision:** Keep current config unchanged for now; team to decide between static vs quantile-based bands.
+
+## ADR-030: `merchant_day_scores` Loaded from CSV, Never Invented, and `y_pred_anomalies.csv` Generation
+- **Status:** Accepted
+- **Decision:** `merchant_day_scores` is loaded strictly from `data/processed/db/merchant_day_scores.csv`. If absent, `pipeline.predictions` does NOT invent scores from the 44 flagged anomalies; it skips writing `outputs/y_pred_anomalies.csv` and logs `NOT WRITTEN: waiting for merchant_day_scores.csv`. When present, `outputs/y_pred_anomalies.csv` is written matching `data/raw/y_pred_template.csv`'s exact header and row order.
+
+## ADR-031: Summary Forecast Warning Rules (`summary_forecast_rules`)
+- **Status:** Proposed (Team Assumption)
+- **Decision:** `config.summary_forecast_rules` (`horizon_days: 7`, `min_alert_level: "likely"`, `merchant_alert_min_count: 3`) highlights the earliest non-low-history look-ahead alert, preferring network alerts before merchant-count clusters.
+
+## ADR-032: Replay Excludes Operator Overlays
+- **Status:** Accepted
+- **Decision:** `/api/replay` and `/api/replay/days` evaluate `auto_status_as_of` on past dates without applying `status_events` overlays, and report `in_sample = (date <= trained_through)`.
+
+## ADR-033: Notification Drafts Logged Only, Estimate Wording, and Fragmented Forbidden Lists
+- **Status:** Accepted
+- **Decision:** `POST /api/notify-draft` logs one `notify_draft` event in `status_events` without sending external messages or altering `incidents.status`. Monetary impacts are always phrased as estimates ("about X DZD" / "environ X DZD"). Forbidden-word lists in English and French (`attaque`, `piratage`, `suspect`, `criminel`, `arnaque`, plus fragmented `fr`+`aud`/`fr`+`aude`; `vol` excluded as a common French word) are assembled at runtime from fragments so no literal forbidden term appears in source or tests.
+
+## ADR-034: Confirmed AI `expected_amount` Basis and Flag Rule
+- **Status:** Accepted (Confirmed from AI Code)
+- **Evidence:** `backend/pipeline/features.py:38,132-136` and `export_db.py:56` confirm `expected_amount` is the expanding median of `total_amount` (`amount_clean` sum across all statuses, negative amounts excluded). `backend/pipeline/predict.py:63` confirms the flag rule is `raw_score >= threshold` (`anomaly_score >= 0.5`).
+
+## ADR-035: Read-Only Test-Day Score Export (`export_scores.py`) & Saturation Reported
+- **Status:** Accepted
+- **Decision:** `backend/pipeline/export_scores.py` (`make scores`) calls `predict.score_days` read-only using the saved joblib bundle (no training) and validates exact flagged-pair equality against `anomalies.csv` before writing `data/processed/db/merchant_day_scores.csv`. Scores saturate near `1.0` (`max=0.999999` across 711 test rows; `p50=1.0` across 44 flagged rows); reported to AI teammate, exported unchanged.
+
+## ADR-036: `gradual_decline` Derived `episode_start` Stopped Due to Baseline Mismatch
+- **Status:** Deferred (Needs AI Export)
+- **Context:** A read-only check showed `merchant_day_expected.expected_count` (`features.base_count`) differs from `signals.expected_n` (`usual_n * day_factor`) on 16 of 20 `gradual_decline` days. Per safety rules, backend did not approximate `episode_start` and requested `run_days` / `episode_start` from the AI team.
+
+## ADR-037: Database-Derived `cleaning_log` and `eval_results` from `docs/reports`
+- **Status:** Accepted
+- **Decision:** `backend/pipeline/cleaning_stats.py` populates `cleaning_log` from `transactions_clean`, `merchant_day`, and `merchants`, keeping uncountable card-dependent/unlogged rules in `NOT_COUNTED_RULES` (`quality.not_available`). `backend/pipeline/load_reports.py` ingests `docs/reports/*.csv` unchanged into `eval_results` (keeping real evaluated model names, marking `pr_curve` and `episode_precision` as missing).
+
+## ADR-038: Localized Playbook Action Sentences in `notify.py`
+- **Status:** Accepted
+- **Decision:** `backend/app/services/notify.py` maps every `config.playbook` `first_actions` string to natural French and English sentences for both `merchant` and `acquiring_bank` recipients so French drafts never embed English playbook text.
+
+## ADR-039: Exact-Duplicate and Missing-Category Counters in `cleaning_log`
+- **Status:** Accepted
+- **Options Considered:**
+  1. Leave exact duplicates and missing categories under `quality.not_available`.
+  2. Recompute exact duplicates from `data/raw/*.csv` by reading `masked_pan`.
+  3. Use documented AI counts from `docs/PROJECT_DOCUMENTATION.md` section 3 (`153 + 58 = 211` duplicates, `475 + 192 = 667` imputed categories), cross-checking `211` via line-count difference (`raw_rows - clean_rows`) without reading any card column.
+- **Decision:** Adopt option 3 (`CLN-09` drop = `derived_duplicates`, `CLN-10` normalise = `667`), failing loudly if `raw_rows - clean_rows != 211`.
+
+## ADR-040: Algerian Public Holiday Calendar Source and Limitations
+- **Status:** Accepted
+- **Decision:** `config/holidays_dz.json` records the five fixed Algerian legal holidays anchored in *Loi n° 63-278 du 26 juillet 1963* (1 Jan, 12 Jan Yennayer, 1 May, 5 Jul, 1 Nov). Moveable Islamic religious holidays depend on official lunar moon-sighting communiqués; because no official 2026 communiqué is cited, religious holidays are intentionally omitted and documented under `metadata.limitations` rather than guessed.
+
+## ADR-041: Algerian Weekend Convention (Friday and Saturday) and Bridge Days
+- **Status:** Accepted
+- **Decision:** Algeria's official weekend is Friday (`weekday=4`) and Saturday (`weekday=5`); Sunday (`weekday=6`) is a `working` day. `backend/pipeline/holiday_calendar.py` sets `day_type = 'holiday'` when `is_holiday = 1`, else keeps `friday` / `saturday` / `working`, and marks `is_bridge_day = 1` on any `working` day sitting strictly between a holiday and a Friday/Saturday weekend.
+
+## ADR-042: No Holiday in Training Period — Weekend Proxy Blind Spot
+- **Status:** Accepted
+- **Decision:** The training period (`2026-09-01` to `2026-10-24`) contains no fixed public holiday; the first fixed holiday in the dataset is `2026-11-01` (Revolution Anniversary, in `split='test'`). Consequently, `anomalies.holiday_related` and `incidents.holiday_related` remain `0` (`false`) in the API until a dedicated holiday-effect step is added using `weekend_proxy` or peer-shift analysis, and this blind spot is surfaced via `eval_results` (`blind_spots`).
+
+## ADR-043: Holiday Effect Method and Weekday-Matched Baselines
+- **Status:** Accepted
+- **Decision:** `backend/pipeline/holiday_effect.py` computes `ratio_count = txn_count / expected_count` and compares the median over `holiday_window = 1` days against the median over `normal` days (`holiday_window = 0 AND is_holiday = 0`) restricted to the **same weekdays** as the window days, preventing Friday/Saturday weekends from distorting holiday comparisons.
+
+## ADR-044: Single-Holiday Low Evidence and `data_source` Semantics
+- **Status:** Accepted
+- **Decision:** Because only one holiday (`2026-11-01`) appears in the dataset and none appears in training, `holiday_effect` allows one row per entity (`scope='network'` or `scope='merchant'`). Entities with `>= holiday_effect_min_window_days` (3) window ratios use `data_source='holiday_data'`; otherwise they fall back to `data_source='weekend_proxy'` (Fri/Sat vs working days). The network `note` carries both the weekend-proxy value and the `2026-11-01` `peer_shift` share, plus an explicit single-holiday limitation.
+
+## ADR-045: One-Step Criticality Reduction and `level_before_adjust`
+- **Status:** Accepted
+- **Decision:** Anomalies in a holiday window are tagged `holiday_related = 1` only when `peer_share_deviating >= holiday_peer_share_min` (`0.5`) and canonical direction is `down` or `up` (`rejection_rise` stays untagged because `enrich.py`'s `peer_share_deviating` does not isolate rejection-rate peers). Flagged `holiday_related = 1` anomalies step down one level (`Critical -> High`, `High -> Medium`, `Medium -> Medium`, `Low` untouched) with the original stored in `level_before_adjust` for idempotence. Anomalies without peer shift are never tagged or reduced.
+
+## ADR-046: Incident-Level Holiday Majority Rule and Playbook Switch
+- **Status:** Accepted
+- **Decision:** `backend/pipeline/incidents.py` sets `incidents.holiday_related = 1` when strictly more than half of member anomalies are `holiday_related`. Incident `level` is the max adjusted member level (never reduced a second time), `level_before_adjust` is stored only when it differs from the unadjusted max member level, and `holiday_related = 1` switches the incident playbook to `config.playbook['holiday_related']` (`who_acts = 'Analyst review'`).
+- **Evidence:** `24,582` train + `8,790` test = `33,372` raw data lines minus `33,161` `transactions_clean` rows = `211` exact duplicates.
+- **What Would Change Our Mind:** AI team logging native counters directly in `clean.py`.

@@ -198,11 +198,12 @@ def sample_csv_dir(tmp_path: Path) -> dict:
     ]
     pd.DataFrame(fc_records).to_csv(export_dir / "forecasts.csv", index=False)
 
-    # config.csv (includes collision with seed key and non-JSON string value)
+    # config.csv (includes collision with seed key, non-JSON string value, and trained_through)
     cfg_records = [
         {"key": "cluster_min_size", "value": "999"},
         {"key": "dashboard_banner", "value": "Welcome to SATIM Analytics"},
         {"key": "api_custom_meta", "value": '{"version": "1.0", "active": true}'},
+        {"key": "trained_through", "value": "2026-03-28"},
     ]
     pd.DataFrame(cfg_records).to_csv(export_dir / "config.csv", index=False)
 
@@ -221,6 +222,11 @@ def sample_csv_dir(tmp_path: Path) -> dict:
     la_records = [
         {"scope": "network", "merchant_id": "", "target": "transaction_count", "date": "2026-03-30", "expected": 120.0, "lower": 100.0, "upper": 140.0, "normal_low": 90.0, "normal_high": 150.0, "p_below_normal": 0.05, "p_above_normal": 0.05, "alert": "none", "alert_level": "", "low_history": 0, "message": "Normal expected", "generated_from": "2026-03-29"},
         {"scope": "merchant", "merchant_id": "M_01", "target": "total_amount", "date": "2026-03-30", "expected": 800.0, "lower": 600.0, "upper": 1000.0, "normal_low": 1200.0, "normal_high": 2000.0, "p_below_normal": None, "p_above_normal": None, "alert": "expected_drop", "alert_level": "watch", "low_history": 1, "message": "Possible drop ahead", "generated_from": "2026-03-29"},
+        {"scope": "network", "merchant_id": "", "target": "transaction_count", "date": "2026-03-31", "expected": 80.0, "lower": 60.0, "upper": 100.0, "normal_low": 110.0, "normal_high": 150.0, "p_below_normal": 0.72, "p_above_normal": 0.02, "alert": "expected_drop", "alert_level": "likely", "low_history": 0, "message": "Network drop expected", "generated_from": "2026-03-29"},
+        {"scope": "merchant", "merchant_id": "M_02", "target": "transaction_count", "date": "2026-04-01", "expected": 40.0, "lower": 30.0, "upper": 50.0, "normal_low": 10.0, "normal_high": 25.0, "p_below_normal": 0.01, "p_above_normal": 0.68, "alert": "capacity_peak", "alert_level": "likely", "low_history": 0, "message": "Peak expected", "generated_from": "2026-03-29"},
+        {"scope": "merchant", "merchant_id": "M_01", "target": "transaction_count", "date": "2026-04-02", "expected": 2.0, "lower": 1.0, "upper": 3.0, "normal_low": 5.0, "normal_high": 10.0, "p_below_normal": 0.65, "p_above_normal": 0.01, "alert": "expected_drop", "alert_level": "likely", "low_history": 0, "message": "Drop M_01", "generated_from": "2026-03-29"},
+        {"scope": "merchant", "merchant_id": "M_02", "target": "transaction_count", "date": "2026-04-02", "expected": 2.0, "lower": 1.0, "upper": 3.0, "normal_low": 5.0, "normal_high": 10.0, "p_below_normal": 0.61, "p_above_normal": 0.01, "alert": "expected_drop", "alert_level": "likely", "low_history": 0, "message": "Drop M_02", "generated_from": "2026-03-29"},
+        {"scope": "merchant", "merchant_id": "M_03", "target": "transaction_count", "date": "2026-04-02", "expected": 2.0, "lower": 1.0, "upper": 3.0, "normal_low": 5.0, "normal_high": 10.0, "p_below_normal": 0.59, "p_above_normal": 0.01, "alert": "expected_drop", "alert_level": "likely", "low_history": 0, "message": "Drop M_03", "generated_from": "2026-03-29"},
     ]
     pd.DataFrame(la_records).to_csv(export_dir / "look_ahead.csv", index=False)
 
@@ -258,6 +264,51 @@ def client(sample_db: Path):
     """FastAPI TestClient backed by the populated sample_db."""
     override_fn, test_engine = _make_session_override(sample_db)
     app.dependency_overrides[get_db] = override_fn
+    try:
+        with TestClient(app) as c:
+            yield c
+    finally:
+        app.dependency_overrides.clear()
+        test_engine.dispose()
+
+
+@pytest.fixture
+def scores_csv_dir(sample_csv_dir: dict) -> dict:
+    """Extends sample_csv_dir with a complete merchant_day_scores.csv (all template test rows + train rows)."""
+    export_dir = sample_csv_dir["export"]
+    sc_records = [
+        {"merchant_id": "M_01", "date": "2026-03-24", "anomaly_score": 0.20, "is_anomaly": 0, "lower_count": 1.0, "upper_count": 4.0},
+        {"merchant_id": "M_01", "date": "2026-03-25", "anomaly_score": 0.95, "is_anomaly": 1, "lower_count": 3.0, "upper_count": 7.0},
+        {"merchant_id": "M_01", "date": "2026-03-29", "anomaly_score": 0.1234567, "is_anomaly": 0, "lower_count": 1.0, "upper_count": 3.0},
+        {"merchant_id": "M_02", "date": "2026-03-29", "anomaly_score": 0.30, "is_anomaly": 0, "lower_count": 1.0, "upper_count": 4.0},
+        {"merchant_id": "M_03", "date": "2026-03-29", "anomaly_score": 0.91, "is_anomaly": 1, "lower_count": 0.0, "upper_count": 2.0},
+    ]
+    pd.DataFrame(sc_records).to_csv(export_dir / "merchant_day_scores.csv", index=False)
+    return sample_csv_dir
+
+
+@pytest.fixture
+def scores_client(tmp_path: Path, scores_csv_dir: dict, fixed_now: datetime):
+    """FastAPI TestClient backed by engine_db WITH merchant_day_scores.csv loaded."""
+    db_file = tmp_path / "scores_api.db"
+    init_db(db_file, reset=True)
+    conn = get_raw_connection(db_file)
+    try:
+        load_all(
+            conn=conn,
+            export_dir=scores_csv_dir["export"],
+            raw_dir=scores_csv_dir["raw"],
+            load_anomalies=True,
+        )
+        enrich_anomalies(conn)
+        build_incidents(conn)
+        compute_health(conn)
+    finally:
+        conn.close()
+
+    override_fn, test_engine = _make_session_override(db_file)
+    app.dependency_overrides[get_db] = override_fn
+    app.dependency_overrides[get_now] = lambda: fixed_now
     try:
         with TestClient(app) as c:
             yield c
@@ -307,12 +358,102 @@ def engine_client(engine_db: Path, fixed_now: datetime):
 
 
 @pytest.fixture
+def scores_csv_dir(sample_csv_dir: dict) -> dict:
+    """Extends sample_csv_dir with a complete merchant_day_scores.csv (all template test rows + train rows)."""
+    export_dir = sample_csv_dir["export"]
+    sc_records = [
+        {"merchant_id": "M_01", "date": "2026-03-24", "anomaly_score": 0.20, "is_anomaly": 0, "lower_count": 1.0, "upper_count": 4.0},
+        {"merchant_id": "M_01", "date": "2026-03-25", "anomaly_score": 0.95, "is_anomaly": 1, "lower_count": 3.0, "upper_count": 7.0},
+        {"merchant_id": "M_01", "date": "2026-03-29", "anomaly_score": 0.1234567, "is_anomaly": 0, "lower_count": 1.0, "upper_count": 3.0},
+        {"merchant_id": "M_02", "date": "2026-03-29", "anomaly_score": 0.30, "is_anomaly": 0, "lower_count": 1.0, "upper_count": 4.0},
+        {"merchant_id": "M_03", "date": "2026-03-29", "anomaly_score": 0.91, "is_anomaly": 1, "lower_count": 0.0, "upper_count": 2.0},
+    ]
+    pd.DataFrame(sc_records).to_csv(export_dir / "merchant_day_scores.csv", index=False)
+    return sample_csv_dir
+
+
+@pytest.fixture
+def scores_client(tmp_path: Path, scores_csv_dir: dict, fixed_now: datetime):
+    """FastAPI TestClient backed by engine_db WITH merchant_day_scores.csv loaded."""
+    db_file = tmp_path / "scores_api.db"
+    init_db(db_file, reset=True)
+    conn = get_raw_connection(db_file)
+    try:
+        load_all(
+            conn=conn,
+            export_dir=scores_csv_dir["export"],
+            raw_dir=scores_csv_dir["raw"],
+            load_anomalies=True,
+        )
+        enrich_anomalies(conn)
+        build_incidents(conn)
+        compute_health(conn)
+    finally:
+        conn.close()
+
+    override_fn, test_engine = _make_session_override(db_file)
+    app.dependency_overrides[get_db] = override_fn
+    app.dependency_overrides[get_now] = lambda: fixed_now
+    try:
+        with TestClient(app) as c:
+            yield c
+    finally:
+        app.dependency_overrides.clear()
+        test_engine.dispose()
+
+
+@pytest.fixture
 def empty_client(tmp_path: Path):
     """FastAPI TestClient backed by a schema-only empty database."""
     empty_db = tmp_path / "empty_api.db"
     init_db(empty_db, reset=True)
     override_fn, test_engine = _make_session_override(empty_db)
     app.dependency_overrides[get_db] = override_fn
+    try:
+        with TestClient(app) as c:
+            yield c
+    finally:
+        app.dependency_overrides.clear()
+        test_engine.dispose()
+
+
+@pytest.fixture
+def scores_csv_dir(sample_csv_dir: dict) -> dict:
+    """Extends sample_csv_dir with a complete merchant_day_scores.csv (all template test rows + train rows)."""
+    export_dir = sample_csv_dir["export"]
+    sc_records = [
+        {"merchant_id": "M_01", "date": "2026-03-24", "anomaly_score": 0.20, "is_anomaly": 0, "lower_count": 1.0, "upper_count": 4.0},
+        {"merchant_id": "M_01", "date": "2026-03-25", "anomaly_score": 0.95, "is_anomaly": 1, "lower_count": 3.0, "upper_count": 7.0},
+        {"merchant_id": "M_01", "date": "2026-03-29", "anomaly_score": 0.1234567, "is_anomaly": 0, "lower_count": 1.0, "upper_count": 3.0},
+        {"merchant_id": "M_02", "date": "2026-03-29", "anomaly_score": 0.30, "is_anomaly": 0, "lower_count": 1.0, "upper_count": 4.0},
+        {"merchant_id": "M_03", "date": "2026-03-29", "anomaly_score": 0.91, "is_anomaly": 1, "lower_count": 0.0, "upper_count": 2.0},
+    ]
+    pd.DataFrame(sc_records).to_csv(export_dir / "merchant_day_scores.csv", index=False)
+    return sample_csv_dir
+
+
+@pytest.fixture
+def scores_client(tmp_path: Path, scores_csv_dir: dict, fixed_now: datetime):
+    """FastAPI TestClient backed by engine_db WITH merchant_day_scores.csv loaded."""
+    db_file = tmp_path / "scores_api.db"
+    init_db(db_file, reset=True)
+    conn = get_raw_connection(db_file)
+    try:
+        load_all(
+            conn=conn,
+            export_dir=scores_csv_dir["export"],
+            raw_dir=scores_csv_dir["raw"],
+            load_anomalies=True,
+        )
+        enrich_anomalies(conn)
+        build_incidents(conn)
+        compute_health(conn)
+    finally:
+        conn.close()
+
+    override_fn, test_engine = _make_session_override(db_file)
+    app.dependency_overrides[get_db] = override_fn
+    app.dependency_overrides[get_now] = lambda: fixed_now
     try:
         with TestClient(app) as c:
             yield c
@@ -351,6 +492,51 @@ def fixed_now() -> datetime:
 def engine_client(engine_db: Path, fixed_now: datetime):
     """FastAPI TestClient backed by engine_db and a deterministic clock."""
     override_fn, test_engine = _make_session_override(engine_db)
+    app.dependency_overrides[get_db] = override_fn
+    app.dependency_overrides[get_now] = lambda: fixed_now
+    try:
+        with TestClient(app) as c:
+            yield c
+    finally:
+        app.dependency_overrides.clear()
+        test_engine.dispose()
+
+
+@pytest.fixture
+def scores_csv_dir(sample_csv_dir: dict) -> dict:
+    """Extends sample_csv_dir with a complete merchant_day_scores.csv (all template test rows + train rows)."""
+    export_dir = sample_csv_dir["export"]
+    sc_records = [
+        {"merchant_id": "M_01", "date": "2026-03-24", "anomaly_score": 0.20, "is_anomaly": 0, "lower_count": 1.0, "upper_count": 4.0},
+        {"merchant_id": "M_01", "date": "2026-03-25", "anomaly_score": 0.95, "is_anomaly": 1, "lower_count": 3.0, "upper_count": 7.0},
+        {"merchant_id": "M_01", "date": "2026-03-29", "anomaly_score": 0.1234567, "is_anomaly": 0, "lower_count": 1.0, "upper_count": 3.0},
+        {"merchant_id": "M_02", "date": "2026-03-29", "anomaly_score": 0.30, "is_anomaly": 0, "lower_count": 1.0, "upper_count": 4.0},
+        {"merchant_id": "M_03", "date": "2026-03-29", "anomaly_score": 0.91, "is_anomaly": 1, "lower_count": 0.0, "upper_count": 2.0},
+    ]
+    pd.DataFrame(sc_records).to_csv(export_dir / "merchant_day_scores.csv", index=False)
+    return sample_csv_dir
+
+
+@pytest.fixture
+def scores_client(tmp_path: Path, scores_csv_dir: dict, fixed_now: datetime):
+    """FastAPI TestClient backed by engine_db WITH merchant_day_scores.csv loaded."""
+    db_file = tmp_path / "scores_api.db"
+    init_db(db_file, reset=True)
+    conn = get_raw_connection(db_file)
+    try:
+        load_all(
+            conn=conn,
+            export_dir=scores_csv_dir["export"],
+            raw_dir=scores_csv_dir["raw"],
+            load_anomalies=True,
+        )
+        enrich_anomalies(conn)
+        build_incidents(conn)
+        compute_health(conn)
+    finally:
+        conn.close()
+
+    override_fn, test_engine = _make_session_override(db_file)
     app.dependency_overrides[get_db] = override_fn
     app.dependency_overrides[get_now] = lambda: fixed_now
     try:

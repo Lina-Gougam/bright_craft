@@ -117,8 +117,8 @@ def test_look_ahead_loading_and_rejections(tmp_db_path: Path, sample_csv_dir: di
     conn = get_raw_connection(tmp_db_path)
     try:
         report = load_all(conn, export_dir=export_dir, raw_dir=raw_dir)
-        assert report["look_ahead"]["read"] == 2
-        assert report["look_ahead"]["inserted"] == 2
+        assert report["look_ahead"]["read"] == 7
+        assert report["look_ahead"]["inserted"] == 7
         rows = conn.execute("SELECT * FROM look_ahead ORDER BY id").fetchall()
         assert rows[0]["scope"] == "network"
         assert rows[0]["merchant_id"] is None

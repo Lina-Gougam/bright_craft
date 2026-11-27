@@ -29,6 +29,7 @@ def read_incidents(
     cluster: Optional[int] = Query(default=None, description="Cluster ID"),
     day_type: Optional[str] = Query(default=None, description="Member anomaly day_type"),
     holiday_window: Optional[bool] = Query(default=None, description="Member anomaly holiday_window"),
+    holiday_related: Optional[bool] = Query(default=None, description="Filter by holiday_related"),
     limit: int = Query(default=50, ge=1, le=200, description="Max items to return (max 200)"),
     offset: int = Query(default=0, ge=0, description="Offset for pagination"),
     db: Session = Depends(get_db),
@@ -48,6 +49,7 @@ def read_incidents(
         cluster=cluster,
         day_type=day_type,
         holiday_window=holiday_window,
+        holiday_related=holiday_related,
         limit=limit,
         offset=offset,
     )

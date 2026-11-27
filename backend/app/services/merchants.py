@@ -376,10 +376,13 @@ def get_merchant_series(
         text(
             f"""
             SELECT md.date, md.txn_count, md.total_amount, md.rejected_count,
-                   mde.expected_count, mde.expected_amount, mde.expected_rej_rate
+                   mde.expected_count, mde.expected_amount, mde.expected_rej_rate,
+                   mds.lower_count, mds.upper_count
             FROM merchant_day md
             LEFT JOIN merchant_day_expected mde
               ON md.merchant_id = mde.merchant_id AND md.date = mde.date
+            LEFT JOIN merchant_day_scores mds
+              ON md.merchant_id = mds.merchant_id AND md.date = mds.date
             WHERE {where_sql}
             ORDER BY md.date ASC
             """
@@ -389,6 +392,8 @@ def get_merchant_series(
 
     points: List[Dict[str, Any]] = []
     expected: List[Optional[float]] = []
+    lower: List[Optional[float]] = []
+    upper: List[Optional[float]] = []
     for r in rows:
         d = str(r[0])
         cnt = int(r[1] or 0)
@@ -397,19 +402,22 @@ def get_merchant_series(
         if metric == "count":
             val: Optional[float] = cnt
             exp_val: Optional[float] = round(float(r[4]), 2) if r[4] is not None else None
+            low_val: Optional[float] = round(float(r[7]), 2) if r[7] is not None else None
+            upp_val: Optional[float] = round(float(r[8]), 2) if r[8] is not None else None
         elif metric == "amount":
             val = round_money(amt)
             exp_val = round_money(r[5]) if r[5] is not None else None
+            low_val = None
+            upp_val = None
         else:
             val = safe_rate(rej, cnt)
             exp_val = round_rate(r[6]) if r[6] is not None else None
+            low_val = None
+            upp_val = None
         points.append({"date": d, "value": val})
         expected.append(exp_val)
-
-    n = len(points)
-    # lower and upper stay null until merchant_day_scores bands are loaded
-    lower = [None] * n
-    upper = [None] * n
+        lower.append(low_val)
+        upper.append(upp_val)
 
     an_clauses = ["merchant_id = :merchant_id"]
     if date_from is not None:

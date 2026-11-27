@@ -71,7 +71,7 @@ def build_incidents(conn: sqlite3.Connection, as_of: Optional[str] = None) -> Di
             """
             SELECT a.id, a.merchant_id, a.date, a.score, a.level, a.type,
                    a.change_pct, a.impact_dzd, a.confidence, a.confidence_score,
-                   a.dominant_channel, m.category
+                   a.dominant_channel, m.category, a.holiday_related, a.level_before_adjust
             FROM anomalies a
             JOIN merchants m ON a.merchant_id = m.merchant_id
             WHERE a.is_flagged = 1
@@ -102,6 +102,8 @@ def build_incidents(conn: sqlite3.Connection, as_of: Optional[str] = None) -> Di
                     "confidence_score": float(r[9]) if r[9] is not None else 0.0,
                     "dominant_channel": str(r[10]) if r[10] is not None else None,
                     "category": str(r[11]),
+                    "holiday_related": int(r[12] or 0),
+                    "orig_level": str(r[13]) if r[13] is not None else str(r[4]),
                     "direction": anomaly_direction(str(r[5]), float(r[6]) if r[6] is not None else None),
                 }
             )
@@ -184,8 +186,13 @@ def build_incidents(conn: sqlite3.Connection, as_of: Optional[str] = None) -> Di
                 type_impacts[t] = type_impacts.get(t, 0.0) + m["impact_dzd"]
             dom_type = max(type_counts.keys(), key=lambda t: (type_counts[t], type_impacts[t], t))
 
-            # Highest level among members
+            # Highest level among adjusted members; store level_before_adjust only if it differs
             dom_level = max(members, key=lambda m: LEVEL_RANK.get(m["level"], 0))["level"]
+            orig_dom_level = max(members, key=lambda m: LEVEL_RANK.get(m["orig_level"], 0))["orig_level"]
+            level_before_adjust = orig_dom_level if dom_level != orig_dom_level else None
+
+            # Majority rule: holiday_related = 1 when more than half of member anomalies are holiday_related
+            hol_related = 1 if sum(1 for m in members if m["holiday_related"] == 1) > (len(members) / 2.0) else 0
 
             # Systemic scope determination
             chan_merchants: Dict[str, set] = {}
@@ -230,7 +237,7 @@ def build_incidents(conn: sqlite3.Connection, as_of: Optional[str] = None) -> Di
                 status_cfg,
             )
 
-            who_acts, first_actions, used_fb = lookup_playbook(scope, dom_type, False, playbook_cfg)
+            who_acts, first_actions, used_fb = lookup_playbook(scope, dom_type, bool(hol_related), playbook_cfg)
             if used_fb:
                 fallback_count += 1
                 fallback_combos.add((scope, dom_type))
@@ -246,6 +253,8 @@ def build_incidents(conn: sqlite3.Connection, as_of: Optional[str] = None) -> Di
                     "merchants_json": json.dumps(merchant_ids),
                     "merchant_count": merchant_count,
                     "level": dom_level,
+                    "level_before_adjust": level_before_adjust,
+                    "holiday_related": hol_related,
                     "impact_dzd": total_impact,
                     "confidence_score": mean_conf_score,
                     "who_acts": who_acts,
@@ -271,8 +280,8 @@ def build_incidents(conn: sqlite3.Connection, as_of: Optional[str] = None) -> Di
                 start_date, end_date, type, scope, shared_factor, merchants_json, merchant_count,
                 level, impact_dzd, impact_pct, confidence_score, actionability, priority_score,
                 rank, who_acts, first_actions_json, auto_status, status, recovered_on,
-                cluster_id, holiday_related
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 0)
+                cluster_id, holiday_related, level_before_adjust
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)
         """
         anomaly_link_updates: List[Tuple[int, int, int]] = []
         by_scope: Dict[str, int] = {}
@@ -300,6 +309,8 @@ def build_incidents(conn: sqlite3.Connection, as_of: Optional[str] = None) -> Di
                     inc["auto_status"],
                     inc["status"],
                     inc["recovered_on"],
+                    inc["holiday_related"],
+                    inc["level_before_adjust"],
                 ),
             )
             real_inc_id = cur.lastrowid

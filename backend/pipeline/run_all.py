@@ -7,10 +7,15 @@ from typing import Any, Dict
 
 from app.config import get_settings
 from app.db import get_raw_connection, init_db
+from pipeline.cleaning_stats import compute_cleaning_log
 from pipeline.enrich import enrich_anomalies
 from pipeline.health import compute_health
+from pipeline.holiday_calendar import populate_holiday_calendar
+from pipeline.holiday_effect import compute_holiday_effect
 from pipeline.incidents import build_incidents
 from pipeline.load_db import load_all, verify
+from pipeline.load_reports import load_eval_reports
+from pipeline.predictions import generate_predictions
 
 logging.basicConfig(
     level=logging.INFO,
@@ -74,6 +79,12 @@ def main() -> None:
         default=False,
         help="Stop after the CSV loader without running enrich, incidents, or health steps",
     )
+    parser.add_argument(
+        "--skip-predictions",
+        action="store_true",
+        default=False,
+        help="Skip generating outputs/y_pred_anomalies.csv",
+    )
 
     args = parser.parse_args()
     if args.stub_anomalies:
@@ -107,11 +118,51 @@ def main() -> None:
         )
         logger.info("Step 2 completed in %.2fs.", time.perf_counter() - t1)
 
+        t_cln = time.perf_counter()
+        logger.info("Step 2b: cleaning_log...")
+        cln_res = compute_cleaning_log(conn, raw_dir=args.raw_dir)
+        report["cleaning_log"] = {
+            "read": report["transactions_clean"]["inserted"],
+            "inserted": cln_res["cleaning_log_rows"],
+            "skipped": 0,
+        }
+        logger.info("Step 2b completed in %.2fs.", time.perf_counter() - t_cln)
+
+        t_ev = time.perf_counter()
+        logger.info("Step 2c: eval_results...")
+        ev_res = load_eval_reports(conn)
+        report["eval_results"] = {
+            "read": ev_res["inserted"] - 1,
+            "inserted": ev_res["inserted"],
+            "skipped": len(ev_res["missing"]),
+        }
+        logger.info("Step 2c completed in %.2fs.", time.perf_counter() - t_ev)
+
+        t_hol = time.perf_counter()
+        logger.info("Step 2d: holiday_calendar...")
+        hol_res = populate_holiday_calendar(conn)
+        report["calendar_holidays"] = {
+            "read": hol_res["holidays_loaded"],
+            "inserted": hol_res["calendar_updated"],
+            "skipped": 0,
+        }
+        logger.info("Step 2d completed in %.2fs.", time.perf_counter() - t_hol)
+
         if not args.skip_engine:
             t2 = time.perf_counter()
             logger.info("Step 3: enrich_anomalies...")
             enrich_res = enrich_anomalies(conn)
             logger.info("Step 3 completed in %.2fs (%s).", time.perf_counter() - t2, enrich_res)
+
+            t_he = time.perf_counter()
+            logger.info("Step 3b: holiday_effect...")
+            he_res = compute_holiday_effect(conn)
+            report["holiday_effect"] = {
+                "read": report["merchant_day"]["inserted"],
+                "inserted": 1 + he_res["merchant_rows"],
+                "skipped": 0,
+            }
+            logger.info("Step 3b completed in %.2fs (%s).", time.perf_counter() - t_he, he_res)
 
             t3 = time.perf_counter()
             logger.info("Step 4: build_incidents...")
@@ -137,6 +188,17 @@ def main() -> None:
         logger.info("Step 6: verify...")
         verify(conn=conn, raw_dir=args.raw_dir, report=report, check_engine=not args.skip_engine)
         logger.info("Step 6 completed in %.2fs.", time.perf_counter() - t5)
+
+        if not args.skip_predictions:
+            t6 = time.perf_counter()
+            logger.info("Step 7: predictions...")
+            project_root = Path(__file__).resolve().parents[2]
+            generate_predictions(
+                conn=conn,
+                template_path=args.raw_dir / "y_pred_template.csv",
+                output_path=project_root / "outputs" / "y_pred_anomalies.csv",
+            )
+            logger.info("Step 7 completed in %.2fs.", time.perf_counter() - t6)
 
         print_summary_table(report)
         logger.info("Pipeline execution completed successfully in %.2fs.", time.perf_counter() - t0)

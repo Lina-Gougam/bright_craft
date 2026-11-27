@@ -59,6 +59,7 @@ class TrendAnomalyMarker(BaseModel):
     anomaly_id: str
     merchant_id: str
     level: str
+    level_before_adjust: Optional[str] = None
     score: float
     type: str
 
@@ -147,6 +148,7 @@ class MerchantAnomalyItem(BaseModel):
     date: str
     type: str
     level: str
+    level_before_adjust: Optional[str] = None
     score: float
     impact_dzd: float
     incident_id: Optional[str] = None
@@ -172,6 +174,7 @@ class MerchantSeriesAnomaly(BaseModel):
     date: str
     anomaly_id: str
     level: str
+    level_before_adjust: Optional[str] = None
     score: float
 
 
@@ -233,6 +236,7 @@ class AnomalyListItem(BaseModel):
     date: str
     type: str
     level: str
+    level_before_adjust: Optional[str] = None
     score: float
     indicator: Optional[str] = None
     observed: Optional[float] = None
@@ -274,6 +278,7 @@ class AnomalyDetailResponse(BaseModel):
     type: str
     detector_type: Optional[str] = None
     level: str
+    level_before_adjust: Optional[str] = None
     score: float
     indicator: Optional[str] = None
     observed: Optional[float] = None
@@ -391,6 +396,7 @@ class IncidentListItem(BaseModel):
     confidence_score: Optional[float] = None
     cluster_id: Optional[int] = None
     holiday_related: bool
+    level_before_adjust: Optional[str] = None
     member_count: int
 
 
@@ -413,6 +419,7 @@ class IncidentMemberItem(BaseModel):
     date: str
     type: str
     level: str
+    level_before_adjust: Optional[str] = None
     score: float
     impact_dzd: float
     change_pct: Optional[float] = None
@@ -479,6 +486,7 @@ class IncidentDetailResponse(BaseModel):
     confidence_score: Optional[float] = None
     cluster_id: Optional[int] = None
     holiday_related: bool
+    level_before_adjust: Optional[str] = None
     member_count: int
     members: List[IncidentMemberItem]
     diagnosis: IncidentDiagnosis
@@ -515,6 +523,22 @@ class SummaryTopIncident(BaseModel):
     who_acts: Optional[str] = None
 
 
+class SummaryForecastWarning(BaseModel):
+    date: str
+    weekday: str
+    scope: str
+    alert: str
+    alert_level: str
+    message: Optional[str] = None
+    merchants_count: int
+
+
+class SummaryHolidayInfo(BaseModel):
+    in_window: bool
+    name: Optional[str] = None
+    distance: Optional[int] = None
+
+
 class SummaryResponse(BaseModel):
     date: Optional[str] = None
     text: str
@@ -525,5 +549,220 @@ class SummaryResponse(BaseModel):
     money_at_risk: float
     txn_vs_usual: Optional[float] = None
     top_incident: Optional[SummaryTopIncident] = None
-    forecast_warning: Optional[Any] = None
+    forecast_warning: Optional[SummaryForecastWarning] = None
+    holiday: Optional[SummaryHolidayInfo] = None
     holiday_banner: Optional[Any] = None
+
+
+class CalendarDayItem(BaseModel):
+    date: str
+    day_type: str
+    holiday_name: Optional[str] = None
+    holiday_window: bool
+    anomaly_count: int
+    impact_dzd: float
+
+
+class CalendarResponse(BaseModel):
+    days: List[CalendarDayItem]
+    total: int
+
+
+class HolidayEffectResponse(BaseModel):
+    scope: str
+    merchant_id: Optional[str] = None
+    effect: Optional[float] = None
+    normal_median: Optional[float] = None
+    holiday_median: Optional[float] = None
+    anomaly_rate_normal: Optional[float] = None
+    anomaly_rate_holiday: Optional[float] = None
+    amplification: Optional[float] = None
+    data_source: Optional[str] = None
+    note: Optional[str] = None
+
+
+# ---------------------------------------------------------------------
+# Forecast & Look-Ahead Alerts
+# ---------------------------------------------------------------------
+
+class ForecastHistoryPoint(BaseModel):
+    date: str
+    value: Optional[float] = None
+
+
+class ForecastPoint(BaseModel):
+    date: str
+    yhat: float
+    lower: float
+    upper: float
+
+
+class ForecastAlertItem(BaseModel):
+    date: str
+    alert: str
+    alert_level: Optional[str] = None
+    message: Optional[str] = None
+    p_below_normal: Optional[float] = None
+    p_above_normal: Optional[float] = None
+    normal_low: Optional[float] = None
+    normal_high: Optional[float] = None
+    expected: Optional[float] = None
+    low_history: bool
+
+
+class ForecastResponse(BaseModel):
+    scope: str
+    merchant_id: Optional[str] = None
+    metric: str
+    label: str = "estimate"
+    generated_at: Optional[str] = None
+    method: Optional[str] = None
+    low_history: bool = False
+    history: List[ForecastHistoryPoint]
+    forecast: List[ForecastPoint]
+    alerts: List[ForecastAlertItem]
+    backtest: Optional[Any] = None
+
+
+class ForecastAlertsListItem(BaseModel):
+    scope: str
+    merchant_id: Optional[str] = None
+    category: Optional[str] = None
+    target: str
+    date: str
+    weekday: str
+    alert: str
+    alert_level: Optional[str] = None
+    message: Optional[str] = None
+    expected: Optional[float] = None
+    normal_low: Optional[float] = None
+    normal_high: Optional[float] = None
+    p_below_normal: Optional[float] = None
+    p_above_normal: Optional[float] = None
+    low_history: bool
+
+
+class ForecastAlertsResponse(BaseModel):
+    items: List[ForecastAlertsListItem]
+    total: int
+    generated_from: Optional[str] = None
+    note: str = "Early warnings: a watch list, not confirmed incidents."
+
+
+# ---------------------------------------------------------------------
+# Replay
+# ---------------------------------------------------------------------
+
+class ReplayRange(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+    date_from: str = Field(alias="from")
+    date_to: str = Field(alias="to")
+
+
+class ReplayMerchantState(BaseModel):
+    merchant_id: str
+    category: str
+    state: Optional[str] = None
+    score: Optional[float] = None
+    has_alert: bool
+    in_active_incident: bool
+
+
+class ReplayAlertFired(BaseModel):
+    id: str
+    merchant_id: str
+    level: str
+    type: str
+    score: float
+    incident_id: Optional[str] = None
+
+
+class ReplayResponse(BaseModel):
+    date: str
+    range: Optional[ReplayRange] = None
+    network_health: Optional[float] = None
+    network_health_change: Optional[float] = None
+    incidents_active: SummaryActiveIncidents
+    money_at_risk: float
+    merchant_states: List[ReplayMerchantState]
+    alerts_fired: List[ReplayAlertFired]
+    holiday: Optional[Any] = None
+    detector_trained_through: Optional[str] = None
+    in_sample: Optional[bool] = None
+
+
+class ReplayDayMarker(BaseModel):
+    date: str
+    active_incidents: int
+    alerts_fired: int
+    network_health: Optional[float] = None
+
+
+class ReplayDaysResponse(BaseModel):
+    items: List[ReplayDayMarker]
+    total: int
+
+
+# ---------------------------------------------------------------------
+# Notify Draft
+# ---------------------------------------------------------------------
+
+class NotifyDraftRequest(BaseModel):
+    anomaly_id: Union[str, int]
+    recipient: str
+    language: str
+
+
+class NotifyDraftResponse(BaseModel):
+    subject: str
+    body: str
+    language: str
+    recipient: str
+    anomaly_id: str
+    incident_id: str
+    logged: bool = True
+
+
+# ---------------------------------------------------------------------
+# Evaluation
+# ---------------------------------------------------------------------
+
+class CleaningCardItem(BaseModel):
+    rule_id: str
+    description: str
+    action: str
+    rows_affected: int
+
+
+class CleaningNotAvailableItem(BaseModel):
+    rule: str
+    description: str
+    reason: str
+
+
+class EvaluationQuality(BaseModel):
+    cards: List[CleaningCardItem]
+    not_available: List[CleaningNotAvailableItem]
+
+
+class EvaluationConfig(BaseModel):
+    threshold: Optional[Any] = None
+    bands: Optional[Any] = None
+    costs: Optional[Any] = None
+    confirmations: Dict[str, str]
+
+
+class EvaluationResponse(BaseModel):
+    quality: EvaluationQuality
+    metrics: Optional[Any] = None
+    alternative: Optional[Any] = None
+    blind_spots: Optional[Any] = None
+    backtest: Optional[Any] = None
+    look_ahead: Optional[Any] = None
+    clustering: Optional[Any] = None
+    signals: Optional[Any] = None
+    holiday_effect: Optional[Any] = None
+    pr_curve: Optional[Any] = None
+    config: EvaluationConfig
+    missing: List[str]
+    generated_from: str = "docs/reports"

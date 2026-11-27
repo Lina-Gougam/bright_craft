@@ -29,8 +29,8 @@
 ## 3. Currently Null or Empty on Purpose
 
 The following fields are structurally present in responses but return `null` or `[]` until upstream AI/pipeline tables are populated:
-- `expected_band` (Trends) and `lower` / `upper` (Merchant series) — waiting for `merchant_day_scores` reference bands. (`vs_usual` on `/api/kpis` and `expected` on `/api/merchants/{id}/series` are now populated from `merchant_day_expected`, except `vs_usual` stays `null` when a `channel` filter is active.)
-- `holiday_markers` (Trends) — empty until public holiday calendar is ingested into `calendar`.
+- `lower` / `upper` (Merchant series) are populated for `metric=count` from `merchant_day_scores.lower_count` / `upper_count` when `merchant_day_scores.csv` is loaded, and stay `null` otherwise (or for `amount` / `rejection_rate`).
+- `expected_band` (Trends) — waiting for network-level bands in `merchant_day_scores`. (`vs_usual` on `/api/kpis` and `expected` on `/api/merchants/{id}/series` are populated from `merchant_day_expected`, except `vs_usual` stays `null` when a `channel` filter is active.)
 - `segment` (Merchant detail) — waiting for `merchant_segments`.
 - `threshold` (Config) — `null` until calibration writes the `threshold` key to `config`.
 
@@ -128,7 +128,9 @@ Returns time-series points over real data dates (`network_day` spine, excluding 
   ],
   "expected_band": [],
   "anomaly_markers": [],
-  "holiday_markers": []
+  "holiday_markers": [
+    {"date": "2026-11-01", "name": "Revolution Anniversary (Fête de la Révolution)"}
+  ]
 }
 ```
 *Notes:* `day` granularity zero-fills missing dates (`rejection_rate` -> `null` on zero days). `hour` granularity aggregates `transactions_clean` by `(date, hour)` returning `{"ts": "YYYY-MM-DD HH:00", "value": ...}`, or returns `422` if timestamps in the range have no time part (`hour IS NULL`).
@@ -160,6 +162,26 @@ Returns metrics grouped by a chosen dimension, sorted by `count` descending.
 }
 ```
 
+### `GET /api/holiday-effect`
+Returns weekday-matched holiday effect summary (`holiday_data` or `weekend_proxy`), rates, amplification, and limitation note for `network` or a specific `merchant`.
+**Parameters:** `scope` (`network` | `merchant`, default `network`), `id` (merchant ID, required when `scope=merchant`, `422` if passed with `scope=network`, `404` if unknown merchant).
+
+**Example Response (`200 OK`):**
+```json
+{
+  "scope": "network",
+  "merchant_id": null,
+  "effect": 0.985,
+  "normal_median": 1.0,
+  "holiday_median": 0.985,
+  "anomaly_rate_normal": 0.0165,
+  "anomaly_rate_holiday": 0.0227,
+  "amplification": 1.3758,
+  "data_source": "holiday_data",
+  "note": "Based on 176 holiday-window days and 1380 weekday-matched normal days..."
+}
+```
+
 ---
 
 ### `GET /api/merchants`
@@ -187,6 +209,26 @@ Lists all merchants with summary volume, health, and active anomaly counts.
     }
   ],
   "total": 1
+}
+```
+
+### `GET /api/holiday-effect`
+Returns weekday-matched holiday effect summary (`holiday_data` or `weekend_proxy`), rates, amplification, and limitation note for `network` or a specific `merchant`.
+**Parameters:** `scope` (`network` | `merchant`, default `network`), `id` (merchant ID, required when `scope=merchant`, `422` if passed with `scope=network`, `404` if unknown merchant).
+
+**Example Response (`200 OK`):**
+```json
+{
+  "scope": "network",
+  "merchant_id": null,
+  "effect": 0.985,
+  "normal_median": 1.0,
+  "holiday_median": 0.985,
+  "anomaly_rate_normal": 0.0165,
+  "anomaly_rate_holiday": 0.0227,
+  "amplification": 1.3758,
+  "data_source": "holiday_data",
+  "note": "Based on 176 holiday-window days and 1380 weekday-matched normal days..."
 }
 ```
 *Notes:* Merchants with `health.score = null` always sort last regardless of `order`.
@@ -390,6 +432,26 @@ Returns a paginated list of anomalies with filtering, severity sorting, and pare
 }
 ```
 
+### `GET /api/holiday-effect`
+Returns weekday-matched holiday effect summary (`holiday_data` or `weekend_proxy`), rates, amplification, and limitation note for `network` or a specific `merchant`.
+**Parameters:** `scope` (`network` | `merchant`, default `network`), `id` (merchant ID, required when `scope=merchant`, `422` if passed with `scope=network`, `404` if unknown merchant).
+
+**Example Response (`200 OK`):**
+```json
+{
+  "scope": "network",
+  "merchant_id": null,
+  "effect": 0.985,
+  "normal_median": 1.0,
+  "holiday_median": 0.985,
+  "anomaly_rate_normal": 0.0165,
+  "anomaly_rate_holiday": 0.0227,
+  "amplification": 1.3758,
+  "data_source": "holiday_data",
+  "note": "Based on 176 holiday-window days and 1380 weekday-matched normal days..."
+}
+```
+
 ### `GET /api/anomalies/{id}`
 Returns full anomaly detail, context, factor attribution, and playbook guidance. Public ID format: `a_0001`. Note: `factors` items from the AI export use the shape `{label, text, observed, expected, times_normal_limit}` and are passed through unchanged.
 
@@ -410,10 +472,91 @@ Returns full incident dossier including stepper, recovery duration, member anoma
 Applies an operator status transition (`Active`, `Acknowledged`, `Dismissed`). Dismissal requires a non-empty `note`. `Recovering` and `Resolved` are set automatically by the engine.
 
 ### `GET /api/summary`
-Returns executive summary banner with deterministic English narrative text, network status chip (`Stable` | `Watch` | `Disrupted`), active incident counts by severity, money at risk, and network health score/change.
+Returns executive summary banner with deterministic English narrative text, network status chip (`Stable` | `Watch` | `Disrupted`), active incident counts by severity, money at risk, network health score/change, and a nullable `holiday` object (`{in_window, name, distance}`) for `data_as_of`.
+
+### `GET /api/calendar`
+Returns calendar days with holiday context and daily flagged anomaly counts and impact.
+**Parameters:** `from` (`YYYY-MM-DD`, optional), `to` (`YYYY-MM-DD`, optional).
+
+**Example Response (`200 OK`, trimmed):**
+```json
+{
+  "days": [
+    {
+      "date": "2026-11-01",
+      "day_type": "holiday",
+      "holiday_name": "Revolution Anniversary (Fête de la Révolution)",
+      "holiday_window": true,
+      "anomaly_count": 1,
+      "impact_dzd": 12500.0
+    }
+  ],
+  "total": 1
+}
+```
+
+### `GET /api/holiday-effect`
+Returns weekday-matched holiday effect summary (`holiday_data` or `weekend_proxy`), rates, amplification, and limitation note for `network` or a specific `merchant`.
+**Parameters:** `scope` (`network` | `merchant`, default `network`), `id` (merchant ID, required when `scope=merchant`, `422` if passed with `scope=network`, `404` if unknown merchant).
+
+**Example Response (`200 OK`):**
+```json
+{
+  "scope": "network",
+  "merchant_id": null,
+  "effect": 0.985,
+  "normal_median": 1.0,
+  "holiday_median": 0.985,
+  "anomaly_rate_normal": 0.0165,
+  "anomaly_rate_holiday": 0.0227,
+  "amplification": 1.3758,
+  "data_source": "holiday_data",
+  "note": "Based on 176 holiday-window days and 1380 weekday-matched normal days..."
+}
+```
 
 ### `GET /api/export/anomalies.csv`
 Streams filtered anomalies directly as a 17-column CSV file with public IDs (capped at 100,000 rows).
+
+### `GET /api/forecast`
+Returns trailing zero-filled history (`history_days` in `[7, 90]`, default `28`, ending at `data_as_of`), 7-day forecast (`date > data_as_of`, newest `generated_at`, labeled `"estimate"`), `look_ahead` alerts (`rejection_rate` returns `[]`), and `eval_results` backtest payload (or `null`).
+**Parameters:** `scope` (`network` | `merchant`), `merchant` (required if `scope=merchant`, 404 if unknown, 422 if passed with `scope=network`), `metric` (`txn_count` | `amount` | `rejection_rate`), `history_days` (`7..90`).
+
+### `GET /api/forecast/alerts` *(Extension for Page P8)*
+Returns upcoming `look_ahead` watch-list alerts sorted by `date`, `alert_level` (`likely` first), and matching probability descending.
+**Parameters:** `days` (`1..14`, default `7`), `alert` (`expected_drop` | `capacity_peak`), `alert_level` (`watch` | `likely`), `scope` (`network` | `merchant`), `include_low_history` (default `false`), `limit` (`1..500`), `offset`.
+
+### `GET /api/replay`
+Returns historical network health, active incidents (without operator overlays on past dates), worst-first `merchant_states`, `alerts_fired`, `detector_trained_through`, and `in_sample` (`date <= detector_trained_through`).
+**Parameters:** `date` (required `YYYY-MM-DD`, must be within `[MIN(merchant_health_daily.date), data_as_of]`, otherwise `422`).
+
+### `GET /api/replay/days`
+Returns per-day slider markers (`date`, `active_incidents`, `alerts_fired`, `network_health`) computed in a single pass across `[from, to]`.
+
+### `POST /api/notify-draft`
+Generates a localized (`fr` | `en`) draft for `merchant` or `acquiring_bank` using computed values and estimate-only impact wording, and logs one `notify_draft` row in `status_events` without modifying `incidents.status`.
+**Body:** `{"anomaly_id": "a_0001", "recipient": "merchant" | "acquiring_bank", "language": "fr" | "en"}`.
+
+### `GET /api/evaluation`
+Returns database-derived `cleaning_log` quality cards + `not_available` rules, unchanged AI report payloads (`metrics`, `alternative`, `blind_spots`, `backtest`, `look_ahead`, `clustering`, `signals`), `pr_curve: null`, `config` confirmations, and `missing` items.
+
+**Example Response (`200 OK`, trimmed):**
+```json
+{
+  "quality": {
+    "cards": [
+      {"rule_id": "CLN-01", "action": "keep", "rows_affected": 33161},
+      {"rule_id": "CLN-09", "action": "drop", "rows_affected": 211},
+      {"rule_id": "CLN-10", "action": "normalise", "rows_affected": 667}
+    ],
+    "not_available": []
+  },
+  "metrics": {"source_files": ["model_validation.csv"], "tables": {}},
+  "pr_curve": null,
+  "missing": ["pr_curve", "episode_precision"],
+  "generated_from": "docs/reports"
+}
+```
 
 ---
 
@@ -421,14 +564,8 @@ Streams filtered anomalies directly as a 17-column CSV file with public IDs (cap
 
 Blocked on upstream modeling and interactive capabilities:
 
-- `POST /api/incidents/{id}/notify-draft` — Generate merchant notification draft (`draft`, `language`, `recipient`).
 - `GET /api/anomalies/{id}/similar` — Nearest-neighbor anomalous days.
-- `GET /api/forecast` — Network and merchant forecasts (`scope`, `metric`, `points`, `low_history`).
-- `GET /api/replay` — Historical incident replay for a target date (`date`, `incidents`, `health`).
 - `POST /api/chat` — Natural-language analytics assistant (`answer`, `tool_calls`, `citations`).
-- `GET /api/evaluation` — Model metrics, threshold curves, and config rationale (`metrics`, `curves`, `config`).
 - `GET /api/compare` & `GET /api/compare/periods` — Period/cohort comparison with significance testing (`delta`, `p_value`, `effect_size`).
 - `GET /api/clusters` — Behavioral anomaly cluster summaries (`items`, `total`).
 - `GET /api/inventory` — Merchant behavioral segments and data coverage inventory (`segments`, `coverage`).
-- `GET /api/calendar` & `GET /api/holiday-effect` — Calendar context and holiday lift analysis (`days`, `lift_stats`).
-- `GET /api/look-ahead` — Early-warning 7-day watch list from `look_ahead` table (no endpoint yet; planned).
