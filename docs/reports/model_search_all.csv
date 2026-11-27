@@ -1,0 +1,1280 @@
+name,family,train_AP,heldout_AP,train_F1,heldout_F1,TP,FP,FN,ATYPICAL_SURGE,DROP_VOLUME,INTERRUPTION,SPIKE_AMOUNT,SPIKE_DECLINED,model,features,sampling,inner_F1_of_pick,gap_F1
+rule OR lda | rule_hybrid | smote20,hybrid OR,,,,0.9666666666666668,29,0,2,4,9,6,4,6,,,,,
+rule OR mlp | rule_hybrid | smote,hybrid OR,,,,0.9393939393939394,31,4,0,4,11,6,4,6,,,,,
+rule OR svm_linear | rule_hybrid_plus32 | smote,hybrid OR,,,,0.935483870967742,29,2,2,4,9,6,4,6,,,,,
+rule OR svm_linear | rule_hybrid_plus32 | weight,hybrid OR,,,,0.935483870967742,29,2,2,4,9,6,4,6,,,,,
+rule OR svm_linear | rule_hybrid_plus32 | borderline,hybrid OR,,,,0.935483870967742,29,2,2,4,9,6,4,6,,,,,
+rule OR svm_linear | rule_hybrid_plus32 | smote20,hybrid OR,,,,0.935483870967742,29,2,2,4,9,6,4,6,,,,,
+rule OR lda | rule_hybrid_plus32 | smote,hybrid OR,,,,0.935483870967742,29,2,2,4,9,6,4,6,,,,,
+rule stack grad_boost | rule_hybrid_plus32 | none,hybrid stack,,0.9563342430526937,,0.9333333333333332,28,1,3,4,8,6,4,6,,,,,
+rule stack random_forest | rule_hybrid | none,hybrid stack,,0.9653403573314584,,0.9333333333333332,28,1,3,4,8,6,4,6,,,,,
+rule stack grad_boost | rule_hybrid | none,hybrid stack,,0.955694316423205,,0.9333333333333332,28,1,3,4,8,6,4,6,,,,,
+rule AND tree | rule_hybrid_plus32 | under,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND adaboost | rule_hybrid | smote,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack adaboost | rule_hybrid_plus32 | borderline,hybrid stack,,0.9606988226648498,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND adaboost | rule_hybrid | none,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND adaboost | rule_hybrid_plus32 | smote,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND svm_rbf | signals | none,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND tree | rule_hybrid | none,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND tree | rule_hybrid_plus32 | none,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack adaboost | rule_hybrid_plus32 | smote,hybrid stack,,0.9584034233896964,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack tree | rule_hybrid | smote,hybrid stack,,0.958006572567256,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack mahalanobis | rule_hybrid | none,hybrid stack,,0.9529770203355608,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND adaboost | rule_hybrid_plus32 | none,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule average mahalanobis | rule_hybrid | none,hybrid average,,0.9620590795337804,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack mahalanobis | signals | none,hybrid stack,,0.953899162262781,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND svm_rbf | rule_hybrid | borderline,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND adaboost | rule_hybrid | borderline,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack lof | signals | none,hybrid stack,,0.9585618998332472,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack extra_trees | rule_hybrid | none,hybrid stack,,0.9600166556889068,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND hist_boost | rule_hybrid_plus32 | borderline,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack lof | rule_hybrid | none,hybrid stack,,0.9585618998332472,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack hist_boost | rule_hybrid_plus32 | borderline,hybrid stack,,0.95347328193628,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND adaboost | rule_hybrid | smote20,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND adaboost | rule_hybrid_plus32 | borderline,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack random_forest | rule_hybrid_plus32 | borderline,hybrid stack,,0.9528119543974076,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND random_forest | rule_hybrid | none,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack random_forest | rule_hybrid | smote20,hybrid stack,,0.9593982649318956,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND one_class_svm | rule_hybrid | none,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack grad_boost | rule_hybrid_plus32 | under,hybrid stack,,0.956590091233626,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND grad_boost | rule_hybrid | weight,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack grad_boost | rule_hybrid | weight,hybrid stack,,0.9581559662356984,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND random_forest | rule_hybrid_plus32 | smote,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack random_forest | rule_hybrid_plus32 | smote,hybrid stack,,0.9509423745890396,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND grad_boost | rule_hybrid_plus32 | weight,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack grad_boost | rule_hybrid | smote20,hybrid stack,,0.956859893013456,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND random_forest | rule_hybrid_plus32 | smote20,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND mahalanobis | rule_hybrid | none,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack grad_boost | rule_hybrid_plus32 | weight,hybrid stack,,0.9506488525085104,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack tree | rule_hybrid | smote20,hybrid stack,,0.9638561531969664,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND tree | rule_hybrid | under,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack tree | rule_hybrid | under,hybrid stack,,0.954923840288084,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack tree | rule_hybrid_plus32 | under,hybrid stack,,0.9580065725672562,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule average hist_boost | rule_hybrid_plus32 | weight,hybrid average,,0.9749301773495322,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack hist_boost | rule_hybrid_plus32 | weight,hybrid stack,,0.9629468447200312,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND hist_boost | rule_hybrid | under,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule average hist_boost | rule_hybrid | weight,hybrid average,,0.976140727552018,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND svm_rbf | rule_hybrid | none,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack hist_boost | rule_hybrid | smote,hybrid stack,,0.9576794158523624,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack hist_boost | rule_hybrid | borderline,hybrid stack,,0.9615396912065798,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack hist_boost | rule_hybrid | smote20,hybrid stack,,0.960636201204443,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND hist_boost | rule_hybrid | borderline,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack hist_boost | rule_hybrid_plus32 | smote20,hybrid stack,,0.9562129212261214,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND hist_boost | rule_hybrid_plus32 | smote20,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND adaboost | rule_hybrid_plus32 | smote20,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack tree | rule_hybrid_plus32 | weight,hybrid stack,,0.9584084344221702,,0.9310344827586208,27,0,4,4,8,6,3,6,,,,,
+rule AND svm_rbf | rule_hybrid | weight,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack adaboost | rule_hybrid_plus32 | smote20,hybrid stack,,0.9593490534043528,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack isolation_forest | signals | none,hybrid stack,,0.959349053404353,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack hist_boost | rule_hybrid | weight,hybrid stack,,0.961537945335096,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND hist_boost | rule_hybrid_plus32 | weight,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack grad_boost | rule_hybrid | smote,hybrid stack,,0.9554555521590928,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND random_forest | rule_hybrid | smote,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND random_forest | rule_hybrid | under,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND random_forest | rule_hybrid_plus32 | none,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND random_forest | rule_hybrid | weight,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack tree | rule_hybrid_plus32 | borderline,hybrid stack,,0.960935215696444,,0.9310344827586208,27,0,4,4,8,6,3,6,,,,,
+rule stack hist_boost | rule_hybrid_plus32 | smote,hybrid stack,,0.9541666176778,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND random_forest | rule_hybrid | borderline,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule AND grad_boost | rule_hybrid | borderline,hybrid AND,,,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack grad_boost | rule_hybrid | borderline,hybrid stack,,0.9535326936248594,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack random_forest | rule_hybrid | borderline,hybrid stack,,0.9615127575957068,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule stack random_forest | rule_hybrid_plus32 | smote20,hybrid stack,,0.954085066668188,,0.9310344827586208,27,0,4,4,7,6,4,6,,,,,
+rule OR adaboost | rule_hybrid | smote20,hybrid OR,,,,0.9206349206349206,29,3,2,4,9,6,4,6,,,,,
+adaboost | rule_hybrid | smote20,hybrid features,0.9998100075807448,0.9328321948314142,0.956974356775192,0.9206349206349206,29,3,2,4,9,6,4,6,adaboost,rule_hybrid,smote20,,0.0363394361402713
+rule OR tree | rule_hybrid_plus32 | weight,hybrid OR,,,,0.918032786885246,28,2,3,4,8,6,4,6,,,,,
+rule average random_forest | rule_hybrid | none,hybrid average,,0.9605440718815228,,0.918032786885246,28,2,3,4,8,6,4,6,,,,,
+rule average adaboost | rule_hybrid | smote20,hybrid average,,0.9487074996412856,,0.918032786885246,28,2,3,4,8,6,4,6,,,,,
+rule stack adaboost | rule_hybrid_plus32 | none,hybrid stack,,0.9608246524416216,,0.9152542372881356,27,1,4,4,7,6,4,6,,,,,
+rule stack mahalanobis | rule_hybrid_plus32 | none,hybrid stack,,0.9210057966215072,,0.9152542372881356,27,1,4,4,7,6,4,6,,,,,
+rule OR mahalanobis | rule_hybrid_plus32 | none,hybrid OR,,,,0.9152542372881356,27,1,4,4,7,6,4,6,,,,,
+rule stack extra_trees | rule_hybrid_plus32 | under,hybrid stack,,0.9517690454790548,,0.9152542372881356,27,1,4,4,7,6,4,6,,,,,
+rule average adaboost | rule_hybrid_plus32 | none,hybrid average,,0.9398651894077256,,0.9152542372881356,27,1,4,4,7,6,4,6,,,,,
+rule stack adaboost | rule_hybrid | none,hybrid stack,,0.9611784068466096,,0.9152542372881356,27,1,4,4,7,6,4,6,,,,,
+rule stack lof | rule_hybrid_plus32 | none,hybrid stack,,0.8780811783397586,,0.9152542372881356,27,1,4,4,7,6,4,6,,,,,
+rule OR tree | rule_hybrid | none,hybrid OR,,,,0.9152542372881356,27,1,4,4,7,6,4,6,,,,,
+adaboost | rule_hybrid_plus32 | none,hybrid features,1.0,0.916832144978632,0.9951648351648352,0.9152542372881356,27,1,4,4,7,6,4,6,adaboost,rule_hybrid_plus32,none,,0.0799105978766997
+rule stack tree | signals | borderline,hybrid stack,,0.956698341754662,,0.9152542372881356,27,1,4,4,7,6,4,6,,,,,
+rule OR tree | rule_hybrid_plus32 | none,hybrid OR,,,,0.9152542372881356,27,1,4,4,7,6,4,6,,,,,
+rule average tree | rule_hybrid | none,hybrid average,,0.9436003396408964,,0.9152542372881356,27,1,4,4,7,6,4,6,,,,,
+rule stack hist_boost | rule_hybrid_plus32 | none,hybrid stack,,0.9651451715842928,,0.9152542372881356,27,1,4,4,7,6,4,6,,,,,
+rule OR adaboost | rule_hybrid_plus32 | none,hybrid OR,,,,0.9152542372881356,27,1,4,4,7,6,4,6,,,,,
+rule average mahalanobis | signals | none,hybrid average,,0.9584012403567728,,0.9152542372881356,27,1,4,4,8,6,3,6,,,,,
+rule OR grad_boost | rule_hybrid_plus32 | none,hybrid OR,,,,0.9152542372881356,27,1,4,4,7,6,4,6,,,,,
+tree | rule_hybrid_plus32 | none,hybrid features,0.980864065573186,0.8603340260835516,0.9355747297983252,0.9152542372881356,27,1,4,4,7,6,4,6,tree,rule_hybrid_plus32,none,,0.0203204925101895
+rule stack mlp | signals | under,hybrid stack,,0.9597672664659884,,0.9152542372881356,27,1,4,4,7,6,4,6,,,,,
+tree | rule_hybrid | none,hybrid features,0.980864065573186,0.8581915731770919,0.9349153891389844,0.9152542372881356,27,1,4,4,7,6,4,6,tree,rule_hybrid,none,,0.0196611518508487
+rule OR lda | rule_hybrid | smote,hybrid OR,,,,0.9152542372881356,27,1,4,4,7,6,4,6,,,,,
+rule stack lda | rule_hybrid_plus32 | none,hybrid stack,,0.957409826100528,,0.9152542372881356,27,1,4,4,7,6,4,6,,,,,
+rule stack one_class_svm | rule_hybrid_plus32 | none,hybrid stack,,0.9460243350311262,,0.9152542372881356,27,1,4,4,7,6,4,6,,,,,
+rule stack random_forest | rule_hybrid | smote,hybrid stack,,0.9566394944311896,,0.9152542372881356,27,1,4,4,7,6,4,6,,,,,
+rule stack grad_boost | rule_hybrid | under,hybrid stack,,0.958484429940109,,0.9152542372881356,27,1,4,4,7,6,4,6,,,,,
+rule stack svm_rbf | signals | under,hybrid stack,,0.9547818826617248,,0.9152542372881356,27,1,4,4,7,6,4,6,,,,,
+rule stack svm_rbf | signals | none,hybrid stack,,0.9567600852464784,,0.9152542372881356,27,1,4,4,7,6,4,6,,,,,
+rule average adaboost | rule_hybrid_plus32 | smote20,hybrid average,,0.935475028556884,,0.9152542372881356,27,1,4,4,7,6,4,6,,,,,
+rule stack svm_rbf | rule_hybrid | none,hybrid stack,,0.959199874795306,,0.9152542372881356,27,1,4,4,7,6,4,6,,,,,
+rule average hist_boost | rule_hybrid | borderline,hybrid average,,0.9711145336980684,,0.9152542372881356,27,1,4,4,7,6,4,6,,,,,
+rule AND hist_boost | rule_hybrid_plus32 | under,hybrid AND,,,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule AND hist_boost | rule_hybrid | none,hybrid AND,,,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule AND hist_boost | rule_hybrid | smote,hybrid AND,,,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule stack logreg | rule_hybrid_plus32 | weight,hybrid stack,,0.914982541611663,,0.912280701754386,26,0,5,4,6,6,4,6,,,,,
+rule stack svm_rbf | rule_hybrid_plus32 | borderline,hybrid stack,,0.942107514997014,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule AND svm_rbf | rule_hybrid | smote20,hybrid AND,,,,0.912280701754386,26,0,5,3,7,6,4,6,,,,,
+rule stack svm_rbf | rule_hybrid_plus32 | none,hybrid stack,,0.9502838257917464,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule AND hist_boost | rule_hybrid | weight,hybrid AND,,,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule stack hist_boost | signals | under,hybrid stack,,0.9182877736650517,,0.912280701754386,26,0,5,4,6,6,4,6,,,,,
+rule stack isolation_forest | rule_hybrid | none,hybrid stack,,0.9615455990224988,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule stack tree | signals | none,hybrid stack,,0.9389727329924856,,0.912280701754386,26,0,5,4,6,6,4,6,,,,,
+rule stack adaboost | rule_hybrid_plus32 | under,hybrid stack,,0.9552221269397264,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule stack svm_rbf | rule_hybrid_plus32 | smote,hybrid stack,,0.9362273917466832,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule stack logreg | rule_hybrid_plus32 | smote,hybrid stack,,0.925217129587896,,0.912280701754386,26,0,5,4,6,6,4,6,,,,,
+rule AND svm_rbf | rule_hybrid_plus32 | none,hybrid AND,,,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule stack mlp | rule_hybrid | smote20,hybrid stack,,0.8954452754378956,,0.912280701754386,26,0,5,4,6,6,4,6,,,,,
+rule stack svm_rbf | rule_hybrid_plus32 | weight,hybrid stack,,0.9416021599492278,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule stack svm_linear | rule_hybrid_plus32 | smote20,hybrid stack,,0.9556202158282668,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule stack svm_linear | rule_hybrid_plus32 | under,hybrid stack,,0.9489752566314642,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule stack svm_linear | rule_hybrid | weight,hybrid stack,,0.9490897543316898,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule stack svm_linear | rule_hybrid | none,hybrid stack,,0.9563998008263016,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule stack svm_linear | rule_hybrid_plus32 | smote,hybrid stack,,0.9560348806646888,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule stack svm_linear | rule_hybrid_plus32 | borderline,hybrid stack,,0.9556202158282668,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule stack svm_rbf | rule_hybrid_plus32 | smote20,hybrid stack,,0.9402591154805592,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule stack svm_linear | rule_hybrid_plus32 | weight,hybrid stack,,0.9553737151973892,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule stack hist_boost | rule_hybrid_plus32 | under,hybrid stack,,0.9523806198921404,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule stack tree | rule_hybrid_plus32 | smote,hybrid stack,,0.9504783060867024,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule average tree | rule_hybrid | weight,hybrid average,,0.9296286782719528,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule stack tree | rule_hybrid | weight,hybrid stack,,0.9620242518705348,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule stack tree | rule_hybrid | borderline,hybrid stack,,0.9615172470583796,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule stack logreg | signals | weight,hybrid stack,,0.9441584556282538,,0.912280701754386,26,0,5,4,6,6,4,6,,,,,
+rule stack logreg | signals | smote,hybrid stack,,0.938700375767742,,0.912280701754386,26,0,5,4,6,6,4,6,,,,,
+rule stack knn3 | rule_hybrid_plus32 | smote,hybrid stack,,0.9328705943259196,,0.912280701754386,26,0,5,4,6,6,4,6,,,,,
+rule stack knn3 | rule_hybrid | smote20,hybrid stack,,0.9315271976441007,,0.912280701754386,26,0,5,4,6,6,4,6,,,,,
+rule stack random_forest | rule_hybrid_plus32 | none,hybrid stack,,0.9628877078677144,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule stack svm_linear | rule_hybrid | smote,hybrid stack,,0.9494546645637728,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule AND random_forest | rule_hybrid_plus32 | borderline,hybrid AND,,,,0.912280701754386,26,0,5,3,7,6,4,6,,,,,
+rule stack lda | rule_hybrid | under,hybrid stack,,0.9348488640660376,,0.912280701754386,26,0,5,4,6,6,4,6,,,,,
+rule AND one_class_svm | signals | none,hybrid AND,,,,0.912280701754386,26,0,5,4,7,5,4,6,,,,,
+rule AND grad_boost | rule_hybrid | none,hybrid AND,,,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule AND hist_boost | rule_hybrid_plus32 | none,hybrid AND,,,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule stack hist_boost | rule_hybrid | under,hybrid stack,,0.9484973953151388,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule stack lda | signals | smote,hybrid stack,,0.9493442956037328,,0.912280701754386,26,0,5,4,6,6,4,6,,,,,
+rule stack extra_trees | rule_hybrid_plus32 | smote20,hybrid stack,,0.9488291588779704,,0.912280701754386,26,0,5,4,6,6,4,6,,,,,
+rule stack logreg | rule_hybrid | none,hybrid stack,,0.9428527586442064,,0.912280701754386,26,0,5,4,6,6,4,6,,,,,
+rule AND extra_trees | rule_hybrid | under,hybrid AND,,,,0.912280701754386,26,0,5,3,7,6,4,6,,,,,
+rule stack extra_trees | rule_hybrid | smote,hybrid stack,,0.9424588401684186,,0.912280701754386,26,0,5,4,6,6,4,6,,,,,
+rule stack logreg | rule_hybrid | smote20,hybrid stack,,0.947091769505038,,0.912280701754386,26,0,5,4,6,6,4,6,,,,,
+rule stack tree | rule_hybrid_plus32 | smote20,hybrid stack,,0.9508591594895068,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule AND tree | rule_hybrid | weight,hybrid AND,,,,0.912280701754386,26,0,5,4,7,6,3,6,,,,,
+rule stack mlp | rule_hybrid | borderline,hybrid stack,,0.8951440934184931,,0.912280701754386,26,0,5,4,6,6,4,6,,,,,
+rule stack mlp | signals | smote,hybrid stack,,0.9276006457259762,,0.912280701754386,26,0,5,4,6,6,4,6,,,,,
+rule stack mlp | rule_hybrid | smote,hybrid stack,,0.8902905223258136,,0.912280701754386,26,0,5,4,6,6,4,6,,,,,
+rule stack logreg | signals | under,hybrid stack,,0.9406163939370772,,0.912280701754386,26,0,5,4,6,6,4,6,,,,,
+rule stack logreg | signals | borderline,hybrid stack,,0.9416650077148075,,0.912280701754386,26,0,5,4,6,6,4,6,,,,,
+rule stack logreg | signals | smote20,hybrid stack,,0.9310045641964148,,0.912280701754386,26,0,5,4,6,6,4,6,,,,,
+rule stack mlp | signals | smote20,hybrid stack,,0.9285458135532042,,0.912280701754386,26,0,5,4,6,6,4,6,,,,,
+rule average hist_boost | rule_hybrid | none,hybrid average,,0.8499640554793638,,0.9032258064516128,28,3,3,4,8,6,4,6,,,,,
+rule OR random_forest | rule_hybrid | none,hybrid OR,,,,0.9032258064516128,28,3,3,4,8,6,4,6,,,,,
+random_forest | rule_hybrid | none,hybrid features,0.9964912157849652,0.9591053526322184,0.9572995642243188,0.9032258064516128,28,3,3,4,8,6,4,6,random_forest,rule_hybrid,none,,0.0540737577727058
+rule average grad_boost | rule_hybrid | weight,hybrid average,,0.9496153752242944,,0.9032258064516128,28,3,3,3,9,6,4,6,,,,,
+rule OR hist_boost | rule_hybrid | smote20,hybrid OR,,,,0.9032258064516128,28,3,3,4,8,6,4,6,,,,,
+rule average isolation_forest | rule_hybrid_plus32 | none,hybrid average,,0.9466994314480768,,0.9032258064516128,28,3,3,4,8,6,4,6,,,,,
+rule average svm_rbf | rule_hybrid | none,hybrid average,,0.9339948735372228,,0.9032258064516128,28,3,3,4,8,6,4,6,,,,,
+rule average adaboost | rule_hybrid | smote,hybrid average,,0.9371608042445458,,0.9032258064516128,28,3,3,4,8,6,4,6,,,,,
+rule average svm_rbf | rule_hybrid_plus32 | weight,hybrid average,,0.9432517517899124,,0.9032258064516128,28,3,3,4,9,6,3,6,,,,,
+rule average hist_boost | rule_hybrid | smote,hybrid average,,0.9667771659434898,,0.9,27,2,4,4,7,6,4,6,,,,,
+rule stack isolation_forest | rule_hybrid_plus32 | none,hybrid stack,,0.9563662457540656,,0.9,27,2,4,4,7,6,4,6,,,,,
+rule stack hist_boost | rule_hybrid | none,hybrid stack,,0.957751597226322,,0.9,27,2,4,4,7,6,4,6,,,,,
+rule OR adaboost | rule_hybrid_plus32 | smote20,hybrid OR,,,,0.9,27,2,4,4,7,6,4,6,,,,,
+rule average hist_boost | rule_hybrid | smote20,hybrid average,,0.9708128235345238,,0.9,27,2,4,4,7,6,4,6,,,,,
+rule stack random_forest | rule_hybrid | weight,hybrid stack,,0.961899065376501,,0.9,27,2,4,4,7,6,4,6,,,,,
+one_class_svm | rule_hybrid | none,unsupervised,0.9614849432166886,0.9374459524656736,0.9169197992771124,0.9,27,2,4,4,7,6,4,6,one_class_svm,rule_hybrid,none,,0.0169197992771122
+rule stack one_class_svm | signals | none,hybrid stack,,0.9459938262594808,,0.9,27,2,4,4,7,6,4,6,,,,,
+rule OR one_class_svm | rule_hybrid | none,hybrid OR,,,,0.9,27,2,4,4,7,6,4,6,,,,,
+rule stack svm_rbf | signals | smote20,hybrid stack,,0.9542673611529844,,0.9,27,2,4,4,7,6,4,6,,,,,
+rule stack adaboost | rule_hybrid | smote20,hybrid stack,,0.9615172470583796,,0.9,27,2,4,4,7,6,4,6,,,,,
+rule stack adaboost | rule_hybrid | smote,hybrid stack,,0.9566302795263392,,0.9,27,2,4,4,7,6,4,6,,,,,
+rule average one_class_svm | rule_hybrid | none,hybrid average,,0.952342297432286,,0.9,27,2,4,4,7,6,4,6,,,,,
+rule stack one_class_svm | rule_hybrid | none,hybrid stack,,0.9459297901179378,,0.9,27,2,4,4,7,6,4,6,,,,,
+rule stack svm_rbf | signals | borderline,hybrid stack,,0.9529530737025992,,0.9,27,2,4,4,7,6,4,6,,,,,
+adaboost | rule_hybrid_plus32 | smote20,hybrid features,1.0,0.9022296163286396,0.9954648526077098,0.9,27,2,4,4,7,6,4,6,adaboost,rule_hybrid_plus32,smote20,,0.0954648526077097
+rule OR svm_linear | rule_hybrid | smote,hybrid OR,,,,0.8985507246376812,31,7,0,4,11,6,4,6,,,,,
+rule stack mlp | signals | borderline,hybrid stack,,0.929680067531808,,0.896551724137931,26,1,5,4,6,6,4,6,,,,,
+rule stack hist_boost | signals | weight,hybrid stack,,0.9272341721807292,,0.896551724137931,26,1,5,4,6,6,4,6,,,,,
+rule stack svm_rbf | rule_hybrid_plus32 | under,hybrid stack,,0.9354723264038414,,0.896551724137931,26,1,5,4,7,6,3,6,,,,,
+rule average svm_rbf | rule_hybrid_plus32 | none,hybrid average,,0.9545675583211136,,0.896551724137931,26,1,5,4,7,6,3,6,,,,,
+rule stack hist_boost | signals | smote,hybrid stack,,0.9077811180597586,,0.896551724137931,26,1,5,4,6,6,4,6,,,,,
+rule stack lda | rule_hybrid | smote,hybrid stack,,0.920042609008642,,0.896551724137931,26,1,5,4,6,6,4,6,,,,,
+rule stack lda | signals | smote20,hybrid stack,,0.9336688454735824,,0.896551724137931,26,1,5,4,6,6,4,6,,,,,
+rule stack lda | rule_hybrid_plus32 | under,hybrid stack,,0.959670105246561,,0.896551724137931,26,1,5,4,7,6,3,6,,,,,
+rule stack lda | signals | borderline,hybrid stack,,0.9517206011263736,,0.896551724137931,26,1,5,4,6,6,4,6,,,,,
+rule stack lda | rule_hybrid | smote20,hybrid stack,,0.9441998053863236,,0.896551724137931,26,1,5,4,6,6,4,6,,,,,
+rule stack grad_boost | signals | none,hybrid stack,,0.9335550630326992,,0.896551724137931,26,1,5,4,6,6,4,6,,,,,
+rule stack random_forest | rule_hybrid_plus32 | weight,hybrid stack,,0.9460288086728176,,0.896551724137931,26,1,5,4,7,6,3,6,,,,,
+rule stack knn3 | rule_hybrid | none,hybrid stack,,0.9318822926243124,,0.896551724137931,26,1,5,4,6,6,4,6,,,,,
+rule stack extra_trees | rule_hybrid_plus32 | weight,hybrid stack,,0.9346964266319104,,0.896551724137931,26,1,5,4,6,6,4,6,,,,,
+rule stack svm_linear | rule_hybrid_plus32 | none,hybrid stack,,0.9542205340724734,,0.896551724137931,26,1,5,4,7,6,3,6,,,,,
+rule stack extra_trees | signals | borderline,hybrid stack,,0.8902520226027336,,0.896551724137931,26,1,5,4,7,6,3,6,,,,,
+rule stack naive_bayes | rule_hybrid_plus32 | under,hybrid stack,,0.94556773164583,,0.896551724137931,26,1,5,4,6,6,4,6,,,,,
+rule stack grad_boost | signals | smote,hybrid stack,,0.9199148275297556,,0.896551724137931,26,1,5,4,6,6,4,6,,,,,
+rule stack knn7 | signals | none,hybrid stack,,0.9196514796448282,,0.896551724137931,26,1,5,4,7,5,4,6,,,,,
+rule stack svm_linear | rule_hybrid | borderline,hybrid stack,,0.9534404557786684,,0.896551724137931,26,1,5,4,7,6,3,6,,,,,
+rule stack knn3 | signals | none,hybrid stack,,0.9323450744826484,,0.896551724137931,26,1,5,4,6,6,4,6,,,,,
+rule stack extra_trees | rule_hybrid | weight,hybrid stack,,0.9398379137851688,,0.896551724137931,26,1,5,4,6,6,4,6,,,,,
+rule stack hist_boost | signals | none,hybrid stack,,0.9021468377876066,,0.896551724137931,26,1,5,4,6,6,4,6,,,,,
+rule stack svm_rbf | signals | smote,hybrid stack,,0.9422206283147724,,0.896551724137931,26,1,5,4,7,6,3,6,,,,,
+rule stack lda | signals | under,hybrid stack,,0.936884890410394,,0.896551724137931,26,1,5,4,6,6,4,6,,,,,
+rule stack svm_linear | rule_hybrid | under,hybrid stack,,0.9521683576788244,,0.896551724137931,26,1,5,4,7,6,3,6,,,,,
+rule stack svm_linear | signals | none,hybrid stack,,0.9551221232910037,,0.896551724137931,26,1,5,4,6,6,4,6,,,,,
+rule stack logreg | rule_hybrid | borderline,hybrid stack,,0.9478369353606544,,0.896551724137931,26,1,5,4,6,6,4,6,,,,,
+rule OR random_forest | signals | borderline,hybrid OR,,,,0.8955223880597015,30,6,1,4,10,6,4,6,,,,,
+rule AND svm_rbf | rule_hybrid | under,hybrid AND,,,,0.8928571428571429,25,0,6,2,7,6,4,6,,,,,
+rule stack logreg | rule_hybrid | under,hybrid stack,,0.9332556220442084,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack logreg | rule_hybrid | weight,hybrid stack,,0.9336105925692472,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack logreg | rule_hybrid_plus32 | smote20,hybrid stack,,0.9205709867247692,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack knn15 | rule_hybrid_plus32 | smote20,hybrid stack,,0.9173190121645024,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack knn15 | rule_hybrid_plus32 | smote,hybrid stack,,0.902323656148221,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack logreg | rule_hybrid_plus32 | under,hybrid stack,,0.9164615691698154,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack logreg | rule_hybrid_plus32 | borderline,hybrid stack,,0.9242816066058172,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack knn7 | rule_hybrid_plus32 | smote,hybrid stack,,0.926057141987706,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack knn15 | signals | borderline,hybrid stack,,0.925805443701101,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack knn15 | rule_hybrid | none,hybrid stack,,0.9181927302103252,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack knn15 | rule_hybrid | smote20,hybrid stack,,0.9054620139005778,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack knn7 | signals | under,hybrid stack,,0.9114611507078872,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack naive_bayes | rule_hybrid | none,hybrid stack,,0.9276915371534918,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack lda | rule_hybrid_plus32 | smote,hybrid stack,,0.9113494584431168,,0.8928571428571429,25,0,6,4,5,6,4,6,,,,,
+rule stack knn7 | rule_hybrid_plus32 | borderline,hybrid stack,,0.9246326247124976,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack naive_bayes | signals | borderline,hybrid stack,,0.9352990315518124,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack naive_bayes | rule_hybrid | smote,hybrid stack,,0.9097335656194808,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack naive_bayes | signals | smote,hybrid stack,,0.9271230094645956,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack naive_bayes | rule_hybrid | smote20,hybrid stack,,0.9129363999930078,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack naive_bayes | rule_hybrid_plus32 | smote20,hybrid stack,,0.9473067419397222,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack naive_bayes | rule_hybrid_plus32 | smote,hybrid stack,,0.9478312633139684,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack naive_bayes | rule_hybrid_plus32 | borderline,hybrid stack,,0.947040371115902,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack lda | signals | none,hybrid stack,,0.9419714420807914,,0.8928571428571429,25,0,6,4,6,5,4,6,,,,,
+rule stack naive_bayes | signals | under,hybrid stack,,0.932332204378137,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack naive_bayes | signals | none,hybrid stack,,0.9264477912523796,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack knn7 | signals | borderline,hybrid stack,,0.9294871809424388,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack naive_bayes | signals | smote20,hybrid stack,,0.9295805624692172,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack knn3 | signals | smote20,hybrid stack,,0.9307046517935263,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack knn7 | rule_hybrid | smote,hybrid stack,,0.9243358079107906,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack knn7 | rule_hybrid | borderline,hybrid stack,,0.9181907978688756,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack knn3 | signals | smote,hybrid stack,,0.9406004476043044,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack knn7 | rule_hybrid | smote20,hybrid stack,,0.9109153679202874,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack knn3 | signals | borderline,hybrid stack,,0.9384189281556156,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack knn15 | signals | none,hybrid stack,,0.9204899468819888,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack knn3 | rule_hybrid_plus32 | borderline,hybrid stack,,0.9278768655657824,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack knn15 | signals | under,hybrid stack,,0.909249043427548,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack knn3 | rule_hybrid | smote,hybrid stack,,0.935124109743846,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack knn3 | rule_hybrid_plus32 | smote20,hybrid stack,,0.921008914383173,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack knn3 | rule_hybrid_plus32 | under,hybrid stack,,0.9110487873642846,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack naive_bayes | rule_hybrid | borderline,hybrid stack,,0.914837093212787,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack extra_trees | signals | weight,hybrid stack,,0.8865487862910724,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack knn7 | rule_hybrid_plus32 | smote20,hybrid stack,,0.9205872346995958,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack svm_linear | signals | borderline,hybrid stack,,0.9359673125663114,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack svm_linear | signals | smote,hybrid stack,,0.9309870204157952,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack mlp | rule_hybrid | under,hybrid stack,,0.916843171135289,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack mlp | rule_hybrid_plus32 | under,hybrid stack,,0.9566186796131616,,0.8928571428571429,25,0,6,4,6,5,4,6,,,,,
+rule AND svm_rbf | rule_hybrid_plus32 | weight,hybrid AND,,,,0.8928571428571429,25,0,6,4,7,6,2,6,,,,,
+rule stack svm_linear | signals | under,hybrid stack,,0.9447103570825706,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack svm_linear | signals | smote20,hybrid stack,,0.9301857852808776,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack svm_linear | signals | weight,hybrid stack,,0.9284262080577194,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule AND lof | signals | none,hybrid AND,,,,0.8928571428571429,25,0,6,4,6,5,4,6,,,,,
+rule AND lof | rule_hybrid | none,hybrid AND,,,,0.8928571428571429,25,0,6,4,6,5,4,6,,,,,
+rule stack extra_trees | signals | smote20,hybrid stack,,0.8841804128866692,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack knn15 | signals | smote20,hybrid stack,,0.9103293923698126,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule stack extra_trees | rule_hybrid | borderline,hybrid stack,,0.9444382371863738,,0.8928571428571429,25,0,6,4,6,6,3,6,,,,,
+rule OR svm_rbf | signals | smote,hybrid OR,,,,0.8923076923076924,29,5,2,4,9,6,4,6,,,,,
+rule OR naive_bayes | rule_hybrid | none,hybrid OR,,,,0.8923076923076924,29,5,2,4,9,6,4,6,,,,,
+rule OR svm_linear | rule_hybrid_plus32 | none,hybrid OR,,,,0.8923076923076924,29,5,2,4,9,6,4,6,,,,,
+rule OR random_forest | rule_hybrid_plus32 | none,hybrid OR,,,,0.8888888888888888,28,4,3,4,8,6,4,6,,,,,
+hist_boost | rule_hybrid | borderline,hybrid features,0.9814711042969732,0.9073525835666596,0.8996043010961731,0.8888888888888888,28,4,3,4,8,6,4,6,hist_boost,rule_hybrid,borderline,,0.0107154122072842
+rule OR adaboost | rule_hybrid | smote,hybrid OR,,,,0.8888888888888888,28,4,3,4,8,6,4,6,,,,,
+rule average svm_linear | rule_hybrid | smote20,hybrid average,,0.962222508099484,,0.8888888888888888,28,4,3,4,8,6,4,6,,,,,
+svm_rbf | rule_hybrid | none,hybrid features,0.9924904335626116,0.887216411273577,0.9402974149643134,0.8888888888888888,28,4,3,4,8,6,4,6,svm_rbf,rule_hybrid,none,,0.0514085260754245
+random_forest | rule_hybrid_plus32 | none,hybrid features,0.999078026012786,0.9612794772981528,0.966928457056425,0.8888888888888888,28,4,3,4,8,6,4,6,random_forest,rule_hybrid_plus32,none,,0.0780395681675362
+rule average random_forest | rule_hybrid_plus32 | none,hybrid average,,0.9649568096813572,,0.8888888888888888,28,4,3,4,8,6,4,6,,,,,
+rule OR svm_rbf | rule_hybrid | none,hybrid OR,,,,0.8888888888888888,28,4,3,4,8,6,4,6,,,,,
+adaboost | rule_hybrid | smote,hybrid features,1.0,0.9281057400292076,0.97404779629507,0.8888888888888888,28,4,3,4,8,6,4,6,adaboost,rule_hybrid,smote,,0.0851589074061811
+rule OR hist_boost | rule_hybrid | borderline,hybrid OR,,,,0.8888888888888888,28,4,3,4,8,6,4,6,,,,,
+rule stack adaboost | signals | under,hybrid stack,,0.8909283583562937,,0.8852459016393442,27,3,4,4,7,6,4,6,,,,,
+rule stack tree | rule_hybrid_plus32 | none,hybrid stack,,0.9475539851164702,,0.8852459016393442,27,3,4,4,7,6,4,6,,,,,
+rule OR lda | rule_hybrid | under,hybrid OR,,,,0.8852459016393442,27,3,4,4,7,6,4,6,,,,,
+rule average one_class_svm | signals | none,hybrid average,,0.9502830679545368,,0.8852459016393442,27,3,4,4,7,6,4,6,,,,,
+rule OR one_class_svm | signals | none,hybrid OR,,,,0.8852459016393442,27,3,4,4,7,6,4,6,,,,,
+rule average lda | rule_hybrid_plus32 | none,hybrid average,,0.9359327006994712,,0.8852459016393442,27,3,4,4,7,6,4,6,,,,,
+rule stack adaboost | rule_hybrid | borderline,hybrid stack,,0.95583439873796,,0.8852459016393442,27,3,4,4,7,6,4,6,,,,,
+rule OR logreg | rule_hybrid_plus32 | none,hybrid OR,,,,0.8852459016393442,27,3,4,4,7,6,4,6,,,,,
+rule stack tree | rule_hybrid | none,hybrid stack,,0.946835988661837,,0.8852459016393442,27,3,4,4,7,6,4,6,,,,,
+rule OR mahalanobis | rule_hybrid | none,hybrid OR,,,,0.8852459016393442,27,3,4,4,7,6,4,6,,,,,
+mahalanobis | rule_hybrid | none,unsupervised,0.933460831830216,0.9288053009965512,0.8923596698434457,0.8852459016393442,27,3,4,4,7,6,4,6,mahalanobis,rule_hybrid,none,,0.0071137682041014
+rule average hist_boost | rule_hybrid_plus32 | under,hybrid average,,0.8067669441170232,,0.8823529411764706,30,7,1,4,10,6,4,6,,,,,
+rule OR naive_bayes | rule_hybrid | borderline,hybrid OR,,,,0.8823529411764706,30,7,1,4,10,6,4,6,,,,,
+rule OR random_forest | signals | smote20,hybrid OR,,,,0.8823529411764706,30,7,1,4,10,6,4,6,,,,,
+rule average svm_rbf | rule_hybrid | smote20,hybrid average,,0.9386967459331148,,0.8823529411764706,30,7,1,4,10,6,4,6,,,,,
+rule stack tree | signals | under,hybrid stack,,0.9461079833010886,,0.8813559322033898,26,2,5,4,6,6,4,6,,,,,
+rule stack extra_trees | rule_hybrid_plus32 | none,hybrid stack,,0.9554679989637912,,0.8813559322033898,26,2,5,4,7,6,3,6,,,,,
+rule stack adaboost | signals | borderline,hybrid stack,,0.9283283950732032,,0.8813559322033898,26,2,5,4,6,6,4,6,,,,,
+rule stack adaboost | signals | none,hybrid stack,,0.9064032036004284,,0.8813559322033898,26,2,5,4,6,6,4,6,,,,,
+rule stack tree | signals | smote,hybrid stack,,0.9483637950158466,,0.8813559322033898,26,2,5,4,6,6,4,6,,,,,
+rule stack svm_rbf | rule_hybrid | under,hybrid stack,,0.9419668500671808,,0.8813559322033898,26,2,5,4,7,6,3,6,,,,,
+rule stack random_forest | rule_hybrid_plus32 | under,hybrid stack,,0.952417015951896,,0.8813559322033898,26,2,5,4,7,6,3,6,,,,,
+rule stack grad_boost | signals | smote20,hybrid stack,,0.9128827983160576,,0.8813559322033898,26,2,5,4,6,6,4,6,,,,,
+rule stack grad_boost | signals | weight,hybrid stack,,0.8968497282084321,,0.8813559322033898,26,2,5,4,6,6,4,6,,,,,
+rule stack grad_boost | signals | borderline,hybrid stack,,0.9195997002588656,,0.8813559322033898,26,2,5,4,6,6,4,6,,,,,
+rule stack svm_rbf | rule_hybrid | weight,hybrid stack,,0.9402913344173928,,0.8813559322033898,26,2,5,4,6,6,4,6,,,,,
+rule stack svm_rbf | rule_hybrid | smote20,hybrid stack,,0.950233959519755,,0.8813559322033898,26,2,5,4,7,6,3,6,,,,,
+rule stack svm_linear | rule_hybrid | smote20,hybrid stack,,0.9566114230274892,,0.8813559322033898,26,2,5,4,7,6,3,6,,,,,
+rule average svm_linear | rule_hybrid_plus32 | none,hybrid average,,0.9499162326704104,,0.8813559322033898,26,2,5,3,9,6,2,6,,,,,
+rule stack svm_rbf | signals | weight,hybrid stack,,0.9407873228915988,,0.8813559322033898,26,2,5,4,6,6,4,6,,,,,
+rule stack tree | signals | weight,hybrid stack,,0.9278025861890288,,0.8813559322033898,26,2,5,4,6,6,4,6,,,,,
+rule average isolation_forest | rule_hybrid | none,hybrid average,,0.9638731910950132,,0.8813559322033898,26,2,5,3,8,6,3,6,,,,,
+rule stack tree | signals | smote20,hybrid stack,,0.927043024228986,,0.8813559322033898,26,2,5,4,6,6,4,6,,,,,
+rule stack extra_trees | rule_hybrid | smote20,hybrid stack,,0.9519048117438532,,0.8813559322033898,26,2,5,4,7,6,3,6,,,,,
+rule stack adaboost | rule_hybrid | under,hybrid stack,,0.953436078396643,,0.8813559322033898,26,2,5,4,7,6,3,6,,,,,
+rule stack adaboost | signals | smote,hybrid stack,,0.9154700110696128,,0.8813559322033898,26,2,5,4,6,6,4,6,,,,,
+rule average hist_boost | rule_hybrid | under,hybrid average,,0.7786394350147186,,0.8787878787878788,29,6,2,4,9,6,4,6,,,,,
+rule OR extra_trees | rule_hybrid_plus32 | none,hybrid OR,,,,0.8787878787878788,29,6,2,4,9,6,4,6,,,,,
+rule stack naive_bayes | rule_hybrid_plus32 | none,hybrid stack,,0.9360900637459182,,0.8771929824561403,25,1,6,4,6,6,3,6,,,,,
+rule stack mlp | rule_hybrid | none,hybrid stack,,0.8965313534381094,,0.8771929824561403,25,1,6,4,6,5,4,6,,,,,
+rule stack knn3 | rule_hybrid | borderline,hybrid stack,,0.938213038813052,,0.8771929824561403,25,1,6,4,6,6,3,6,,,,,
+rule stack lda | rule_hybrid | borderline,hybrid stack,,0.954888416853908,,0.8771929824561403,25,1,6,4,6,6,3,6,,,,,
+rule average grad_boost | rule_hybrid_plus32 | none,hybrid average,,0.9160063713097572,,0.8771929824561403,25,1,6,4,7,6,2,6,,,,,
+rule stack knn15 | signals | smote,hybrid stack,,0.9255093846252594,,0.8771929824561403,25,1,6,4,6,6,3,6,,,,,
+rule stack random_forest | signals | smote,hybrid stack,,0.9071833886237568,,0.8771929824561403,25,1,6,4,6,6,3,6,,,,,
+rule stack knn7 | rule_hybrid | none,hybrid stack,,0.9173356862711056,,0.8771929824561403,25,1,6,4,6,6,3,6,,,,,
+rule stack knn3 | signals | under,hybrid stack,,0.9136732912542423,,0.8771929824561403,25,1,6,4,6,6,3,6,,,,,
+rule stack grad_boost | signals | under,hybrid stack,,0.8830294725431483,,0.8771929824561403,25,1,6,4,6,6,3,6,,,,,
+rule stack knn7 | signals | smote,hybrid stack,,0.9316972023357876,,0.8771929824561403,25,1,6,4,6,6,3,6,,,,,
+rule stack knn7 | signals | smote20,hybrid stack,,0.9251103180572928,,0.8771929824561403,25,1,6,4,6,6,3,6,,,,,
+rule stack lda | rule_hybrid | none,hybrid stack,,0.9376179324972556,,0.8771929824561403,25,1,6,4,6,5,4,6,,,,,
+rule stack knn15 | rule_hybrid | borderline,hybrid stack,,0.9057078697083618,,0.8771929824561403,25,1,6,4,6,6,3,6,,,,,
+rule stack knn15 | rule_hybrid | smote,hybrid stack,,0.9075157928922276,,0.8771929824561403,25,1,6,4,6,6,3,6,,,,,
+rule stack extra_trees | rule_hybrid_plus32 | smote,hybrid stack,,0.9310130779598784,,0.8771929824561403,25,1,6,4,6,6,3,6,,,,,
+rule stack svm_rbf | rule_hybrid | smote,hybrid stack,,0.941960458266353,,0.8771929824561403,25,1,6,4,6,6,3,6,,,,,
+rule stack knn3 | rule_hybrid_plus32 | none,hybrid stack,,0.935764465540594,,0.8771929824561403,25,1,6,4,6,6,3,6,,,,,
+rule stack logreg | rule_hybrid_plus32 | none,hybrid stack,,0.9199261786487896,,0.8771929824561403,25,1,6,4,6,6,3,6,,,,,
+rule stack knn15 | rule_hybrid_plus32 | borderline,hybrid stack,,0.9120982536787728,,0.8771929824561403,25,1,6,4,6,6,3,6,,,,,
+rule stack knn15 | rule_hybrid | under,hybrid stack,,0.9039956476513904,,0.8771929824561403,25,1,6,4,6,6,3,6,,,,,
+rule stack extra_trees | signals | smote,hybrid stack,,0.8870051568448634,,0.8771929824561403,25,1,6,4,6,6,3,6,,,,,
+rule stack logreg | rule_hybrid | smote,hybrid stack,,0.94383110501366,,0.8771929824561403,25,1,6,4,6,6,3,6,,,,,
+rule stack extra_trees | signals | none,hybrid stack,,0.8786684044358773,,0.8771929824561403,25,1,6,4,6,6,3,6,,,,,
+rule OR logreg | rule_hybrid_plus32 | under,hybrid OR,,,,0.875,28,5,3,4,8,6,4,6,,,,,
+rule OR logreg | rule_hybrid_plus32 | weight,hybrid OR,,,,0.875,28,5,3,4,8,6,4,6,,,,,
+rule OR mahalanobis | signals | none,hybrid OR,,,,0.875,28,5,3,4,8,6,4,6,,,,,
+rule OR hist_boost | rule_hybrid | none,hybrid OR,,,,0.875,28,5,3,4,8,6,4,6,,,,,
+rule OR tree | rule_hybrid | weight,hybrid OR,,,,0.875,28,5,3,4,8,6,4,6,,,,,
+rule average svm_linear | rule_hybrid | smote,hybrid average,,0.963449608737992,,0.875,28,5,3,4,8,6,4,6,,,,,
+rule stack knn7 | rule_hybrid_plus32 | under,hybrid stack,,0.8975464238122984,,0.8727272727272727,24,0,7,4,5,6,3,6,,,,,
+rule AND grad_boost | rule_hybrid_plus32 | none,hybrid AND,,,,0.8727272727272727,24,0,7,4,7,6,1,6,,,,,
+rule AND extra_trees | rule_hybrid | none,hybrid AND,,,,0.8727272727272727,24,0,7,2,7,6,3,6,,,,,
+rule AND svm_rbf | signals | weight,hybrid AND,,,,0.8727272727272727,24,0,7,1,7,6,4,6,,,,,
+rule stack knn15 | rule_hybrid_plus32 | under,hybrid stack,,0.8975375589408564,,0.8727272727272727,24,0,7,4,5,6,3,6,,,,,
+rule average svm_rbf | signals | none,hybrid average,,0.9341093803195392,,0.8709677419354839,27,4,4,4,8,6,3,6,,,,,
+rule average hist_boost | rule_hybrid_plus32 | smote,hybrid average,,0.9140177152333224,,0.8709677419354839,27,4,4,4,7,6,4,6,,,,,
+rule average adaboost | rule_hybrid_plus32 | borderline,hybrid average,,0.933090228597141,,0.8709677419354839,27,4,4,4,7,6,4,6,,,,,
+rule average one_class_svm | rule_hybrid_plus32 | none,hybrid average,,0.9500753202868286,,0.8709677419354839,27,4,4,4,7,6,4,6,,,,,
+rule average adaboost | rule_hybrid | borderline,hybrid average,,0.9375010139124722,,0.8709677419354839,27,4,4,4,7,6,4,6,,,,,
+rule average svm_rbf | signals | smote20,hybrid average,,0.9467067933556844,,0.8709677419354839,27,4,4,4,8,6,3,6,,,,,
+rule average grad_boost | rule_hybrid_plus32 | under,hybrid average,,0.8681155540526764,,0.8709677419354839,27,4,4,4,7,6,4,6,,,,,
+rule stack random_forest | rule_hybrid | under,hybrid stack,,0.9574866310160428,,0.8709677419354839,27,4,4,4,7,6,4,6,,,,,
+rule OR logreg | rule_hybrid | smote,hybrid OR,,,,0.8695652173913043,30,8,1,4,10,6,4,6,,,,,
+rule OR logreg | rule_hybrid | borderline,hybrid OR,,,,0.8695652173913043,30,8,1,4,10,6,4,6,,,,,
+random_forest | rule_hybrid | weight,hybrid features,0.9998927052210462,0.869283963170993,0.9164052154091638,0.8695652173913043,30,8,1,4,10,6,4,6,random_forest,rule_hybrid,weight,,0.0468399980178594
+rule OR random_forest | rule_hybrid | weight,hybrid OR,,,,0.8695652173913043,30,8,1,4,10,6,4,6,,,,,
+one_class_svm | signals | none,unsupervised,0.9641036958641368,0.9315135485619674,0.9067277694139074,0.8666666666666667,26,3,5,4,7,5,4,6,one_class_svm,signals,none,,0.0400611027472407
+rule stack hist_boost | signals | borderline,hybrid stack,,0.9134643762113052,,0.8666666666666667,26,3,5,4,6,6,4,6,,,,,
+rule stack extra_trees | rule_hybrid | under,hybrid stack,,0.9422142413961714,,0.8666666666666667,26,3,5,4,7,6,3,6,,,,,
+rule OR hist_boost | rule_hybrid | smote,hybrid OR,,,,0.8656716417910447,29,7,2,4,9,6,4,6,,,,,
+rule average svm_rbf | rule_hybrid | borderline,hybrid average,,0.9301522457175476,,0.8656716417910447,29,7,2,4,9,6,4,6,,,,,
+rule stack knn7 | rule_hybrid | under,hybrid stack,,0.9091478096717124,,0.8620689655172413,25,2,6,4,6,6,3,6,,,,,
+rule average svm_linear | rule_hybrid | none,hybrid average,,0.9380670788496448,,0.8620689655172413,25,2,6,4,8,6,1,6,,,,,
+rule stack random_forest | signals | weight,hybrid stack,,0.8877236045212455,,0.8620689655172413,25,2,6,4,6,6,3,6,,,,,
+rule stack adaboost | signals | smote20,hybrid stack,,0.9054629302879716,,0.8620689655172413,25,2,6,4,6,6,3,6,,,,,
+rule average adaboost | rule_hybrid | none,hybrid average,,0.9354362360517484,,0.8620689655172413,25,2,6,2,7,6,4,6,,,,,
+rule stack extra_trees | signals | under,hybrid stack,,0.8763477195455533,,0.8620689655172413,25,2,6,4,6,6,3,6,,,,,
+rule stack knn3 | rule_hybrid | under,hybrid stack,,0.9151784365952846,,0.8620689655172413,25,2,6,4,6,6,3,6,,,,,
+rule stack random_forest | signals | borderline,hybrid stack,,0.8862078171761356,,0.8620689655172413,25,2,6,4,6,6,3,6,,,,,
+rule stack random_forest | signals | smote20,hybrid stack,,0.8833098864986672,,0.8620689655172413,25,2,6,4,6,6,3,6,,,,,
+rule average extra_trees | rule_hybrid_plus32 | none,hybrid average,,0.9476991838297222,,0.8615384615384616,28,6,3,4,9,6,3,6,,,,,
+rule OR tree | rule_hybrid | borderline,hybrid OR,,,,0.8615384615384616,28,6,3,4,8,6,4,6,,,,,
+rule OR svm_linear | rule_hybrid | borderline,hybrid OR,,,,0.8615384615384616,28,6,3,4,8,6,4,6,,,,,
+rule average tree | rule_hybrid_plus32 | under,hybrid average,,0.8104711260456385,,0.8571428571428571,27,5,4,4,7,6,4,6,,,,,
+adaboost | rule_hybrid | none,hybrid features,1.0,0.9087695906569287,0.9796103375222724,0.8571428571428571,27,5,4,4,7,6,4,6,adaboost,rule_hybrid,none,,0.1224674803794153
+rule average hist_boost | rule_hybrid_plus32 | borderline,hybrid average,,0.9308105030786916,,0.8571428571428571,27,5,4,4,7,6,4,6,,,,,
+rule stack knn7 | rule_hybrid_plus32 | none,hybrid stack,,0.9108929148970758,,0.8571428571428571,24,1,7,4,5,6,3,6,,,,,
+rule average grad_boost | rule_hybrid | under,hybrid average,,0.8795672966868207,,0.8571428571428571,27,5,4,4,7,6,4,6,,,,,
+rule average tree | rule_hybrid_plus32 | none,hybrid average,,0.92878436774833,,0.8571428571428571,24,1,7,4,7,6,1,6,,,,,
+adaboost | rule_hybrid | borderline,hybrid features,0.999915340036308,0.9139344148151892,0.9472989810069228,0.8571428571428571,27,5,4,4,7,6,4,6,adaboost,rule_hybrid,borderline,,0.0901561238640658
+rule average knn15 | signals | smote,hybrid average,,0.80391409728225,,0.8571428571428571,24,1,7,0,9,6,3,6,,,,,
+rule OR hist_boost | rule_hybrid | weight,hybrid OR,,,,0.8571428571428571,27,5,4,4,7,6,4,6,,,,,
+rule average svm_rbf | rule_hybrid_plus32 | under,hybrid average,,0.9222487542256512,,0.8571428571428571,24,1,7,4,7,6,1,6,,,,,
+tree | rule_hybrid | weight,hybrid features,0.986841112913203,0.84604444680346,0.9445553811935764,0.8571428571428571,27,5,4,4,8,6,3,6,tree,rule_hybrid,weight,,0.0874125240507192
+rule average adaboost | rule_hybrid_plus32 | smote,hybrid average,,0.9242586829287706,,0.8571428571428571,27,5,4,4,7,6,4,6,,,,,
+rule OR adaboost | rule_hybrid | none,hybrid OR,,,,0.8571428571428571,27,5,4,4,7,6,4,6,,,,,
+rule stack mlp | signals | none,hybrid stack,,0.9226585223544874,,0.8571428571428571,24,1,7,4,6,5,3,6,,,,,
+hist_boost | rule_hybrid | none,hybrid features,0.989483490318354,0.9213962030857134,0.9287533577552248,0.8571428571428571,27,5,4,4,8,6,3,6,hist_boost,rule_hybrid,none,,0.0716105006123676
+rule stack knn15 | rule_hybrid_plus32 | none,hybrid stack,,0.8931756351618536,,0.8571428571428571,24,1,7,4,5,6,3,6,,,,,
+grad_boost | rule_hybrid_plus32 | none,hybrid features,1.0,0.8920623771063221,0.9644166121151658,0.8571428571428571,24,1,7,4,7,6,1,6,grad_boost,rule_hybrid_plus32,none,,0.1072737549723087
+rule average tree | rule_hybrid | under,hybrid average,,0.8245277628920282,,0.8571428571428571,27,5,4,4,7,6,4,6,,,,,
+rule average tree | signals | none,hybrid average,,0.8835237933639887,,0.8571428571428571,27,5,4,4,8,6,3,6,,,,,
+rule OR adaboost | rule_hybrid | borderline,hybrid OR,,,,0.8571428571428571,27,5,4,4,7,6,4,6,,,,,
+rule OR lda | rule_hybrid | borderline,hybrid OR,,,,0.8529411764705882,29,8,2,4,9,6,4,6,,,,,
+rule average random_forest | rule_hybrid_plus32 | smote20,hybrid average,,0.8974924433920386,,0.8529411764705882,29,8,2,4,9,6,4,6,,,,,
+rule average lof | rule_hybrid_plus32 | none,hybrid average,,0.8333706531836523,,0.8524590163934426,26,4,5,4,6,6,4,6,,,,,
+rule AND svm_rbf | rule_hybrid_plus32 | smote20,hybrid AND,,,,0.8518518518518519,23,0,8,4,7,6,0,6,,,,,
+rule AND svm_rbf | rule_hybrid | smote,hybrid AND,,,,0.8518518518518519,23,0,8,4,7,6,0,6,,,,,
+rule AND svm_rbf | rule_hybrid_plus32 | smote,hybrid AND,,,,0.8518518518518519,23,0,8,4,7,6,0,6,,,,,
+rule AND svm_rbf | rule_hybrid_plus32 | borderline,hybrid AND,,,,0.8518518518518519,23,0,8,4,7,6,0,6,,,,,
+rule AND random_forest | rule_hybrid_plus32 | under,hybrid AND,,,,0.8518518518518519,23,0,8,4,7,6,0,6,,,,,
+rule AND grad_boost | rule_hybrid | smote,hybrid AND,,,,0.8518518518518519,23,0,8,0,7,6,4,6,,,,,
+rule AND tree | rule_hybrid_plus32 | smote20,hybrid AND,,,,0.8518518518518519,23,0,8,4,7,6,0,6,,,,,
+rule AND random_forest | rule_hybrid_plus32 | weight,hybrid AND,,,,0.8518518518518519,23,0,8,1,7,6,3,6,,,,,
+rule average naive_bayes | rule_hybrid | smote,hybrid average,,0.8029650693472503,,0.8518518518518519,23,0,8,0,11,6,0,6,,,,,
+rule AND logreg | rule_hybrid | smote20,hybrid AND,,,,0.8518518518518519,23,0,8,4,7,6,0,6,,,,,
+rule AND extra_trees | rule_hybrid_plus32 | smote20,hybrid AND,,,,0.8518518518518519,23,0,8,0,7,6,4,6,,,,,
+rule AND tree | rule_hybrid_plus32 | borderline,hybrid AND,,,,0.8518518518518519,23,0,8,4,7,6,0,6,,,,,
+rule AND hist_boost | rule_hybrid_plus32 | smote,hybrid AND,,,,0.8518518518518519,23,0,8,4,7,6,0,6,,,,,
+rule AND svm_rbf | signals | under,hybrid AND,,,,0.8518518518518519,23,0,8,0,7,6,4,6,,,,,
+rule AND extra_trees | rule_hybrid | borderline,hybrid AND,,,,0.8518518518518519,23,0,8,4,7,6,0,6,,,,,
+rule AND extra_trees | rule_hybrid | smote20,hybrid AND,,,,0.8518518518518519,23,0,8,0,7,6,4,6,,,,,
+rule AND extra_trees | rule_hybrid_plus32 | borderline,hybrid AND,,,,0.8518518518518519,23,0,8,1,7,6,3,6,,,,,
+rule AND adaboost | rule_hybrid | under,hybrid AND,,,,0.8518518518518519,23,0,8,4,7,6,0,6,,,,,
+rule AND tree | rule_hybrid | smote,hybrid AND,,,,0.8518518518518519,23,0,8,0,7,6,4,6,,,,,
+rule AND one_class_svm | rule_hybrid_plus32 | none,hybrid AND,,,,0.8518518518518519,23,0,8,4,6,6,1,6,,,,,
+rule AND tree | rule_hybrid_plus32 | weight,hybrid AND,,,,0.8518518518518519,23,0,8,4,7,6,0,6,,,,,
+rule AND random_forest | rule_hybrid | smote20,hybrid AND,,,,0.8518518518518519,23,0,8,0,7,6,4,6,,,,,
+rule average naive_bayes | rule_hybrid | smote20,hybrid average,,0.7990096775858643,,0.8518518518518519,23,0,8,0,11,6,0,6,,,,,
+rule stack naive_bayes | rule_hybrid | under,hybrid stack,,0.9217653671103002,,0.8518518518518519,23,0,8,2,6,6,3,6,,,,,
+hist_boost | rule_hybrid | smote,hybrid features,0.9772898035404372,0.8209512108431318,0.870535096707283,0.8484848484848485,28,7,3,4,9,6,3,6,hist_boost,rule_hybrid,smote,,0.0220502482224345
+rule average svm_rbf | rule_hybrid | smote,hybrid average,,0.9451691431307024,,0.8484848484848485,28,7,3,4,9,6,3,6,,,,,
+rule OR svm_linear | rule_hybrid | none,hybrid OR,,,,0.8484848484848485,28,7,3,4,8,6,4,6,,,,,
+rule OR svm_rbf | signals | none,hybrid OR,,,,0.8484848484848485,28,7,3,4,8,6,4,6,,,,,
+rule average knn3 | rule_hybrid_plus32 | none,hybrid average,,0.8793403380123046,,0.8484848484848485,28,7,3,4,9,6,3,6,,,,,
+rule OR svm_linear | rule_hybrid | smote20,hybrid OR,,,,0.8484848484848485,28,7,3,4,8,6,4,6,,,,,
+rule average hist_boost | rule_hybrid_plus32 | none,hybrid average,,0.9129622960927672,,0.8484848484848485,28,7,3,4,9,6,3,6,,,,,
+svm_rbf | signals | none,ML,0.9914840242388548,0.8764774351148525,0.9303731818960644,0.8484848484848485,28,7,3,4,8,6,4,6,svm_rbf,signals,none,,0.0818883334112159
+rule stack svm_rbf | rule_hybrid | borderline,hybrid stack,,0.9471250545786531,,0.847457627118644,25,3,6,4,6,6,3,6,,,,,
+rule stack hist_boost | signals | smote20,hybrid stack,,0.8926224317561887,,0.847457627118644,25,3,6,4,6,6,3,6,,,,,
+rule average mahalanobis | rule_hybrid_plus32 | none,hybrid average,,0.9013175070018,,0.847457627118644,25,3,6,4,7,6,2,6,,,,,
+rule stack random_forest | signals | none,hybrid stack,,0.8819419471239313,,0.847457627118644,25,3,6,4,6,6,3,6,,,,,
+rule stack extra_trees | rule_hybrid_plus32 | borderline,hybrid stack,,0.9383616335927388,,0.847457627118644,25,3,6,4,6,6,3,6,,,,,
+rule OR mlp | rule_hybrid | smote20,hybrid OR,,,,0.8450704225352113,30,10,1,4,10,6,4,6,,,,,
+rule OR svm_rbf | rule_hybrid | weight,hybrid OR,,,,0.8450704225352113,30,10,1,4,10,6,4,6,,,,,
+rule OR hist_boost | rule_hybrid_plus32 | none,hybrid OR,,,,0.8450704225352113,30,10,1,4,10,6,4,6,,,,,
+rule OR random_forest | rule_hybrid | smote,hybrid OR,,,,0.8450704225352113,30,10,1,4,10,6,4,6,,,,,
+random_forest | rule_hybrid | smote,hybrid features,0.9970751257494362,0.8464153487148931,0.9099669054580004,0.8450704225352113,30,10,1,4,10,6,4,6,random_forest,rule_hybrid,smote,,0.064896482922789
+svm_rbf | rule_hybrid | weight,hybrid features,0.7891108331332712,0.6641768321863352,0.8651123513425361,0.8450704225352113,30,10,1,4,10,6,4,6,svm_rbf,rule_hybrid,weight,,0.0200419288073248
+rule OR logreg | rule_hybrid | weight,hybrid OR,,,,0.8450704225352113,30,10,1,4,10,6,4,6,,,,,
+rule OR grad_boost | rule_hybrid | none,hybrid OR,,,,0.84375,27,6,4,4,7,6,4,6,,,,,
+adaboost | rule_hybrid_plus32 | borderline,hybrid features,1.0,0.9014186457935393,0.99672131147541,0.84375,27,6,4,4,7,6,4,6,adaboost,rule_hybrid_plus32,borderline,,0.1529713114754098
+rule OR adaboost | rule_hybrid_plus32 | smote,hybrid OR,,,,0.84375,27,6,4,4,7,6,4,6,,,,,
+rule OR adaboost | rule_hybrid_plus32 | borderline,hybrid OR,,,,0.84375,27,6,4,4,7,6,4,6,,,,,
+hist_boost | rule_hybrid_plus32 | weight,hybrid features,0.9585616765352678,0.9146248519379914,0.904425196891494,0.84375,27,6,4,4,7,6,4,6,hist_boost,rule_hybrid_plus32,weight,,0.0606751968914941
+rule OR logreg | rule_hybrid_plus32 | smote20,hybrid OR,,,,0.84375,27,6,4,4,7,6,4,6,,,,,
+rule OR logreg | rule_hybrid_plus32 | smote,hybrid OR,,,,0.84375,27,6,4,4,7,6,4,6,,,,,
+adaboost | rule_hybrid_plus32 | smote,hybrid features,1.0,0.8364571264781111,0.9927818757023824,0.84375,27,6,4,4,7,6,4,6,adaboost,rule_hybrid_plus32,smote,,0.1490318757023825
+rule OR hist_boost | rule_hybrid_plus32 | weight,hybrid OR,,,,0.84375,27,6,4,4,7,6,4,6,,,,,
+rule average random_forest | rule_hybrid | under,hybrid average,,0.8898307591882281,,0.84375,27,6,4,4,7,6,4,6,,,,,
+rule average knn3 | signals | none,hybrid average,,0.8969947653224417,,0.84375,27,6,4,4,8,6,3,6,,,,,
+tree | rule_hybrid_plus32 | weight,hybrid features,0.9870545731570088,0.7489113142813332,0.9447869486151528,0.8421052631578947,24,2,7,4,8,6,0,6,tree,rule_hybrid_plus32,weight,,0.1026816854572579
+rule average svm_rbf | signals | weight,hybrid average,,0.893452086502154,,0.8405797101449275,29,9,2,3,10,6,4,6,,,,,
+grad_boost | rule_hybrid | weight,hybrid features,0.9870361492605504,0.8604211528283143,0.9061528363444004,0.8405797101449275,29,9,2,4,9,6,4,6,grad_boost,rule_hybrid,weight,,0.0655731261994729
+rule OR grad_boost | rule_hybrid | weight,hybrid OR,,,,0.8405797101449275,29,9,2,4,9,6,4,6,,,,,
+hist_boost | rule_hybrid | weight,hybrid features,0.955957809522897,0.9526402288725492,0.9149874372283934,0.8387096774193549,26,5,5,4,7,6,3,6,hist_boost,rule_hybrid,weight,,0.0762777598090385
+rule average random_forest | rule_hybrid | weight,hybrid average,,0.9581842582521888,,0.8387096774193549,26,5,5,2,8,6,4,6,,,,,
+rule OR svm_linear | rule_hybrid | weight,hybrid OR,,,,0.8378378378378378,31,12,0,4,11,6,4,6,,,,,
+rule average svm_rbf | signals | borderline,hybrid average,,0.9274529240336976,,0.835820895522388,28,8,3,3,9,6,4,6,,,,,
+rule average knn3 | rule_hybrid | borderline,hybrid average,,0.8673171477561897,,0.835820895522388,28,8,3,4,9,6,3,6,,,,,
+rule average svm_linear | rule_hybrid | borderline,hybrid average,,0.96005512720113,,0.835820895522388,28,8,3,4,8,6,4,6,,,,,
+rule average logreg | rule_hybrid | smote,hybrid average,,0.9062715040133776,,0.835820895522388,28,8,3,3,10,6,4,5,,,,,
+rule average logreg | rule_hybrid | weight,hybrid average,,0.9074360896456796,,0.835820895522388,28,8,3,3,10,6,3,6,,,,,
+rule average svm_linear | rule_hybrid | weight,hybrid average,,0.9643711122486296,,0.835820895522388,28,8,3,4,9,6,3,6,,,,,
+random_forest | rule_hybrid | borderline,hybrid features,0.9971525678663612,0.8607416965105039,0.922813503245229,0.835820895522388,28,8,3,4,8,6,4,6,random_forest,rule_hybrid,borderline,,0.086992607722841
+rule OR random_forest | rule_hybrid | borderline,hybrid OR,,,,0.835820895522388,28,8,3,4,8,6,4,6,,,,,
+rule average random_forest | rule_hybrid_plus32 | under,hybrid average,,0.8781858543132176,,0.8333333333333334,30,11,1,4,10,6,4,6,,,,,
+rule OR lda | rule_hybrid | none,hybrid OR,,,,0.8333333333333334,30,11,1,4,10,6,4,6,,,,,
+rule OR logreg | rule_hybrid | smote20,hybrid OR,,,,0.8333333333333334,30,11,1,4,10,6,4,6,,,,,
+rule OR random_forest | rule_hybrid_plus32 | weight,hybrid OR,,,,0.8333333333333334,30,11,1,4,10,6,4,6,,,,,
+rule average knn3 | rule_hybrid | none,hybrid average,,0.8920836868298037,,0.8307692307692308,27,7,4,4,8,6,3,6,,,,,
+rule average logreg | rule_hybrid | smote20,hybrid average,,0.8995602170474241,,0.8307692307692308,27,7,4,2,10,6,3,6,,,,,
+rule average naive_bayes | signals | none,hybrid average,,0.7954145097082578,,0.8301886792452831,22,0,9,0,10,6,0,6,,,,,
+rule AND logreg | rule_hybrid | smote,hybrid AND,,,,0.8301886792452831,22,0,9,4,7,6,0,5,,,,,
+rule AND logreg | rule_hybrid | weight,hybrid AND,,,,0.8301886792452831,22,0,9,3,7,6,0,6,,,,,
+rule AND grad_boost | rule_hybrid | under,hybrid AND,,,,0.8301886792452831,22,0,9,4,7,6,4,1,,,,,
+rule average naive_bayes | rule_hybrid | under,hybrid average,,0.7957491004608312,,0.8301886792452831,22,0,9,0,9,6,1,6,,,,,
+rule AND grad_boost | rule_hybrid_plus32 | under,hybrid AND,,,,0.8301886792452831,22,0,9,4,7,6,4,1,,,,,
+rule AND hist_boost | rule_hybrid | smote20,hybrid AND,,,,0.8301886792452831,22,0,9,4,7,6,4,1,,,,,
+rule AND svm_rbf | rule_hybrid_plus32 | under,hybrid AND,,,,0.8301886792452831,22,0,9,4,6,6,0,6,,,,,
+rule OR grad_boost | rule_hybrid | smote20,hybrid OR,,,,0.8285714285714286,29,10,2,4,9,6,4,6,,,,,
+rule OR logreg | rule_hybrid | none,hybrid OR,,,,0.8285714285714286,29,10,2,4,9,6,4,6,,,,,
+hist_boost | rule_hybrid_plus32 | none,hybrid features,0.9971496097699506,0.92198290193947,0.9292214321350416,0.8285714285714286,29,10,2,4,10,6,3,6,hist_boost,rule_hybrid_plus32,none,,0.1006500035636129
+rule average hist_boost | rule_hybrid_plus32 | smote20,hybrid average,,0.933576782301981,,0.8285714285714286,29,10,2,4,9,6,4,6,,,,,
+rule OR knn15 | rule_hybrid | under,hybrid OR,,,,0.8266666666666667,31,13,0,4,11,6,4,6,,,,,
+rule average random_forest | rule_hybrid | borderline,hybrid average,,0.9218868485337844,,0.8253968253968254,26,6,5,2,8,6,4,6,,,,,
+rule average grad_boost | rule_hybrid | none,hybrid average,,0.9383953355889626,,0.8253968253968254,26,6,5,4,7,6,3,6,,,,,
+grad_boost | rule_hybrid | none,hybrid features,1.0,0.92018411536595,0.9571681292092348,0.8253968253968254,26,6,5,4,7,6,3,6,grad_boost,rule_hybrid,none,,0.1317713038124093
+rule average adaboost | signals | none,hybrid average,,0.8766791277955253,,0.8235294117647058,28,9,3,2,10,6,4,6,,,,,
+rule OR random_forest | rule_hybrid | smote20,hybrid OR,,,,0.8235294117647058,28,9,3,4,8,6,4,6,,,,,
+rule OR tree | rule_hybrid | smote,hybrid OR,,,,0.8235294117647058,28,9,3,4,8,6,4,6,,,,,
+rule average knn7 | signals | none,hybrid average,,0.8897232194148994,,0.8235294117647058,28,9,3,4,9,6,3,6,,,,,
+rule average svm_rbf | rule_hybrid | weight,hybrid average,,0.8671110796320187,,0.8235294117647058,28,9,3,3,9,6,4,6,,,,,
+rule OR extra_trees | rule_hybrid | smote20,hybrid OR,,,,0.821917808219178,30,12,1,4,10,6,4,6,,,,,
+rule OR grad_boost | rule_hybrid | smote,hybrid OR,,,,0.821917808219178,30,12,1,4,10,6,4,6,,,,,
+rule average grad_boost | signals | under,hybrid average,,0.7676374723071349,,0.821917808219178,30,12,1,4,10,6,4,6,,,,,
+rule OR mlp | rule_hybrid | borderline,hybrid OR,,,,0.821917808219178,30,12,1,4,10,6,4,6,,,,,
+rule OR svm_rbf | rule_hybrid | smote20,hybrid OR,,,,0.821917808219178,30,12,1,4,10,6,4,6,,,,,
+rule average svm_rbf | rule_hybrid_plus32 | smote20,hybrid average,,0.9301546155438464,,0.819672131147541,25,5,6,4,8,6,1,6,,,,,
+rule stack random_forest | signals | under,hybrid stack,,0.8760354290830026,,0.819672131147541,25,5,6,4,6,6,3,6,,,,,
+rule OR logreg | rule_hybrid_plus32 | borderline,hybrid OR,,,,0.8181818181818182,27,8,4,4,7,6,4,6,,,,,
+rule average random_forest | rule_hybrid_plus32 | smote,hybrid average,,0.8942195838514442,,0.8181818181818182,27,8,4,4,9,6,2,6,,,,,
+rule OR tree | rule_hybrid | smote20,hybrid OR,,,,0.8181818181818182,27,8,4,4,7,6,4,6,,,,,
+rule OR lda | rule_hybrid_plus32 | under,hybrid OR,,,,0.8181818181818182,27,8,4,4,7,6,4,6,,,,,
+rule OR hist_boost | rule_hybrid_plus32 | smote20,hybrid OR,,,,0.8169014084507042,29,11,2,4,9,6,4,6,,,,,
+rule OR grad_boost | rule_hybrid_plus32 | weight,hybrid OR,,,,0.8169014084507042,29,11,2,4,9,6,4,6,,,,,
+hist_boost | rule_hybrid_plus32 | smote20,hybrid features,0.9907077670255248,0.8692762211316661,0.8757777776509093,0.8169014084507042,29,11,2,4,9,6,4,6,hist_boost,rule_hybrid_plus32,smote20,,0.058876369200205
+grad_boost | rule_hybrid_plus32 | weight,hybrid features,0.979434859749937,0.7448795041456575,0.9015026286270464,0.8169014084507042,29,11,2,4,9,6,4,6,grad_boost,rule_hybrid_plus32,weight,,0.0846012201763422
+rule average extra_trees | rule_hybrid | weight,hybrid average,,0.9382333867857304,,0.8169014084507042,29,11,2,3,11,6,3,6,,,,,
+rule average random_forest | rule_hybrid_plus32 | borderline,hybrid average,,0.8686129031433651,,0.8169014084507042,29,11,2,4,9,6,4,6,,,,,
+rule OR extra_trees | rule_hybrid | weight,hybrid OR,,,,0.8157894736842105,31,14,0,4,11,6,4,6,,,,,
+rule OR extra_trees | rule_hybrid_plus32 | smote,hybrid OR,,,,0.8157894736842105,31,14,0,4,11,6,4,6,,,,,
+rule average knn15 | rule_hybrid_plus32 | smote,hybrid average,,0.8080663562528729,,0.8148148148148148,22,1,9,0,10,6,0,6,,,,,
+rule OR extra_trees | rule_hybrid_plus32 | smote20,hybrid OR,,,,0.8108108108108109,30,13,1,4,10,6,4,6,,,,,
+rule average grad_boost | signals | weight,hybrid average,,0.8874772512545375,,0.8108108108108109,30,13,1,4,10,6,4,6,,,,,
+rule average svm_linear | rule_hybrid_plus32 | borderline,hybrid average,,0.9384410252289974,,0.8076923076923077,21,0,10,1,8,6,0,6,,,,,
+rule average svm_linear | rule_hybrid_plus32 | smote,hybrid average,,0.9384410252289974,,0.8076923076923077,21,0,10,1,8,6,0,6,,,,,
+rule AND extra_trees | rule_hybrid_plus32 | none,hybrid AND,,,,0.8076923076923077,21,0,10,1,7,6,1,6,,,,,
+rule AND svm_rbf | signals | smote20,hybrid AND,,,,0.8076923076923077,21,0,10,2,7,6,0,6,,,,,
+rule AND tree | rule_hybrid | borderline,hybrid AND,,,,0.8076923076923077,21,0,10,4,7,6,3,1,,,,,
+rule average naive_bayes | rule_hybrid | none,hybrid average,,0.8266197376974884,,0.8076923076923077,21,0,10,0,9,6,0,6,,,,,
+rule average svm_linear | rule_hybrid_plus32 | smote20,hybrid average,,0.9384410252289974,,0.8076923076923077,21,0,10,1,8,6,0,6,,,,,
+rule stack lda | rule_hybrid_plus32 | borderline,hybrid stack,,0.8203614556640576,,0.8076923076923077,21,0,10,4,2,6,3,6,,,,,
+hist_boost | rule_hybrid | smote20,hybrid features,0.9796789810071612,0.9045975696663222,0.9250015114060656,0.8070175438596491,23,3,8,4,8,6,4,1,hist_boost,rule_hybrid,smote20,,0.1179839675464166
+rule average random_forest | rule_hybrid | smote20,hybrid average,,0.9273811415753486,,0.8064516129032258,25,6,6,1,8,6,4,6,,,,,
+rule OR tree | rule_hybrid_plus32 | smote20,hybrid OR,,,,0.8059701492537313,27,9,4,4,7,6,4,6,,,,,
+rule OR tree | rule_hybrid_plus32 | borderline,hybrid OR,,,,0.8059701492537313,27,9,4,4,7,6,4,6,,,,,
+rule OR lda | rule_hybrid_plus32 | none,hybrid OR,,,,0.8059701492537313,27,9,4,4,7,6,4,6,,,,,
+hist_boost | rule_hybrid_plus32 | borderline,hybrid features,0.988166793340235,0.8356589302640277,0.8891945685226028,0.8059701492537313,27,9,4,4,7,6,4,6,hist_boost,rule_hybrid_plus32,borderline,,0.0832244192688714
+rule OR isolation_forest | rule_hybrid_plus32 | none,hybrid OR,,,,0.8059701492537313,27,9,4,4,7,6,4,6,,,,,
+rule average lda | rule_hybrid | none,hybrid average,,0.8424777423923244,,0.8059701492537313,27,9,4,4,8,6,3,6,,,,,
+rule OR hist_boost | rule_hybrid_plus32 | borderline,hybrid OR,,,,0.8059701492537313,27,9,4,4,7,6,4,6,,,,,
+rule OR random_forest | rule_hybrid_plus32 | smote20,hybrid OR,,,,0.8055555555555556,29,12,2,4,9,6,4,6,,,,,
+svm_rbf | rule_hybrid | smote20,hybrid features,0.9674035488172318,0.773218329395756,0.8712849724055841,0.8055555555555556,29,12,2,3,10,6,4,6,svm_rbf,rule_hybrid,smote20,,0.0657294168500285
+rule average knn15 | rule_hybrid | none,hybrid average,,0.8742675993944863,,0.8055555555555556,29,12,2,4,10,6,3,6,,,,,
+random_forest | rule_hybrid_plus32 | smote20,hybrid features,0.9997896514547367,0.8156080953918264,0.907906466094946,0.8055555555555556,29,12,2,4,9,6,4,6,random_forest,rule_hybrid_plus32,smote20,,0.1023509105393902
+rule average svm_linear | signals | smote,hybrid average,,0.7539310050019391,,0.8,22,2,9,0,9,6,1,6,,,,,
+rule OR svm_linear | rule_hybrid | under,hybrid OR,,,,0.8,28,11,3,4,8,6,4,6,,,,,
+SELECTED among pure ML (signals only),selected,,,,0.8,28,11,3,4,8,6,4,6,,,,0.8154557714285714,
+rule average tree | rule_hybrid | smote,hybrid average,,0.9317986630195406,,0.8,24,5,7,0,8,6,4,6,,,,,
+svm_rbf | rule_hybrid | borderline,hybrid features,0.8707945914744528,0.735817163319386,0.8643607832332375,0.8,30,14,1,4,10,6,4,6,svm_rbf,rule_hybrid,borderline,,0.0643607832332374
+rule OR naive_bayes | rule_hybrid | under,hybrid OR,,,,0.8,28,11,3,4,8,6,4,6,,,,,
+rule OR extra_trees | rule_hybrid | none,hybrid OR,,,,0.8,28,11,3,4,8,6,4,6,,,,,
+rule average svm_rbf | signals | smote,hybrid average,,0.9362467780501234,,0.8,24,5,7,1,9,6,2,6,,,,,
+rule average knn7 | rule_hybrid | none,hybrid average,,0.8843188441739684,,0.8,28,11,3,4,9,6,3,6,,,,,
+rule average naive_bayes | signals | under,hybrid average,,0.7285900003498941,,0.8,22,2,9,0,10,6,0,6,,,,,
+rule OR random_forest | signals | under,hybrid OR,,,,0.8,30,14,1,4,10,6,4,6,,,,,
+rule OR lda | rule_hybrid_plus32 | smote20,hybrid OR,,,,0.8,30,14,1,4,10,6,4,6,,,,,
+rule OR svm_rbf | rule_hybrid | borderline,hybrid OR,,,,0.8,30,14,1,4,10,6,4,6,,,,,
+rule OR svm_rbf | rule_hybrid | smote,hybrid OR,,,,0.7948717948717948,31,16,0,4,11,6,4,6,,,,,
+rule OR extra_trees | rule_hybrid | borderline,hybrid OR,,,,0.7945205479452054,29,13,2,4,9,6,4,6,,,,,
+rule OR hist_boost | rule_hybrid_plus32 | smote,hybrid OR,,,,0.7945205479452054,29,13,2,4,9,6,4,6,,,,,
+rule OR random_forest | rule_hybrid_plus32 | borderline,hybrid OR,,,,0.7945205479452054,29,13,2,4,9,6,4,6,,,,,
+rule OR svm_rbf | rule_hybrid_plus32 | borderline,hybrid OR,,,,0.7945205479452054,29,13,2,4,9,6,4,6,,,,,
+rule OR adaboost | rule_hybrid_plus32 | under,hybrid OR,,,,0.7945205479452054,29,13,2,4,9,6,4,6,,,,,
+rule average grad_boost | rule_hybrid | borderline,hybrid average,,0.9332306728753405,,0.7941176470588235,27,10,4,4,7,6,4,6,,,,,
+rule average extra_trees | rule_hybrid | none,hybrid average,,0.9465924192936096,,0.7941176470588235,27,10,4,3,8,6,4,6,,,,,
+rule average random_forest | rule_hybrid | smote,hybrid average,,0.9331101126074032,,0.7936507936507936,25,7,6,1,8,6,4,6,,,,,
+rule average tree | rule_hybrid_plus32 | weight,hybrid average,,0.9328501744930892,,0.7931034482758621,23,4,8,4,7,6,0,6,,,,,
+rule stack logreg | signals | none,hybrid stack,,0.8912169693007724,,0.7924528301886793,21,1,10,4,2,5,4,6,,,,,
+rule OR knn7 | rule_hybrid | under,hybrid OR,,,,0.7894736842105263,30,15,1,4,10,6,4,6,,,,,
+random_forest | rule_hybrid | under,hybrid features,0.9438340821824428,0.769381083374623,0.8658843860889881,0.7887323943661971,28,12,3,4,8,6,4,6,random_forest,rule_hybrid,under,,0.0771519917227909
+rule OR lda | rule_hybrid_plus32 | borderline,hybrid OR,,,,0.7887323943661971,28,12,3,4,8,6,4,6,,,,,
+rule OR random_forest | rule_hybrid | under,hybrid OR,,,,0.7887323943661971,28,12,3,4,8,6,4,6,,,,,
+rule average extra_trees | rule_hybrid | smote,hybrid average,,0.939343446296668,,0.7878787878787878,26,9,5,0,10,6,4,6,,,,,
+rule average logreg | rule_hybrid | none,hybrid average,,0.9055724541942676,,0.7878787878787878,26,9,5,1,10,6,3,6,,,,,
+rule AND logreg | rule_hybrid | none,hybrid AND,,,,0.7843137254901961,20,0,11,1,7,6,0,6,,,,,
+rule stack lda | rule_hybrid_plus32 | smote20,hybrid stack,,0.8286272941030062,,0.7843137254901961,20,0,11,4,1,6,3,6,,,,,
+rule AND logreg | rule_hybrid | borderline,hybrid AND,,,,0.7843137254901961,20,0,11,4,7,6,0,3,,,,,
+rule AND svm_linear | rule_hybrid | none,hybrid AND,,,,0.7843137254901961,20,0,11,1,7,6,0,6,,,,,
+rule AND logreg | rule_hybrid | under,hybrid AND,,,,0.7843137254901961,20,0,11,3,7,6,0,4,,,,,
+rule AND isolation_forest | rule_hybrid | none,hybrid AND,,,,0.7843137254901961,20,0,11,0,7,6,1,6,,,,,
+rule AND svm_linear | rule_hybrid | under,hybrid AND,,,,0.7843137254901961,20,0,11,4,7,6,0,3,,,,,
+random_forest | rule_hybrid_plus32 | smote,hybrid features,0.999198673706255,0.799210288276281,0.8672210410763889,0.7837837837837838,29,14,2,4,9,6,4,6,random_forest,rule_hybrid_plus32,smote,,0.0834372572926051
+rule OR adaboost | rule_hybrid | under,hybrid OR,,,,0.7837837837837838,29,14,2,4,9,6,4,6,,,,,
+rule OR random_forest | rule_hybrid_plus32 | smote,hybrid OR,,,,0.7837837837837838,29,14,2,4,9,6,4,6,,,,,
+rule OR svm_linear | rule_hybrid_plus32 | under,hybrid OR,,,,0.782608695652174,27,11,4,4,7,6,4,6,,,,,
+rule average lda | rule_hybrid_plus32 | borderline,hybrid average,,0.8517266589932841,,0.782608695652174,27,11,4,4,8,6,3,6,,,,,
+logreg | rule_hybrid | smote,hybrid features,0.9768768717950708,0.847529114338974,0.8836573460851763,0.78125,25,8,6,4,10,6,0,5,logreg,rule_hybrid,smote,,0.1024073460851763
+rule average grad_boost | rule_hybrid_plus32 | weight,hybrid average,,0.929574969181338,,0.78125,25,8,6,2,7,6,4,6,,,,,
+rule average svm_rbf | rule_hybrid_plus32 | borderline,hybrid average,,0.9397359286331328,,0.7796610169491526,23,5,8,2,8,6,1,6,,,,,
+rule average grad_boost | signals | none,hybrid average,,0.8902300951137144,,0.7796610169491526,23,5,8,0,8,6,3,6,,,,,
+SELECTED among ML incl. rule features,selected,,,,0.7796610169491526,23,5,8,4,7,6,0,6,,,,0.9357169714285714,
+rule OR extra_trees | rule_hybrid_plus32 | borderline,hybrid OR,,,,0.7792207792207793,30,16,1,4,10,6,4,6,,,,,
+rule OR isolation_forest | rule_hybrid | none,hybrid OR,,,,0.7792207792207793,30,16,1,4,10,6,4,6,,,,,
+random_forest | rule_hybrid_plus32 | borderline,hybrid features,0.995475302301679,0.7903703815197831,0.8912064675240886,0.7777777777777778,28,13,3,3,9,6,4,6,random_forest,rule_hybrid_plus32,borderline,,0.1134286897463108
+rule OR grad_boost | rule_hybrid | under,hybrid OR,,,,0.7777777777777778,28,13,3,4,8,6,4,6,,,,,
+rule average lda | rule_hybrid_plus32 | smote20,hybrid average,,0.8602763044661813,,0.7777777777777778,28,13,3,4,9,6,3,6,,,,,
+rule OR logreg | rule_hybrid | under,hybrid OR,,,,0.7777777777777778,28,13,3,4,8,6,4,6,,,,,
+rule OR svm_rbf | rule_hybrid_plus32 | under,hybrid OR,,,,0.7777777777777778,28,13,3,4,8,6,4,6,,,,,
+rule average extra_trees | rule_hybrid_plus32 | smote20,hybrid average,,0.9321659833113386,,0.7761194029850746,26,10,5,1,10,6,3,6,,,,,
+rule average random_forest | rule_hybrid_plus32 | weight,hybrid average,,0.923291913570269,,0.7761194029850746,26,10,5,2,9,6,3,6,,,,,
+rule OR svm_rbf | rule_hybrid_plus32 | none,hybrid OR,,,,0.7733333333333333,29,15,2,4,9,6,4,6,,,,,
+hist_boost | rule_hybrid | under,hybrid features,0.7524577911366147,0.5060288811394396,0.7408759683803281,0.7733333333333333,29,15,2,4,9,6,4,6,hist_boost,rule_hybrid,under,,-0.0324573649530052
+rule OR svm_rbf | rule_hybrid_plus32 | smote20,hybrid OR,,,,0.7733333333333333,29,15,2,4,9,6,4,6,,,,,
+rule OR hist_boost | rule_hybrid | under,hybrid OR,,,,0.7733333333333333,29,15,2,4,9,6,4,6,,,,,
+rule OR grad_boost | rule_hybrid | borderline,hybrid OR,,,,0.7714285714285715,27,12,4,4,7,6,4,6,,,,,
+grad_boost | rule_hybrid | borderline,hybrid features,0.9952810547789248,0.797544839152032,0.870197444230796,0.7714285714285715,27,12,4,4,7,6,4,6,grad_boost,rule_hybrid,borderline,,0.0987688728022245
+rule OR svm_rbf | signals | weight,hybrid OR,,,,0.7692307692307693,30,17,1,4,10,6,4,6,,,,,
+rule average naive_bayes | rule_hybrid | borderline,hybrid average,,0.7480961913989257,,0.7692307692307693,20,1,11,0,11,6,0,3,,,,,
+rule average grad_boost | rule_hybrid | smote20,hybrid average,,0.9675963051012848,,0.7692307692307693,25,9,6,0,9,6,4,6,,,,,
+rule OR extra_trees | rule_hybrid | under,hybrid OR,,,,0.7692307692307693,30,17,1,4,10,6,4,6,,,,,
+extra_trees | rule_hybrid_plus32 | none,hybrid features,0.9837456956272586,0.9284353348355912,0.9176215284253816,0.7666666666666667,23,6,8,1,9,6,1,6,extra_trees,rule_hybrid_plus32,none,,0.1509548617587147
+rule average svm_linear | rule_hybrid_plus32 | under,hybrid average,,0.8783054373198819,,0.7666666666666667,23,6,8,4,7,6,0,6,,,,,
+rule average svm_linear | rule_hybrid | under,hybrid average,,0.9319548589665804,,0.7666666666666667,23,6,8,4,7,6,0,6,,,,,
+random_forest | rule_hybrid_plus32 | weight,hybrid features,1.0,0.8222255394631417,0.8702664109429139,0.7647058823529411,26,11,5,1,10,6,3,6,random_forest,rule_hybrid_plus32,weight,,0.1055605285899727
+rule average extra_trees | rule_hybrid | under,hybrid average,,0.8949064544400237,,0.7647058823529411,26,11,5,1,9,6,4,6,,,,,
+logreg | rule_hybrid | smote20,hybrid features,0.9799698669538508,0.849209706064236,0.8780197728444407,0.7647058823529411,26,11,5,4,10,6,0,6,logreg,rule_hybrid,smote20,,0.1133138904914995
+rule average svm_linear | rule_hybrid_plus32 | weight,hybrid average,,0.9315756740429718,,0.7636363636363637,21,3,10,1,8,6,0,6,,,,,
+rule average svm_linear | signals | none,hybrid average,,0.8614618772085635,,0.7636363636363637,21,3,10,1,8,5,1,6,,,,,
+rule OR hist_boost | rule_hybrid_plus32 | under,hybrid OR,,,,0.7631578947368421,29,16,2,4,9,6,4,6,,,,,
+rule average knn3 | rule_hybrid | smote20,hybrid average,,0.8985639133290054,,0.7619047619047619,24,8,7,0,9,6,3,6,,,,,
+rule OR tree | rule_hybrid_plus32 | smote,hybrid OR,,,,0.7605633802816901,27,13,4,4,7,6,4,6,,,,,
+rule AND svm_linear | rule_hybrid_plus32 | none,hybrid AND,,,,0.76,19,0,12,0,7,6,0,6,,,,,
+rule AND svm_linear | rule_hybrid | weight,hybrid AND,,,,0.76,19,0,12,4,7,6,0,2,,,,,
+rule AND knn7 | signals | none,hybrid AND,,,,0.76,19,0,12,0,7,6,0,6,,,,,
+rule AND svm_linear | rule_hybrid | borderline,hybrid AND,,,,0.76,19,0,12,4,7,6,0,2,,,,,
+rule AND knn7 | signals | smote,hybrid AND,,,,0.76,19,0,12,0,7,6,0,6,,,,,
+rule AND knn3 | signals | none,hybrid AND,,,,0.76,19,0,12,0,7,6,0,6,,,,,
+rule AND knn3 | signals | smote,hybrid AND,,,,0.76,19,0,12,0,7,6,0,6,,,,,
+rule AND knn7 | rule_hybrid | smote,hybrid AND,,,,0.76,19,0,12,0,7,6,0,6,,,,,
+rule AND logreg | rule_hybrid_plus32 | none,hybrid AND,,,,0.76,19,0,12,0,7,6,0,6,,,,,
+rule AND extra_trees | rule_hybrid | weight,hybrid AND,,,,0.76,19,0,12,0,7,6,0,6,,,,,
+rule AND knn7 | rule_hybrid | none,hybrid AND,,,,0.76,19,0,12,0,7,6,0,6,,,,,
+rule AND grad_boost | signals | weight,hybrid AND,,,,0.76,19,0,12,0,7,6,0,6,,,,,
+rule AND knn3 | rule_hybrid | smote,hybrid AND,,,,0.76,19,0,12,0,7,6,0,6,,,,,
+rule AND adaboost | signals | none,hybrid AND,,,,0.76,19,0,12,0,7,6,0,6,,,,,
+rule AND knn15 | signals | smote,hybrid AND,,,,0.76,19,0,12,0,7,6,0,6,,,,,
+rule AND knn15 | signals | none,hybrid AND,,,,0.76,19,0,12,0,7,6,0,6,,,,,
+rule AND mahalanobis | signals | none,hybrid AND,,,,0.76,19,0,12,0,7,6,0,6,,,,,
+rule AND knn15 | rule_hybrid_plus32 | none,hybrid AND,,,,0.76,19,0,12,0,7,6,0,6,,,,,
+rule AND lda | rule_hybrid_plus32 | under,hybrid AND,,,,0.76,19,0,12,0,7,6,0,6,,,,,
+rule AND svm_rbf | signals | borderline,hybrid AND,,,,0.76,19,0,12,0,7,6,0,6,,,,,
+rule AND naive_bayes | rule_hybrid_plus32 | none,hybrid AND,,,,0.76,19,0,12,0,7,6,0,6,,,,,
+rule AND naive_bayes | rule_hybrid | under,hybrid AND,,,,0.76,19,0,12,0,7,6,0,6,,,,,
+rule AND naive_bayes | rule_hybrid | none,hybrid AND,,,,0.76,19,0,12,0,7,6,0,6,,,,,
+rule AND naive_bayes | rule_hybrid | smote,hybrid AND,,,,0.76,19,0,12,0,7,6,0,6,,,,,
+rule AND knn3 | rule_hybrid | none,hybrid AND,,,,0.76,19,0,12,0,7,6,0,6,,,,,
+rule AND naive_bayes | signals | under,hybrid AND,,,,0.76,19,0,12,0,7,6,0,6,,,,,
+rule AND lda | rule_hybrid | borderline,hybrid AND,,,,0.76,19,0,12,2,7,6,0,4,,,,,
+rule AND knn15 | rule_hybrid | smote,hybrid AND,,,,0.76,19,0,12,0,7,6,0,6,,,,,
+rule AND knn15 | rule_hybrid | none,hybrid AND,,,,0.76,19,0,12,0,7,6,0,6,,,,,
+rule AND svm_rbf | signals | smote,hybrid AND,,,,0.76,19,0,12,0,7,6,0,6,,,,,
+rule OR random_forest | rule_hybrid_plus32 | under,hybrid OR,,,,0.759493670886076,30,18,1,4,10,6,4,6,,,,,
+rule average tree | rule_hybrid | borderline,hybrid average,,0.9279171179325976,,0.7586206896551724,22,5,9,4,8,6,3,1,,,,,
+rule average logreg | rule_hybrid | borderline,hybrid average,,0.8968708087541084,,0.7575757575757576,25,10,6,2,10,6,3,4,,,,,
+rule average svm_rbf | signals | under,hybrid average,,0.9175257771481298,,0.7575757575757576,25,10,6,2,8,6,3,6,,,,,
+rule average extra_trees | rule_hybrid | smote20,hybrid average,,0.9255546348593828,,0.7575757575757576,25,10,6,0,9,6,4,6,,,,,
+rule average svm_rbf | rule_hybrid | under,hybrid average,,0.909047064714929,,0.7575757575757576,25,10,6,2,8,6,3,6,,,,,
+rule average knn7 | rule_hybrid | borderline,hybrid average,,0.8636174351387996,,0.7575757575757576,25,10,6,0,10,6,3,6,,,,,
+logreg | rule_hybrid | weight,hybrid features,0.9767821911899582,0.8541063448081715,0.8592789891280141,0.7575757575757576,25,10,6,3,10,6,0,6,logreg,rule_hybrid,weight,,0.1017032315522565
+svm_rbf | rule_hybrid_plus32 | none,hybrid features,1.0,0.770157134086101,0.9862155786133512,0.7567567567567568,28,15,3,4,9,6,3,6,svm_rbf,rule_hybrid_plus32,none,,0.2294588218565945
+svm_linear | rule_hybrid_plus32 | borderline,hybrid features,1.0,0.7400740141185475,0.999092970521542,0.7547169811320755,20,2,11,0,9,6,0,5,svm_linear,rule_hybrid_plus32,borderline,,0.2443759893894664
+svm_linear | rule_hybrid_plus32 | smote,hybrid features,1.0,0.739966926570358,0.999092970521542,0.7547169811320755,20,2,11,0,9,6,0,5,svm_linear,rule_hybrid_plus32,smote,,0.2443759893894664
+svm_linear | rule_hybrid_plus32 | smote20,hybrid features,1.0,0.7399983444962629,0.999092970521542,0.7547169811320755,20,2,11,0,9,6,0,5,svm_linear,rule_hybrid_plus32,smote20,,0.2443759893894664
+lda | rule_hybrid_plus32 | smote,hybrid features,0.998868680392425,0.7133247011323133,0.96391027622447,0.7547169811320755,20,2,11,0,8,6,0,6,lda,rule_hybrid_plus32,smote,,0.2091932950923944
+grad_boost | rule_hybrid | smote,hybrid features,0.9902580976951456,0.8319122779847008,0.8675351314449251,0.7536231884057971,26,12,5,0,10,6,4,6,grad_boost,rule_hybrid,smote,,0.113911943039128
+extra_trees | rule_hybrid | smote20,hybrid features,0.97524956009085,0.8802617582166933,0.8384694852707629,0.7536231884057971,26,12,5,0,10,6,4,6,extra_trees,rule_hybrid,smote20,,0.0848462968649658
+extra_trees | rule_hybrid | under,hybrid features,0.9674070796356592,0.8511643052129019,0.8179793325417922,0.7532467532467533,29,17,2,3,10,6,4,6,extra_trees,rule_hybrid,under,,0.0647325792950389
+rule OR svm_rbf | rule_hybrid | under,hybrid OR,,,,0.7532467532467533,29,17,2,4,9,6,4,6,,,,,
+rule OR grad_boost | rule_hybrid_plus32 | under,hybrid OR,,,,0.75,27,14,4,4,7,6,4,6,,,,,
+rule OR svm_rbf | signals | smote20,hybrid OR,,,,0.75,30,19,1,4,10,6,4,6,,,,,
+tree | rule_hybrid | smote,hybrid features,0.9672819560537784,0.8238957563967978,0.867754293391821,0.75,24,9,7,0,8,6,4,6,tree,rule_hybrid,smote,,0.1177542933918209
+rule average knn3 | rule_hybrid | smote,hybrid average,,0.9048708720730252,,0.75,24,9,7,0,9,6,3,6,,,,,
+random_forest | rule_hybrid | smote20,hybrid features,0.9993147981013653,0.8677684136792057,0.9439145819885812,0.75,24,9,7,0,8,6,4,6,random_forest,rule_hybrid,smote20,,0.1939145819885812
+rule OR one_class_svm | rule_hybrid_plus32 | none,hybrid OR,,,,0.7466666666666667,28,16,3,4,8,6,4,6,,,,,
+hist_boost | rule_hybrid_plus32 | under,hybrid features,0.7539765208910851,0.506368415118362,0.7415353271078278,0.7466666666666667,28,16,3,4,9,6,3,6,hist_boost,rule_hybrid_plus32,under,,-0.0051313395588389
+rule average knn7 | rule_hybrid | smote20,hybrid average,,0.8762830471166809,,0.746268656716418,25,11,6,0,10,6,3,6,,,,,
+rule average knn15 | signals | none,hybrid average,,0.8748916512886776,,0.746268656716418,25,11,6,0,10,6,3,6,,,,,
+extra_trees | rule_hybrid | none,hybrid features,0.9857837481707128,0.93450164770711,0.8755075716167783,0.746268656716418,25,11,6,2,8,6,3,6,extra_trees,rule_hybrid,none,,0.1292389149003603
+rule average svm_linear | signals | weight,hybrid average,,0.7437227297867847,,0.7457627118644068,22,6,9,0,9,6,1,6,,,,,
+tree | rule_hybrid | borderline,hybrid features,0.97235726406735,0.8179993244509373,0.8988881955482426,0.7457627118644068,22,6,9,4,8,6,3,1,tree,rule_hybrid,borderline,,0.1531254836838358
+tree | rule_hybrid_plus32 | under,hybrid features,0.7369332321669766,0.670907726931733,0.8064681174598906,0.7435897435897436,29,18,2,4,9,6,4,6,tree,rule_hybrid_plus32,under,,0.0628783738701469
+tree | rule_hybrid | under,hybrid features,0.7516857998607207,0.670907726931733,0.8139292527336722,0.7435897435897436,29,18,2,4,9,6,4,6,tree,rule_hybrid,under,,0.0703395091439286
+rule OR tree | rule_hybrid_plus32 | under,hybrid OR,,,,0.7435897435897436,29,18,2,4,9,6,4,6,,,,,
+rule OR tree | rule_hybrid | under,hybrid OR,,,,0.7435897435897436,29,18,2,4,9,6,4,6,,,,,
+extra_trees | rule_hybrid_plus32 | smote20,hybrid features,0.9865828143725238,0.8321161109341617,0.8392012052118599,0.7428571428571429,26,13,5,0,10,6,4,6,extra_trees,rule_hybrid_plus32,smote20,,0.096344062354717
+rule average extra_trees | rule_hybrid_plus32 | weight,hybrid average,,0.9160184840376704,,0.7428571428571429,26,13,5,2,10,6,2,6,,,,,
+rule average logreg | rule_hybrid_plus32 | weight,hybrid average,,0.8731645636750167,,0.7428571428571429,26,13,5,1,10,6,3,6,,,,,
+logreg | rule_hybrid | borderline,hybrid features,0.980565766584826,0.8376277870593449,0.8701577703359176,0.7419354838709677,23,8,8,4,10,6,0,3,logreg,rule_hybrid,borderline,,0.1282222864649498
+rule average grad_boost | rule_hybrid | smote,hybrid average,,0.9456816565650752,,0.7384615384615385,24,10,7,0,8,6,4,6,,,,,
+svm_linear | rule_hybrid_plus32 | none,hybrid features,1.0,0.8148984803457605,0.9931783002900244,0.7368421052631579,21,5,10,0,9,6,0,6,svm_linear,rule_hybrid_plus32,none,,0.2563361950268664
+naive_bayes | rule_hybrid | none,hybrid features,0.9554786004928062,0.7293843816006825,0.8367413203436682,0.7368421052631579,21,5,10,0,9,6,0,6,naive_bayes,rule_hybrid,none,,0.0998992150805103
+svm_rbf | signals | smote,ML,0.9797533464306522,0.7159648294044197,0.920510467814046,0.7368421052631579,21,5,10,0,9,6,0,6,svm_rbf,signals,smote,,0.1836683625508881
+rule average svm_rbf | rule_hybrid_plus32 | smote,hybrid average,,0.9193825675362176,,0.7368421052631579,21,5,10,1,8,6,0,6,,,,,
+rule average knn7 | rule_hybrid | smote,hybrid average,,0.893655037534494,,0.7352941176470589,25,12,6,0,10,6,3,6,,,,,
+rule average extra_trees | rule_hybrid_plus32 | borderline,hybrid average,,0.9262005112421328,,0.7352941176470589,25,12,6,3,7,6,3,6,,,,,
+rule average logreg | rule_hybrid_plus32 | smote,hybrid average,,0.8877253023450467,,0.7352941176470589,25,12,6,1,9,6,3,6,,,,,
+rule AND tree | rule_hybrid | smote20,hybrid AND,,,,0.7346938775510204,18,0,13,0,7,6,4,1,,,,,
+rule AND svm_linear | rule_hybrid_plus32 | smote20,hybrid AND,,,,0.7346938775510204,18,0,13,0,7,6,0,5,,,,,
+rule AND naive_bayes | rule_hybrid_plus32 | under,hybrid AND,,,,0.7346938775510204,18,0,13,0,6,6,0,6,,,,,
+rule AND mahalanobis | rule_hybrid_plus32 | none,hybrid AND,,,,0.7346938775510204,18,0,13,2,4,6,0,6,,,,,
+rule AND svm_linear | rule_hybrid_plus32 | borderline,hybrid AND,,,,0.7346938775510204,18,0,13,0,7,6,0,5,,,,,
+rule AND grad_boost | rule_hybrid | smote20,hybrid AND,,,,0.7346938775510204,18,0,13,0,7,6,4,1,,,,,
+rule AND lda | rule_hybrid_plus32 | smote,hybrid AND,,,,0.7346938775510204,18,0,13,0,6,6,0,6,,,,,
+rule AND svm_linear | rule_hybrid | smote,hybrid AND,,,,0.7346938775510204,18,0,13,4,7,6,0,1,,,,,
+rule AND svm_linear | rule_hybrid | smote20,hybrid AND,,,,0.7346938775510204,18,0,13,4,7,6,0,1,,,,,
+lda | rule_hybrid | smote20,hybrid features,0.9788923826908232,0.7691015575623104,0.9086199469014924,0.7346938775510204,18,0,13,0,9,6,0,3,lda,rule_hybrid,smote20,,0.173926069350472
+rule AND lof | rule_hybrid_plus32 | none,hybrid AND,,,,0.7346938775510204,18,0,13,4,2,6,0,6,,,,,
+rule AND lda | rule_hybrid | under,hybrid AND,,,,0.7346938775510204,18,0,13,0,7,6,0,5,,,,,
+rule AND lda | rule_hybrid_plus32 | borderline,hybrid AND,,,,0.7346938775510204,18,0,13,0,6,6,0,6,,,,,
+rule AND logreg | rule_hybrid_plus32 | smote,hybrid AND,,,,0.7346938775510204,18,0,13,0,7,6,0,5,,,,,
+rule AND lda | rule_hybrid_plus32 | none,hybrid AND,,,,0.7346938775510204,18,0,13,3,6,6,0,3,,,,,
+rule AND svm_linear | rule_hybrid_plus32 | smote,hybrid AND,,,,0.7346938775510204,18,0,13,0,7,6,0,5,,,,,
+rule AND knn7 | rule_hybrid_plus32 | none,hybrid AND,,,,0.7346938775510204,18,0,13,0,6,6,0,6,,,,,
+svm_linear | rule_hybrid | smote,hybrid features,0.9682627284173774,0.8326975009280615,0.87607575307402,0.7333333333333333,22,7,9,4,11,6,0,1,svm_linear,rule_hybrid,smote,,0.1427424197406867
+rule average lda | rule_hybrid | smote,hybrid average,,0.8193198082240795,,0.7323943661971831,26,14,5,0,11,6,3,6,,,,,
+rule OR extra_trees | rule_hybrid | smote,hybrid OR,,,,0.7317073170731707,30,21,1,4,10,6,4,6,,,,,
+svm_linear | rule_hybrid_plus32 | weight,hybrid features,1.0,0.7274747681741507,0.9928786107509512,0.7307692307692307,19,2,12,0,9,6,0,4,svm_linear,rule_hybrid_plus32,weight,,0.2621093799817204
+tree | rule_hybrid_plus32 | borderline,hybrid features,0.9611567260705332,0.8120343146908613,0.8842704806783984,0.7301587301587301,23,9,8,4,7,6,0,6,tree,rule_hybrid_plus32,borderline,,0.1541117505196683
+tree | rule_hybrid_plus32 | smote20,hybrid features,0.9470031413333267,0.6846114459017685,0.8646859031831201,0.7301587301587301,23,9,8,4,7,6,0,6,tree,rule_hybrid_plus32,smote20,,0.13452717302439
+rule OR lof | rule_hybrid_plus32 | none,hybrid OR,,,,0.7297297297297297,27,16,4,4,7,6,4,6,,,,,
+svm_rbf | rule_hybrid | smote,hybrid features,0.8975399099598965,0.7322820161553014,0.8278470742155236,0.7297297297297297,27,16,4,4,11,6,0,6,svm_rbf,rule_hybrid,smote,,0.0981173444857939
+rule OR extra_trees | rule_hybrid_plus32 | under,hybrid OR,,,,0.7272727272727273,28,18,3,4,8,6,4,6,,,,,
+rule average extra_trees | rule_hybrid_plus32 | smote,hybrid average,,0.9423737700507844,,0.7272727272727273,24,11,7,0,10,6,2,6,,,,,
+rule average knn3 | rule_hybrid_plus32 | borderline,hybrid average,,0.7678786070492669,,0.7272727272727273,28,18,3,4,9,6,3,6,,,,,
+mlp | rule_hybrid | smote,hybrid features,0.9828864364528984,0.7869261175297982,0.8773954243273335,0.7272727272727273,20,4,11,0,11,6,0,3,mlp,rule_hybrid,smote,,0.1501226970546062
+rule average tree | signals | borderline,hybrid average,,0.8206164985453703,,0.7272727272727273,24,11,7,1,8,6,3,6,,,,,
+rule OR svm_rbf | rule_hybrid_plus32 | weight,hybrid OR,,,,0.725,29,20,2,4,9,6,4,6,,,,,
+svm_rbf | rule_hybrid_plus32 | borderline,hybrid features,1.0,0.7228020046878512,0.920485997812966,0.7246376811594203,25,13,6,4,9,6,0,6,svm_rbf,rule_hybrid_plus32,borderline,,0.1958483166535456
+rule average knn7 | signals | smote,hybrid average,,0.8107341804878238,,0.7246376811594203,25,13,6,0,10,6,3,6,,,,,
+rule average lda | rule_hybrid_plus32 | smote,hybrid average,,0.8596902357882827,,0.7246376811594203,25,13,6,1,9,6,3,6,,,,,
+hist_boost | rule_hybrid_plus32 | smote,hybrid features,0.9777874307234145,0.7416937417594681,0.8403393827083283,0.7246376811594203,25,13,6,4,9,6,0,6,hist_boost,rule_hybrid_plus32,smote,,0.115701701548908
+extra_trees | rule_hybrid | borderline,hybrid features,0.9778210502240862,0.832529198843327,0.8383474712067445,0.7246376811594203,25,13,6,4,9,6,0,6,extra_trees,rule_hybrid,borderline,,0.1137097900473241
+rule average extra_trees | rule_hybrid | borderline,hybrid average,,0.9107090816475876,,0.7246376811594203,25,13,6,1,9,6,3,6,,,,,
+rule average lof | rule_hybrid | none,hybrid average,,0.6751304316069818,,0.72,27,17,4,4,7,6,4,6,,,,,
+svm_rbf | signals | weight,ML,0.8191738973149222,0.6718490024576995,0.8299100586941233,0.72,27,17,4,1,10,6,4,6,svm_rbf,signals,weight,,0.1099100586941232
+mahalanobis | rule_hybrid_plus32 | none,unsupervised,0.817832321956466,0.7360518919588867,0.745524555111123,0.72,18,1,13,2,4,6,0,6,mahalanobis,rule_hybrid_plus32,none,,0.025524555111123
+svm_rbf | rule_hybrid | under,hybrid features,0.9334244009513328,0.7263780106545126,0.829025886718318,0.72,27,17,4,2,9,6,4,6,svm_rbf,rule_hybrid,under,,0.109025886718318
+rule average tree | signals | weight,hybrid average,,0.8420355771498164,,0.71875,23,10,8,0,8,6,3,6,,,,,
+rule OR isolation_forest | signals | none,hybrid OR,,,,0.717948717948718,28,19,3,4,8,6,4,6,,,,,
+logreg | rule_hybrid_plus32 | none,hybrid features,0.9962669580986452,0.7378879894919463,0.9228727644887968,0.7169811320754716,19,3,12,0,7,6,0,6,logreg,rule_hybrid_plus32,none,,0.2058916324133252
+rule average adaboost | signals | smote,hybrid average,,0.8479285846517186,,0.7164179104477612,24,12,7,0,11,6,4,3,,,,,
+rule average random_forest | signals | weight,hybrid average,,0.858629319528005,,0.7164179104477612,24,12,7,0,10,6,2,6,,,,,
+adaboost | rule_hybrid | under,hybrid features,0.7531707536426615,0.5083177947031222,0.7493412544381208,0.7142857142857143,25,14,6,4,9,6,0,6,adaboost,rule_hybrid,under,,0.0350555401524065
+SELECTED among everything,selected,,,,0.7142857142857143,20,5,11,4,0,6,4,6,,,,0.954395,
+rule average knn15 | rule_hybrid | borderline,hybrid average,,0.8291999913457795,,0.7142857142857143,25,14,6,0,10,6,3,6,,,,,
+rule average knn15 | rule_hybrid | smote20,hybrid average,,0.8407435457664978,,0.7142857142857143,25,14,6,0,10,6,3,6,,,,,
+mahalanobis | signals | none,unsupervised,0.8889963128632635,0.879729774169941,0.77920992282414,0.7142857142857143,20,5,11,0,8,6,0,6,mahalanobis,signals,none,,0.0649242085384257
+SELECTED among all hybrids,selected,,,,0.7142857142857143,20,5,11,4,0,6,4,6,,,,0.954395,
+rule average hist_boost | signals | weight,hybrid average,,0.7491983943674354,,0.7142857142857143,20,5,11,0,10,6,0,4,,,,,
+rule average logreg | rule_hybrid | under,hybrid average,,0.8455399106390309,,0.7142857142857143,25,14,6,1,9,6,3,6,,,,,
+rule average random_forest | signals | none,hybrid average,,0.8670139170227105,,0.7123287671232876,26,16,5,0,10,6,4,6,,,,,
+extra_trees | rule_hybrid_plus32 | borderline,hybrid features,0.9908281288527512,0.8289558484165176,0.8376756612551054,0.7123287671232876,26,16,5,1,10,6,3,6,extra_trees,rule_hybrid_plus32,borderline,,0.1253468941318177
+svm_linear | rule_hybrid | none,hybrid features,0.9850840475833196,0.800489765180228,0.8996825267482951,0.711864406779661,21,7,10,1,8,6,0,6,svm_linear,rule_hybrid,none,,0.187818119968634
+rule average isolation_forest | signals | none,hybrid average,,0.9392896760116348,,0.7096774193548387,22,9,9,1,8,6,1,6,,,,,
+rule AND knn15 | rule_hybrid | under,hybrid AND,,,,0.7083333333333334,17,0,14,0,7,6,0,4,,,,,
+rule AND logreg | rule_hybrid_plus32 | under,hybrid AND,,,,0.7083333333333334,17,0,14,0,5,6,0,6,,,,,
+rule AND adaboost | rule_hybrid_plus32 | under,hybrid AND,,,,0.7083333333333334,17,0,14,4,1,6,0,6,,,,,
+rule AND knn3 | rule_hybrid_plus32 | none,hybrid AND,,,,0.7083333333333334,17,0,14,0,5,6,0,6,,,,,
+rule AND lda | rule_hybrid_plus32 | smote20,hybrid AND,,,,0.7083333333333334,17,0,14,1,7,6,0,3,,,,,
+rule AND naive_bayes | signals | none,hybrid AND,,,,0.7083333333333334,17,0,14,0,7,6,0,4,,,,,
+rule AND logreg | rule_hybrid_plus32 | borderline,hybrid AND,,,,0.7083333333333334,17,0,14,1,7,6,0,3,,,,,
+rule AND logreg | rule_hybrid_plus32 | smote20,hybrid AND,,,,0.7083333333333334,17,0,14,0,7,6,0,4,,,,,
+rule AND logreg | rule_hybrid_plus32 | weight,hybrid AND,,,,0.7083333333333334,17,0,14,0,7,6,0,4,,,,,
+rule AND mlp | rule_hybrid | none,hybrid AND,,,,0.7083333333333334,17,0,14,0,7,6,0,4,,,,,
+rule AND svm_linear | rule_hybrid_plus32 | weight,hybrid AND,,,,0.7083333333333334,17,0,14,0,7,6,0,4,,,,,
+rule average lda | rule_hybrid | under,hybrid average,,0.8619684837055437,,0.7076923076923077,23,11,8,0,8,6,3,6,,,,,
+rule average tree | rule_hybrid_plus32 | borderline,hybrid average,,0.8744261365438082,,0.7058823529411765,24,13,7,4,8,6,0,6,,,,,
+rule OR svm_rbf | rule_hybrid_plus32 | smote,hybrid OR,,,,0.7058823529411765,30,24,1,4,10,6,4,6,,,,,
+rule average lda | rule_hybrid_plus32 | under,hybrid average,,0.8449979919113803,,0.7058823529411765,24,13,7,0,9,6,3,6,,,,,
+rule average logreg | rule_hybrid_plus32 | smote20,hybrid average,,0.8869202610037559,,0.7058823529411765,24,13,7,1,9,6,3,5,,,,,
+rule average adaboost | signals | borderline,hybrid average,,0.8216986117444044,,0.7058823529411765,24,13,7,0,9,6,3,6,,,,,
+rule OR extra_trees | rule_hybrid_plus32 | weight,hybrid OR,,,,0.7045454545454546,31,26,0,4,11,6,4,6,,,,,
+svm_rbf | rule_hybrid_plus32 | smote20,hybrid features,1.0,0.7085092283578023,0.8935235656497735,0.704225352112676,25,15,6,4,9,6,0,6,svm_rbf,rule_hybrid_plus32,smote20,,0.1892982135370975
+svm_linear | rule_hybrid | borderline,hybrid features,0.9698614621437484,0.8391369491010638,0.8915143931228876,0.7017543859649122,20,6,11,4,8,6,0,2,svm_linear,rule_hybrid,borderline,,0.1897600071579753
+rule average svm_linear | signals | under,hybrid average,,0.8272130706707188,,0.7,21,8,10,1,8,6,0,6,,,,,
+lda | rule_hybrid | borderline,hybrid features,0.979408260934284,0.7531436263945818,0.867253290991505,0.7,21,8,10,2,9,6,0,4,lda,rule_hybrid,borderline,,0.1672532909915051
+rule average adaboost | rule_hybrid_plus32 | under,hybrid average,,0.8642826337514251,,0.7,21,8,10,2,6,6,1,6,,,,,
+rule average naive_bayes | signals | smote,hybrid average,,0.7373173635296575,,0.7,21,8,10,0,9,6,0,6,,,,,
+rule OR svm_rbf | signals | under,hybrid OR,,,,0.6987951807228916,29,23,2,4,9,6,4,6,,,,,
+logreg | rule_hybrid | none,hybrid features,0.9806399088708544,0.8542554657547192,0.8706296503546183,0.6984126984126984,22,10,9,1,9,6,0,6,logreg,rule_hybrid,none,,0.1722169519419198
+rule OR svm_rbf | signals | borderline,hybrid OR,,,,0.6976744186046512,30,25,1,4,10,6,4,6,,,,,
+svm_linear | rule_hybrid | weight,hybrid features,0.9675770088318212,0.8313579320716094,0.8835432234715441,0.696969696969697,23,12,8,4,11,6,0,2,svm_linear,rule_hybrid,weight,,0.1865735265018471
+rule average lda | rule_hybrid | smote20,hybrid average,,0.878144954407317,,0.696969696969697,23,12,8,0,8,6,3,6,,,,,
+rule average logreg | rule_hybrid_plus32 | none,hybrid average,,0.8847959206220787,,0.6956521739130435,24,14,7,0,9,6,3,6,,,,,
+rule average logreg | signals | smote,hybrid average,,0.6988096627422422,,0.6938775510204082,17,1,14,0,8,6,0,3,,,,,
+rule stack mlp | rule_hybrid_plus32 | none,hybrid stack,,0.7812973179202831,,0.6938775510204082,17,1,14,4,0,3,4,6,,,,,
+rule average adaboost | signals | under,hybrid average,,0.8089933280470137,,0.6933333333333334,26,18,5,0,10,6,4,6,,,,,
+random_forest | rule_hybrid_plus32 | under,hybrid features,0.9841178780485078,0.7533580481810944,0.8222530755262238,0.6933333333333334,26,18,5,4,10,6,0,6,random_forest,rule_hybrid_plus32,under,,0.1289197421928904
+svm_rbf | rule_hybrid_plus32 | weight,hybrid features,1.0,0.6695344986394531,0.9282317142431364,0.6923076923076923,27,20,4,4,9,6,2,6,svm_rbf,rule_hybrid_plus32,weight,,0.235924021935444
+lda | rule_hybrid | under,hybrid features,0.9779412247375234,0.7542336110118832,0.8960646550438619,0.6923076923076923,18,3,13,0,7,6,0,5,lda,rule_hybrid,under,,0.2037569627361696
+rule average mlp | signals | smote,hybrid average,,0.7516277337133981,,0.6923076923076923,18,3,13,0,8,6,0,4,,,,,
+rule average logreg | signals | weight,hybrid average,,0.7198587631787656,,0.6923076923076923,18,3,13,0,8,6,0,4,,,,,
+rule average extra_trees | signals | weight,hybrid average,,0.8092629581683688,,0.6875,22,11,9,0,11,6,0,5,,,,,
+rule average tree | rule_hybrid_plus32 | smote,hybrid average,,0.9129073009255138,,0.6865671641791045,23,13,8,4,7,6,0,6,,,,,
+grad_boost | rule_hybrid | under,hybrid features,0.8635738477162036,0.6934546399501521,0.8445926576181964,0.6865671641791045,23,13,8,4,8,6,4,1,grad_boost,rule_hybrid,under,,0.1580254934390919
+rule average lda | rule_hybrid | borderline,hybrid average,,0.8347683875616403,,0.6865671641791045,23,13,8,1,8,6,2,6,,,,,
+svm_rbf | rule_hybrid_plus32 | under,hybrid features,0.9691969121379796,0.7733493497284245,0.8355790746133603,0.6865671641791045,23,13,8,4,7,6,0,6,svm_rbf,rule_hybrid_plus32,under,,0.1490119104342558
+rule average knn7 | rule_hybrid_plus32 | none,hybrid average,,0.8354013455501172,,0.6857142857142857,24,15,7,0,9,6,3,6,,,,,
+rule average grad_boost | signals | borderline,hybrid average,,0.8074884723056783,,0.684931506849315,25,17,6,0,10,6,3,6,,,,,
+rule average knn15 | rule_hybrid | smote,hybrid average,,0.8697991139874174,,0.684931506849315,25,17,6,0,10,6,3,6,,,,,
+rule average hist_boost | signals | borderline,hybrid average,,0.7617212167553395,,0.6829268292682927,28,23,3,1,11,6,4,6,,,,,
+rule AND mlp | rule_hybrid | borderline,hybrid AND,,,,0.6808510638297872,16,0,15,0,7,6,0,3,,,,,
+rule AND knn7 | rule_hybrid | under,hybrid AND,,,,0.6808510638297872,16,0,15,0,7,6,0,3,,,,,
+rule AND svm_linear | rule_hybrid_plus32 | under,hybrid AND,,,,0.6808510638297872,16,0,15,4,1,6,0,5,,,,,
+rule AND mlp | rule_hybrid | smote,hybrid AND,,,,0.6808510638297872,16,0,15,0,7,6,0,3,,,,,
+rule AND knn15 | rule_hybrid_plus32 | smote,hybrid AND,,,,0.6808510638297872,16,0,15,0,4,6,0,6,,,,,
+rule AND extra_trees | rule_hybrid_plus32 | smote,hybrid AND,,,,0.6808510638297872,16,0,15,0,7,6,0,3,,,,,
+rule AND knn7 | rule_hybrid_plus32 | smote,hybrid AND,,,,0.6808510638297872,16,0,15,0,4,6,0,6,,,,,
+rule AND knn3 | rule_hybrid_plus32 | smote20,hybrid AND,,,,0.6808510638297872,16,0,15,0,4,6,0,6,,,,,
+rule AND mlp | rule_hybrid | smote20,hybrid AND,,,,0.6808510638297872,16,0,15,0,7,6,0,3,,,,,
+rule AND tree | rule_hybrid_plus32 | smote,hybrid AND,,,,0.6808510638297872,16,0,15,4,0,6,0,6,,,,,
+rule AND lda | rule_hybrid | smote20,hybrid AND,,,,0.6808510638297872,16,0,15,0,7,6,0,3,,,,,
+rule AND extra_trees | rule_hybrid_plus32 | under,hybrid AND,,,,0.6808510638297872,16,0,15,1,7,6,1,1,,,,,
+rule average svm_linear | signals | smote20,hybrid average,,0.7921868422542552,,0.6792452830188679,18,4,13,0,8,6,1,3,,,,,
+rule average adaboost | rule_hybrid | under,hybrid average,,0.8183099388465684,,0.6774193548387096,21,10,10,2,7,6,0,6,,,,,
+rule average logreg | rule_hybrid_plus32 | borderline,hybrid average,,0.8887172844025872,,0.6764705882352942,23,14,8,1,9,6,3,4,,,,,
+extra_trees | rule_hybrid | weight,hybrid features,0.9735288250168268,0.8615194889078116,0.812532790072236,0.6764705882352942,23,14,8,0,11,6,0,6,extra_trees,rule_hybrid,weight,,0.1360622018369418
+rule average tree | rule_hybrid_plus32 | smote20,hybrid average,,0.8678669239369744,,0.6764705882352942,23,14,8,4,7,6,0,6,,,,,
+rule average lof | signals | none,hybrid average,,0.7172189400834562,,0.6764705882352942,23,14,8,1,6,6,4,6,,,,,
+rule average mlp | rule_hybrid | smote20,hybrid average,,0.8224613353784312,,0.6764705882352942,23,14,8,0,11,6,0,6,,,,,
+rule average hist_boost | signals | none,hybrid average,,0.647482390128077,,0.6764705882352942,23,14,8,1,11,6,0,5,,,,,
+rule average knn3 | rule_hybrid_plus32 | smote20,hybrid average,,0.7958388039904557,,0.676056338028169,24,16,7,0,9,6,3,6,,,,,
+one_class_svm | rule_hybrid_plus32 | none,unsupervised,0.9702105091514748,0.8498884414767854,0.9466829848127256,0.676056338028169,24,16,7,4,7,6,1,6,one_class_svm,rule_hybrid_plus32,none,,0.2706266467845565
+rule OR svm_linear | signals | none,hybrid OR,,,,0.6666666666666666,27,23,4,4,7,6,4,6,,,,,
+logreg | rule_hybrid_plus32 | weight,hybrid features,1.0,0.7350679879073355,0.9302169585407464,0.6666666666666666,18,5,13,0,8,6,0,4,logreg,rule_hybrid_plus32,weight,,0.2635502918740798
+rule average lda | signals | smote,hybrid average,,0.6977471671012091,,0.6666666666666666,17,3,14,0,8,6,0,3,,,,,
+rule average extra_trees | rule_hybrid_plus32 | under,hybrid average,,0.8809453453266556,,0.6666666666666666,21,11,10,1,7,6,1,6,,,,,
+logreg | rule_hybrid_plus32 | under,hybrid features,0.985420244664762,0.6815419250033018,0.8726310918867635,0.6666666666666666,18,5,13,0,6,6,0,6,logreg,rule_hybrid_plus32,under,,0.2059644252200968
+rule average tree | rule_hybrid | smote20,hybrid average,,0.8810674126929707,,0.6666666666666666,17,3,14,0,7,6,3,1,,,,,
+svm_linear | rule_hybrid | under,hybrid features,0.9705446232200174,0.7680247272344727,0.8610686419912448,0.6666666666666666,21,11,10,4,8,6,0,3,svm_linear,rule_hybrid,under,,0.1944019753245781
+rule average knn3 | rule_hybrid_plus32 | smote,hybrid average,,0.815041004253706,,0.6666666666666666,24,17,7,0,9,6,3,6,,,,,
+svm_linear | rule_hybrid | smote20,hybrid features,0.9706884268635464,0.8374258557254503,0.8939492148261686,0.6666666666666666,19,7,12,4,8,6,0,1,svm_linear,rule_hybrid,smote20,,0.227282548159502
+rule OR lof | rule_hybrid | none,hybrid OR,,,,0.6585365853658537,27,24,4,4,7,6,4,6,,,,,
+rule average naive_bayes | rule_hybrid_plus32 | under,hybrid average,,0.8039346456641268,,0.6578947368421053,25,20,6,0,9,6,4,6,,,,,
+rule average logreg | rule_hybrid_plus32 | under,hybrid average,,0.833511494649337,,0.6575342465753424,24,18,7,0,10,6,2,6,,,,,
+isolation_forest | rule_hybrid | none,unsupervised,0.7441603921170543,0.7281383204951288,0.673776039818391,0.6571428571428571,23,16,8,0,10,6,1,6,isolation_forest,rule_hybrid,none,,0.0166331826755338
+grad_boost | rule_hybrid_plus32 | under,hybrid features,0.8085495774956772,0.5821594558104839,0.8419748459303155,0.6567164179104478,22,14,9,4,7,6,4,1,grad_boost,rule_hybrid_plus32,under,,0.1852584280198677
+grad_boost | rule_hybrid | smote20,hybrid features,0.9980226299138,0.8584803408809243,0.8909581690777615,0.6557377049180327,20,10,11,0,9,6,4,1,grad_boost,rule_hybrid,smote20,,0.2352204641597287
+lda | rule_hybrid_plus32 | under,hybrid features,0.9824766389230912,0.6731523586862797,0.8881567246756324,0.6551724137931034,19,8,12,0,7,6,0,6,lda,rule_hybrid_plus32,under,,0.232984310882529
+logreg | rule_hybrid_plus32 | smote,hybrid features,1.0,0.7561442081972548,0.941794006740288,0.6545454545454545,18,6,13,0,7,6,0,5,logreg,rule_hybrid_plus32,smote,,0.2872485521948333
+rule average lda | signals | borderline,hybrid average,,0.6433221277035414,,0.6530612244897959,16,2,15,0,9,6,0,1,,,,,
+rule AND lda | rule_hybrid | none,hybrid AND,,,,0.6521739130434783,15,0,16,0,7,6,0,2,,,,,
+rule AND mlp | rule_hybrid_plus32 | none,hybrid AND,,,,0.6521739130434783,15,0,16,0,7,6,0,2,,,,,
+rule AND knn7 | signals | under,hybrid AND,,,,0.6521739130434783,15,0,16,0,7,6,0,2,,,,,
+rule AND knn3 | rule_hybrid_plus32 | smote,hybrid AND,,,,0.6521739130434783,15,0,16,0,4,6,0,5,,,,,
+rule AND svm_linear | signals | none,hybrid AND,,,,0.6521739130434783,15,0,16,0,7,6,0,2,,,,,
+rule AND naive_bayes | rule_hybrid | smote20,hybrid AND,,,,0.6521739130434783,15,0,16,0,7,6,0,2,,,,,
+rule AND naive_bayes | rule_hybrid_plus32 | smote,hybrid AND,,,,0.6521739130434783,15,0,16,0,6,6,0,3,,,,,
+rule AND knn15 | signals | under,hybrid AND,,,,0.6521739130434783,15,0,16,0,7,6,0,2,,,,,
+rule AND knn15 | rule_hybrid_plus32 | under,hybrid AND,,,,0.6521739130434783,15,0,16,0,7,6,0,2,,,,,
+rule AND svm_linear | signals | under,hybrid AND,,,,0.6521739130434783,15,0,16,0,7,6,0,2,,,,,
+svm_rbf | signals | smote20,ML,0.9916763045155852,0.7993047049339579,0.8073072023912231,0.6486486486486487,24,19,7,2,10,6,0,6,svm_rbf,signals,smote20,,0.1586585537425744
+rule average knn3 | signals | smote,hybrid average,,0.8148424779626601,,0.6486486486486487,24,19,7,0,9,6,3,6,,,,,
+rule average mlp | rule_hybrid | borderline,hybrid average,,0.7960384221359218,,0.647887323943662,23,17,8,0,11,6,0,6,,,,,
+knn15 | rule_hybrid | under,hybrid features,1.0,0.5868899187061599,0.8445250561299805,0.6461538461538462,21,13,10,0,11,6,0,4,knn15,rule_hybrid,under,,0.1983712099761343
+logreg | rule_hybrid | under,hybrid features,0.972703231733992,0.787013686717236,0.8429037345284336,0.6461538461538462,21,13,10,3,8,6,0,4,logreg,rule_hybrid,under,,0.1967498883745874
+naive_bayes | rule_hybrid | under,hybrid features,0.9426750507842264,0.6879474302133309,0.827345569029782,0.6451612903225806,20,11,11,0,8,6,0,6,naive_bayes,rule_hybrid,under,,0.1821842787072013
+svm_rbf | rule_hybrid_plus32 | smote,hybrid features,0.999942396313364,0.6428938203816709,0.7643101622668341,0.6419753086419753,26,24,5,4,10,6,0,6,svm_rbf,rule_hybrid_plus32,smote,,0.1223348536248588
+rule average knn15 | rule_hybrid | under,hybrid average,,0.764773572406519,,0.6388888888888888,23,18,8,0,11,6,0,6,,,,,
+rule average mlp | signals | smote20,hybrid average,,0.7096223111319488,,0.6382978723404256,15,1,16,0,8,6,0,1,,,,,
+rule average naive_bayes | signals | smote20,hybrid average,,0.6468428279034567,,0.6382978723404256,15,1,16,0,8,6,0,1,,,,,
+rule average grad_boost | signals | smote20,hybrid average,,0.7852296414328211,,0.6341463414634146,26,25,5,0,11,6,3,6,,,,,
+mlp | rule_hybrid | smote20,hybrid features,0.9852483992252188,0.7087457403796463,0.8802168607855269,0.6333333333333333,19,10,12,0,10,6,0,3,mlp,rule_hybrid,smote20,,0.2468835274521935
+svm_rbf | signals | under,ML,0.9667520668832064,0.7633520598430888,0.7665092812073653,0.6329113924050633,25,23,6,0,9,6,4,6,svm_rbf,signals,under,,0.1335978888023019
+tree | rule_hybrid | smote20,hybrid features,0.9814616796725428,0.796281017899124,0.9249263837913392,0.631578947368421,18,8,13,0,7,6,4,1,tree,rule_hybrid,smote20,,0.2933474364229183
+random_forest | signals | borderline,ML,0.9776925769613912,0.4734101811224281,0.867147751678946,0.6296296296296297,17,6,14,0,10,6,0,1,random_forest,signals,borderline,,0.2375181220493163
+logreg | rule_hybrid_plus32 | smote20,hybrid features,1.0,0.7542632883614171,0.9396152675277976,0.6296296296296297,17,6,14,0,7,6,0,4,logreg,rule_hybrid_plus32,smote20,,0.309985637898168
+rule average logreg | signals | borderline,hybrid average,,0.6490516523775169,,0.6274509803921569,16,4,15,0,9,6,0,1,,,,,
+rule average naive_bayes | signals | borderline,hybrid average,,0.6513793728615962,,0.625,15,2,16,0,8,6,0,1,,,,,
+lof | rule_hybrid | none,unsupervised,0.3562172694948041,0.3403387620950822,0.6373594138020562,0.625,25,24,6,4,6,5,4,6,lof,rule_hybrid,none,,0.0123594138020561
+rule average naive_bayes | rule_hybrid_plus32 | none,hybrid average,,0.8289247425194809,,0.6233766233766234,24,22,7,0,9,6,3,6,,,,,
+rule average random_forest | signals | under,hybrid average,,0.7525351627737145,,0.6229508196721312,19,11,12,0,11,6,0,2,,,,,
+rule AND grad_boost | signals | under,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND knn3 | signals | smote20,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND naive_bayes | signals | smote,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND hist_boost | signals | borderline,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND naive_bayes | rule_hybrid | borderline,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND naive_bayes | rule_hybrid_plus32 | borderline,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND knn15 | rule_hybrid | smote20,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND knn15 | signals | borderline,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND naive_bayes | signals | borderline,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND mlp | signals | smote20,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND lda | signals | under,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND extra_trees | signals | smote20,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND tree | signals | under,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND isolation_forest | rule_hybrid_plus32 | none,hybrid AND,,,,0.6222222222222222,14,0,17,3,5,6,0,0,,,,,
+rule AND tree | signals | none,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND tree | signals | smote,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND tree | signals | smote20,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND tree | signals | borderline,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND knn15 | rule_hybrid | borderline,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND tree | signals | weight,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND knn3 | signals | borderline,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND naive_bayes | signals | smote20,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND knn3 | rule_hybrid | borderline,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND grad_boost | signals | borderline,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND knn15 | signals | smote20,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND knn3 | rule_hybrid | smote20,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND knn3 | rule_hybrid_plus32 | under,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND mlp | signals | smote,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND extra_trees | rule_hybrid_plus32 | weight,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND extra_trees | signals | none,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND extra_trees | signals | borderline,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND knn7 | signals | borderline,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND random_forest | signals | borderline,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND random_forest | signals | none,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND knn7 | signals | smote20,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND random_forest | signals | smote,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND random_forest | signals | weight,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND extra_trees | rule_hybrid | smote,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule average lda | signals | none,hybrid average,,0.6696109063020331,,0.6222222222222222,28,31,3,4,9,6,3,6,,,,,
+rule AND lda | signals | borderline,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND adaboost | signals | borderline,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND extra_trees | signals | under,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND logreg | signals | weight,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND knn7 | rule_hybrid | borderline,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND knn3 | rule_hybrid | under,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND svm_linear | signals | smote20,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND logreg | signals | under,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND mlp | signals | borderline,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND logreg | signals | borderline,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND logreg | signals | none,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND knn3 | signals | under,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule AND knn7 | rule_hybrid | smote20,hybrid AND,,,,0.6222222222222222,14,0,17,0,7,6,0,1,,,,,
+rule average extra_trees | signals | borderline,hybrid average,,0.7411938371478527,,0.6206896551724138,18,9,13,0,11,6,0,1,,,,,
+rule average tree | signals | smote20,hybrid average,,0.8107781466040883,,0.6206896551724138,18,9,13,0,8,6,3,1,,,,,
+lda | rule_hybrid_plus32 | none,hybrid features,0.9504233739775192,0.5945162216143717,0.8641977042498837,0.6206896551724138,18,9,13,3,6,6,0,3,lda,rule_hybrid_plus32,none,,0.2435080490774699
+naive_bayes | rule_hybrid | borderline,hybrid features,0.9570547546013044,0.5828329096589412,0.8373909086101916,0.6181818181818182,17,7,14,0,10,6,0,1,naive_bayes,rule_hybrid,borderline,,0.2192090904283734
+rule average lda | signals | smote20,hybrid average,,0.6872474567736582,,0.6153846153846154,16,5,15,0,9,6,0,1,,,,,
+rule average knn7 | rule_hybrid_plus32 | smote,hybrid average,,0.8060703649395189,,0.6153846153846154,24,23,7,0,9,6,3,6,,,,,
+lda | rule_hybrid_plus32 | smote20,hybrid features,0.9913209696037352,0.6851663382829736,0.8864205323221223,0.6153846153846154,20,14,11,1,10,6,0,3,lda,rule_hybrid_plus32,smote20,,0.2710359169375068
+extra_trees | rule_hybrid_plus32 | smote,hybrid features,0.983265324462934,0.8491795143681502,0.7959460548827324,0.6153846153846154,20,14,11,0,11,6,0,3,extra_trees,rule_hybrid_plus32,smote,,0.1805614394981169
+lda | rule_hybrid_plus32 | borderline,hybrid features,0.9848410938642131,0.6526425766148258,0.8750089782084811,0.6129032258064516,19,12,12,0,7,6,0,6,lda,rule_hybrid_plus32,borderline,,0.2621057524020295
+mlp | rule_hybrid | borderline,hybrid features,0.9836874252409112,0.6589622518037872,0.8722927044125854,0.6129032258064516,19,12,12,0,10,6,0,3,mlp,rule_hybrid,borderline,,0.2593894786061338
+rule average extra_trees | signals | smote,hybrid average,,0.8127476469287949,,0.6129032258064516,19,12,12,0,11,6,0,2,,,,,
+rule average svm_linear | signals | borderline,hybrid average,,0.7155297436122966,,0.6122448979591837,15,3,16,0,8,6,0,1,,,,,
+logreg | rule_hybrid_plus32 | borderline,hybrid features,1.0,0.7620601791604912,0.9358580449628704,0.6071428571428571,17,8,14,1,7,6,0,3,logreg,rule_hybrid_plus32,borderline,,0.3287151878200133
+adaboost | rule_hybrid_plus32 | under,hybrid features,0.7638311259916376,0.5130411005026814,0.7312991243896496,0.6031746031746031,19,13,12,4,3,6,0,6,adaboost,rule_hybrid_plus32,under,,0.1281245212150464
+rule average random_forest | signals | borderline,hybrid average,,0.796055057517236,,0.6027397260273972,22,20,9,1,11,6,3,1,,,,,
+rule average mlp | signals | borderline,hybrid average,,0.6994851978578196,,0.6,15,4,16,0,8,6,0,1,,,,,
+rule average random_forest | signals | smote20,hybrid average,,0.8070117795337729,,0.6,21,18,10,0,11,6,3,1,,,,,
+lda | rule_hybrid | none,hybrid features,0.9319369816055204,0.761413330548767,0.7744206690585643,0.6,18,11,13,0,10,6,0,2,lda,rule_hybrid,none,,0.1744206690585643
+rule average mlp | rule_hybrid_plus32 | under,hybrid average,,0.6998369266555663,,0.5964912280701754,17,9,14,0,8,6,0,3,,,,,
+rule average logreg | signals | smote20,hybrid average,,0.6676522993257238,,0.5957446808510638,14,2,17,0,7,6,0,1,,,,,
+random_forest | signals | smote20,ML,0.9941124921920907,0.6256403078417639,0.843302961041033,0.5925925925925926,16,7,15,0,10,6,0,0,random_forest,signals,smote20,,0.2507103684484404
+rule average adaboost | signals | smote20,hybrid average,,0.8189620682176919,,0.5915492957746479,21,19,10,0,11,6,3,1,,,,,
+rule AND naive_bayes | rule_hybrid_plus32 | smote20,hybrid AND,,,,0.5909090909090909,13,0,18,0,6,6,0,1,,,,,
+rule AND hist_boost | signals | smote,hybrid AND,,,,0.5909090909090909,13,0,18,0,7,6,0,0,,,,,
+rule AND hist_boost | signals | smote20,hybrid AND,,,,0.5909090909090909,13,0,18,0,7,6,0,0,,,,,
+rule AND knn15 | rule_hybrid_plus32 | borderline,hybrid AND,,,,0.5909090909090909,13,0,18,0,6,6,0,1,,,,,
+rule AND random_forest | signals | smote20,hybrid AND,,,,0.5909090909090909,13,0,18,0,7,6,0,0,,,,,
+rule AND random_forest | signals | under,hybrid AND,,,,0.5909090909090909,13,0,18,0,7,6,0,0,,,,,
+rule AND lda | signals | none,hybrid AND,,,,0.5909090909090909,13,0,18,0,7,6,0,0,,,,,
+rule AND lda | signals | smote20,hybrid AND,,,,0.5909090909090909,13,0,18,0,7,5,0,1,,,,,
+rule AND hist_boost | signals | weight,hybrid AND,,,,0.5909090909090909,13,0,18,0,7,6,0,0,,,,,
+rule AND hist_boost | signals | under,hybrid AND,,,,0.5909090909090909,13,0,18,0,7,6,0,0,,,,,
+rule AND adaboost | signals | smote20,hybrid AND,,,,0.5909090909090909,13,0,18,0,7,6,0,0,,,,,
+rule AND logreg | signals | smote,hybrid AND,,,,0.5909090909090909,13,0,18,0,7,6,0,0,,,,,
+rule AND adaboost | signals | smote,hybrid AND,,,,0.5909090909090909,13,0,18,0,7,6,0,0,,,,,
+rule AND logreg | signals | smote20,hybrid AND,,,,0.5909090909090909,13,0,18,0,7,6,0,0,,,,,
+rule AND adaboost | signals | under,hybrid AND,,,,0.5909090909090909,13,0,18,0,7,6,0,0,,,,,
+rule AND svm_linear | signals | borderline,hybrid AND,,,,0.5909090909090909,13,0,18,0,6,6,0,1,,,,,
+rule AND mlp | signals | under,hybrid AND,,,,0.5909090909090909,13,0,18,0,7,6,0,0,,,,,
+rule AND hist_boost | signals | none,hybrid AND,,,,0.5909090909090909,13,0,18,0,7,6,0,0,,,,,
+rule AND mlp | signals | none,hybrid AND,,,,0.5909090909090909,13,0,18,0,7,6,0,0,,,,,
+rule OR lda | signals | none,hybrid OR,,,,0.5904761904761905,31,43,0,4,11,6,4,6,,,,,
+rule average mlp | signals | none,hybrid average,,0.7304788364247318,,0.5866666666666667,22,22,9,1,9,6,0,6,,,,,
+rule average mlp | rule_hybrid | smote,hybrid average,,0.8644227858286226,,0.5866666666666667,22,22,9,0,11,6,0,5,,,,,
+knn7 | rule_hybrid | under,hybrid features,1.0,0.5760593298541707,0.8650066332555657,0.5846153846153846,19,15,12,0,10,6,0,3,knn7,rule_hybrid,under,,0.280391248640181
+rule average extra_trees | signals | under,hybrid average,,0.7234261112759364,,0.5806451612903226,18,13,13,0,11,6,0,1,,,,,
+rule average mlp | rule_hybrid | under,hybrid average,,0.7769727189743888,,0.5797101449275363,20,18,11,1,9,6,0,4,,,,,
+rule average mlp | rule_hybrid_plus32 | none,hybrid average,,0.6900376522399507,,0.5789473684210527,22,23,9,1,8,6,1,6,,,,,
+rule average naive_bayes | rule_hybrid_plus32 | smote,hybrid average,,0.7560337238607913,,0.5789473684210527,22,23,9,0,9,6,4,3,,,,,
+rule average knn3 | rule_hybrid_plus32 | under,hybrid average,,0.7278372117337961,,0.576271186440678,17,11,14,0,10,6,0,1,,,,,
+rule average knn15 | rule_hybrid_plus32 | none,hybrid average,,0.772580955936212,,0.5753424657534246,21,21,10,0,9,6,0,6,,,,,
+rule average tree | signals | under,hybrid average,,0.7092666004364475,,0.5714285714285714,18,14,13,0,8,6,3,1,,,,,
+rule average extra_trees | signals | smote20,hybrid average,,0.7748597920503086,,0.5714285714285714,18,14,13,0,11,6,0,1,,,,,
+rule average knn3 | signals | smote20,hybrid average,,0.8272345520197018,,0.5714285714285714,20,19,11,0,9,6,3,2,,,,,
+rule OR lda | signals | smote20,hybrid OR,,,,0.5686274509803921,29,42,2,4,9,6,4,6,,,,,
+rule average mlp | rule_hybrid | none,hybrid average,,0.7855802952831858,,0.5679012345679012,23,27,8,1,10,6,0,6,,,,,
+rule average knn7 | rule_hybrid | under,hybrid average,,0.7557944592731549,,0.5675675675675675,21,22,10,0,9,6,2,4,,,,,
+rule average knn15 | signals | smote20,hybrid average,,0.8111177450357687,,0.5675675675675675,21,22,10,0,10,6,3,2,,,,,
+rule average knn7 | signals | borderline,hybrid average,,0.7838296247785107,,0.5675675675675675,21,22,10,0,10,6,3,2,,,,,
+rule average knn7 | signals | smote20,hybrid average,,0.8107012456022201,,0.5675675675675675,21,22,10,0,10,6,3,2,,,,,
+rule average extra_trees | signals | none,hybrid average,,0.8003011375249788,,0.5671641791044776,19,17,12,0,11,6,1,1,,,,,
+rule average hist_boost | signals | smote20,hybrid average,,0.7640848592139794,,0.5641025641025641,22,25,9,1,11,6,3,1,,,,,
+svm_rbf | signals | borderline,ML,0.9677100410330745,0.6945556728273381,0.814284853237126,0.5641025641025641,22,25,9,0,10,6,0,6,svm_rbf,signals,borderline,,0.2501822891345618
+rule average hist_boost | signals | under,hybrid average,,0.6015048487296375,,0.56,21,23,10,1,10,6,1,3,,,,,
+rule average random_forest | signals | smote,hybrid average,,0.7608319366303269,,0.5588235294117647,19,18,12,0,9,6,2,2,,,,,
+rule AND svm_linear | signals | weight,hybrid AND,,,,0.5581395348837209,12,0,19,0,5,6,0,1,,,,,
+rule AND grad_boost | signals | smote20,hybrid AND,,,,0.5581395348837209,12,0,19,0,5,6,0,1,,,,,
+rule AND grad_boost | signals | none,hybrid AND,,,,0.5581395348837209,12,0,19,0,5,6,0,1,,,,,
+rule AND grad_boost | signals | smote,hybrid AND,,,,0.5581395348837209,12,0,19,0,6,6,0,0,,,,,
+rule AND extra_trees | signals | smote,hybrid AND,,,,0.5581395348837209,12,0,19,0,5,6,0,1,,,,,
+rule AND knn3 | rule_hybrid_plus32 | borderline,hybrid AND,,,,0.5581395348837209,12,0,19,0,5,6,0,1,,,,,
+lof | rule_hybrid_plus32 | none,unsupervised,0.8150682914893222,0.7400061249381619,0.7757440798016945,0.5538461538461539,18,16,13,4,2,6,0,6,lof,rule_hybrid_plus32,none,,0.2218979259555406
+svm_linear | rule_hybrid_plus32 | under,hybrid features,0.9871273796689616,0.7395711900795746,0.8687925607231242,0.5517241379310345,16,11,15,4,1,6,0,5,svm_linear,rule_hybrid_plus32,under,,0.3170684227920897
+rule average tree | signals | smote,hybrid average,,0.6761148354374145,,0.5428571428571428,19,20,12,0,8,6,4,1,,,,,
+rule average knn3 | signals | borderline,hybrid average,,0.7700788043104765,,0.5428571428571428,19,20,12,0,9,6,3,1,,,,,
+rule average knn15 | signals | borderline,hybrid average,,0.7814012248156932,,0.5405405405405406,20,23,11,0,10,6,3,1,,,,,
+rule average naive_bayes | rule_hybrid_plus32 | smote20,hybrid average,,0.7011272367623129,,0.5405405405405406,20,23,11,0,9,6,4,1,,,,,
+rule average knn3 | rule_hybrid | under,hybrid average,,0.6757862773095272,,0.5384615384615384,21,26,10,0,10,6,4,1,,,,,
+rule average knn7 | rule_hybrid_plus32 | smote20,hybrid average,,0.7698776269736533,,0.5384615384615384,21,26,10,0,9,6,3,3,,,,,
+tree | rule_hybrid_plus32 | smote,hybrid features,0.8339782632559182,0.5977858894067822,0.7758981842061667,0.5333333333333333,16,13,15,4,0,6,0,6,tree,rule_hybrid_plus32,smote,,0.2425648508728334
+rule OR mlp | signals | smote,hybrid OR,,,,0.5309734513274337,30,52,1,4,10,6,4,6,,,,,
+rule OR mlp | signals | none,hybrid OR,,,,0.5309734513274337,30,52,1,4,10,6,4,6,,,,,
+rule OR naive_bayes | signals | borderline,hybrid OR,,,,0.5299145299145299,31,55,0,4,11,6,4,6,,,,,
+rule OR naive_bayes | rule_hybrid | smote20,hybrid OR,,,,0.5263157894736842,30,53,1,4,10,6,4,6,,,,,
+rule OR knn15 | rule_hybrid | smote20,hybrid OR,,,,0.5263157894736842,30,53,1,4,10,6,4,6,,,,,
+rule average knn15 | rule_hybrid_plus32 | smote20,hybrid average,,0.7385769733365523,,0.5263157894736842,20,25,11,0,10,6,3,1,,,,,
+rule OR naive_bayes | rule_hybrid | smote,hybrid OR,,,,0.5263157894736842,30,53,1,4,10,6,4,6,,,,,
+rule average knn15 | signals | under,hybrid average,,0.7248443554807698,,0.525,21,28,10,0,10,6,0,5,,,,,
+random_forest | signals | under,ML,0.8992923982254631,0.5165157516865022,0.7996466001634316,0.5245901639344263,16,14,15,0,10,6,0,0,random_forest,signals,under,,0.2750564362290053
+rule AND svm_linear | signals | smote,hybrid AND,,,,0.5238095238095238,11,0,20,0,4,6,0,1,,,,,
+rule AND knn15 | rule_hybrid_plus32 | smote20,hybrid AND,,,,0.5238095238095238,11,0,20,0,4,6,0,1,,,,,
+rule AND knn7 | rule_hybrid_plus32 | borderline,hybrid AND,,,,0.5238095238095238,11,0,20,0,4,6,0,1,,,,,
+rule AND extra_trees | signals | weight,hybrid AND,,,,0.5238095238095238,11,0,20,0,4,6,0,1,,,,,
+rule average knn7 | signals | under,hybrid average,,0.7402981556744123,,0.5238095238095238,22,31,9,0,10,6,1,5,,,,,
+rule AND knn7 | rule_hybrid_plus32 | smote20,hybrid AND,,,,0.5238095238095238,11,0,20,0,4,6,0,1,,,,,
+rule OR knn3 | rule_hybrid | smote20,hybrid OR,,,,0.5217391304347826,30,54,1,4,10,6,4,6,,,,,
+rule OR knn3 | signals | smote20,hybrid OR,,,,0.5217391304347826,30,54,1,4,10,6,4,6,,,,,
+rule OR naive_bayes | signals | smote20,hybrid OR,,,,0.5217391304347826,30,54,1,4,10,6,4,6,,,,,
+isolation_forest | rule_hybrid_plus32 | none,unsupervised,0.5399933046732937,0.5414942896482127,0.5292725431524605,0.5185185185185185,14,9,17,3,5,6,0,0,isolation_forest,rule_hybrid_plus32,none,,0.010754024633942
+rule OR naive_bayes | signals | none,hybrid OR,,,,0.5178571428571429,29,52,2,4,9,6,4,6,,,,,
+rule OR knn15 | signals | smote20,hybrid OR,,,,0.5172413793103449,30,55,1,4,10,6,4,6,,,,,
+rule OR knn15 | signals | smote,hybrid OR,,,,0.5172413793103449,30,55,1,4,10,6,4,6,,,,,
+rule OR knn3 | signals | none,hybrid OR,,,,0.5172413793103449,30,55,1,4,10,6,4,6,,,,,
+rule OR knn7 | signals | smote,hybrid OR,,,,0.5172413793103449,30,55,1,4,10,6,4,6,,,,,
+rule OR random_forest | signals | none,hybrid OR,,,,0.5172413793103449,30,55,1,4,10,6,4,6,,,,,
+rule OR knn15 | signals | borderline,hybrid OR,,,,0.5172413793103449,30,55,1,4,10,6,4,6,,,,,
+rule OR knn15 | rule_hybrid_plus32 | borderline,hybrid OR,,,,0.5166666666666667,31,58,0,4,11,6,4,6,,,,,
+rule OR extra_trees | signals | under,hybrid OR,,,,0.5166666666666667,31,58,0,4,11,6,4,6,,,,,
+rule OR knn15 | rule_hybrid_plus32 | smote,hybrid OR,,,,0.5166666666666667,31,58,0,4,11,6,4,6,,,,,
+rule OR knn3 | rule_hybrid_plus32 | none,hybrid OR,,,,0.5166666666666667,31,58,0,4,11,6,4,6,,,,,
+rule average mlp | signals | under,hybrid average,,0.7117066004683347,,0.5151515151515151,17,18,14,0,8,6,0,3,,,,,
+extra_trees | rule_hybrid_plus32 | under,hybrid features,0.9838481181164298,0.7889023280436686,0.8105319916593,0.5151515151515151,17,18,14,1,8,6,1,1,extra_trees,rule_hybrid_plus32,under,,0.2953804765077849
+rule average hist_boost | signals | smote,hybrid average,,0.7795203343239312,,0.5135135135135135,19,24,12,0,11,6,0,2,,,,,
+rule OR tree | signals | none,hybrid OR,,,,0.5132743362831859,29,53,2,4,9,6,4,6,,,,,
+rule OR knn7 | rule_hybrid | smote20,hybrid OR,,,,0.5128205128205128,30,56,1,4,10,6,4,6,,,,,
+rule OR mlp | signals | borderline,hybrid OR,,,,0.5128205128205128,30,56,1,4,10,6,4,6,,,,,
+rule OR naive_bayes | signals | smote,hybrid OR,,,,0.5128205128205128,30,56,1,4,10,6,4,6,,,,,
+rule OR grad_boost | signals | none,hybrid OR,,,,0.5128205128205128,30,56,1,4,10,6,4,6,,,,,
+rule OR grad_boost | signals | weight,hybrid OR,,,,0.5128205128205128,30,56,1,4,10,6,4,6,,,,,
+rule OR knn15 | rule_hybrid | smote,hybrid OR,,,,0.5128205128205128,30,56,1,4,10,6,4,6,,,,,
+rule OR knn3 | rule_hybrid | none,hybrid OR,,,,0.5128205128205128,30,56,1,4,10,6,4,6,,,,,
+rule OR knn3 | rule_hybrid | borderline,hybrid OR,,,,0.5128205128205128,30,56,1,4,10,6,4,6,,,,,
+rule average naive_bayes | rule_hybrid_plus32 | borderline,hybrid average,,0.7124494692730393,,0.5128205128205128,20,27,11,0,9,6,4,1,,,,,
+rule OR knn7 | signals | smote20,hybrid OR,,,,0.5128205128205128,30,56,1,4,10,6,4,6,,,,,
+rule OR grad_boost | signals | smote20,hybrid OR,,,,0.5084745762711864,30,57,1,4,10,6,4,6,,,,,
+rule OR knn7 | rule_hybrid | borderline,hybrid OR,,,,0.5084745762711864,30,57,1,4,10,6,4,6,,,,,
+rule OR knn7 | rule_hybrid | smote,hybrid OR,,,,0.5084745762711864,30,57,1,4,10,6,4,6,,,,,
+rule OR knn7 | signals | none,hybrid OR,,,,0.5084745762711864,30,57,1,4,10,6,4,6,,,,,
+rule OR knn7 | rule_hybrid | none,hybrid OR,,,,0.5084745762711864,30,57,1,4,10,6,4,6,,,,,
+rule OR mlp | signals | smote20,hybrid OR,,,,0.5084745762711864,30,57,1,4,10,6,4,6,,,,,
+rule OR adaboost | signals | none,hybrid OR,,,,0.5084745762711864,30,57,1,4,10,6,4,6,,,,,
+rule OR knn7 | rule_hybrid_plus32 | none,hybrid OR,,,,0.5081967213114754,31,60,0,4,11,6,4,6,,,,,
+rule average logreg | signals | none,hybrid average,,0.7166575930923302,,0.5070422535211268,18,22,13,0,8,6,3,1,,,,,
+rule OR svm_linear | signals | smote20,hybrid OR,,,,0.5043478260869565,29,55,2,4,9,6,4,6,,,,,
+rule OR knn7 | signals | borderline,hybrid OR,,,,0.5043478260869565,29,55,2,4,9,6,4,6,,,,,
+rule OR random_forest | signals | weight,hybrid OR,,,,0.5042016806722689,30,58,1,4,10,6,4,6,,,,,
+rule OR extra_trees | signals | none,hybrid OR,,,,0.5042016806722689,30,58,1,4,10,6,4,6,,,,,
+rule OR tree | signals | smote20,hybrid OR,,,,0.5042016806722689,30,58,1,4,10,6,4,6,,,,,
+rule OR knn3 | rule_hybrid | smote,hybrid OR,,,,0.5042016806722689,30,58,1,4,10,6,4,6,,,,,
+rule OR naive_bayes | signals | under,hybrid OR,,,,0.5042016806722689,30,58,1,4,10,6,4,6,,,,,
+rule OR knn15 | rule_hybrid | borderline,hybrid OR,,,,0.5042016806722689,30,58,1,4,10,6,4,6,,,,,
+rule OR knn3 | rule_hybrid_plus32 | smote,hybrid OR,,,,0.5040650406504065,31,61,0,4,11,6,4,6,,,,,
+rule OR extra_trees | signals | borderline,hybrid OR,,,,0.5040650406504065,31,61,0,4,11,6,4,6,,,,,
+rule OR extra_trees | signals | weight,hybrid OR,,,,0.5,29,56,2,4,9,6,4,6,,,,,
+rule OR knn15 | rule_hybrid_plus32 | smote20,hybrid OR,,,,0.5,30,59,1,4,10,6,4,6,,,,,
+rule OR random_forest | signals | smote,hybrid OR,,,,0.5,30,59,1,4,10,6,4,6,,,,,
+rule OR knn7 | rule_hybrid_plus32 | smote,hybrid OR,,,,0.5,31,62,0,4,11,6,4,6,,,,,
+rule OR logreg | signals | smote20,hybrid OR,,,,0.5,29,56,2,4,9,6,4,6,,,,,
+rule OR grad_boost | signals | under,hybrid OR,,,,0.5,30,59,1,4,10,6,4,6,,,,,
+rule OR knn3 | rule_hybrid_plus32 | borderline,hybrid OR,,,,0.5,31,62,0,4,11,6,4,6,,,,,
+rule OR knn3 | signals | borderline,hybrid OR,,,,0.5,29,56,2,4,9,6,4,6,,,,,
+rule OR naive_bayes | rule_hybrid_plus32 | under,hybrid OR,,,,0.496,31,63,0,4,11,6,4,6,,,,,
+rule OR hist_boost | signals | smote20,hybrid OR,,,,0.496,31,63,0,4,11,6,4,6,,,,,
+rule OR naive_bayes | rule_hybrid_plus32 | smote,hybrid OR,,,,0.496,31,63,0,4,11,6,4,6,,,,,
+rule OR knn15 | rule_hybrid_plus32 | none,hybrid OR,,,,0.496,31,63,0,4,11,6,4,6,,,,,
+rule OR adaboost | signals | under,hybrid OR,,,,0.4958677685950413,30,60,1,4,10,6,4,6,,,,,
+rule OR knn15 | signals | none,hybrid OR,,,,0.4958677685950413,30,60,1,4,10,6,4,6,,,,,
+rule OR tree | signals | weight,hybrid OR,,,,0.4957264957264957,29,57,2,4,9,6,4,6,,,,,
+rule OR logreg | signals | none,hybrid OR,,,,0.4957264957264957,29,57,2,4,9,6,4,6,,,,,
+rule OR lda | signals | smote,hybrid OR,,,,0.4957264957264957,29,57,2,4,9,6,4,6,,,,,
+rule OR logreg | signals | smote,hybrid OR,,,,0.4957264957264957,29,57,2,4,9,6,4,6,,,,,
+rule OR extra_trees | signals | smote20,hybrid OR,,,,0.4957264957264957,29,57,2,4,9,6,4,6,,,,,
+rule OR svm_linear | signals | borderline,hybrid OR,,,,0.4957264957264957,29,57,2,4,9,6,4,6,,,,,
+rule average knn15 | rule_hybrid_plus32 | borderline,hybrid average,,0.7434221884540564,,0.4938271604938271,20,30,11,0,10,6,3,1,,,,,
+rule average knn15 | rule_hybrid_plus32 | under,hybrid average,,0.7254809523071093,,0.4935064935064935,19,27,12,0,10,6,0,3,,,,,
+extra_trees | rule_hybrid | smote,hybrid features,0.9720312167105676,0.8539476096772163,0.803170692307899,0.4927536231884058,17,21,14,0,10,6,0,1,extra_trees,rule_hybrid,smote,,0.3104170691194931
+rule OR naive_bayes | rule_hybrid_plus32 | smote20,hybrid OR,,,,0.492063492063492,31,64,0,4,11,6,4,6,,,,,
+rule OR naive_bayes | rule_hybrid_plus32 | none,hybrid OR,,,,0.492063492063492,31,64,0,4,11,6,4,6,,,,,
+rule OR naive_bayes | rule_hybrid_plus32 | borderline,hybrid OR,,,,0.492063492063492,31,64,0,4,11,6,4,6,,,,,
+rule OR grad_boost | signals | smote,hybrid OR,,,,0.492063492063492,31,64,0,4,11,6,4,6,,,,,
+rule OR knn15 | rule_hybrid | none,hybrid OR,,,,0.4918032786885246,30,61,1,4,10,6,4,6,,,,,
+rule OR knn3 | rule_hybrid | under,hybrid OR,,,,0.4918032786885246,30,61,1,4,10,6,4,6,,,,,
+rule OR grad_boost | signals | borderline,hybrid OR,,,,0.4918032786885246,30,61,1,4,10,6,4,6,,,,,
+rule OR knn7 | rule_hybrid_plus32 | borderline,hybrid OR,,,,0.4918032786885246,30,61,1,4,10,6,4,6,,,,,
+rule OR logreg | signals | borderline,hybrid OR,,,,0.4915254237288136,29,58,2,4,9,6,4,6,,,,,
+rule OR extra_trees | signals | smote,hybrid OR,,,,0.4915254237288136,29,58,2,4,9,6,4,6,,,,,
+rule OR logreg | signals | weight,hybrid OR,,,,0.4915254237288136,29,58,2,4,9,6,4,6,,,,,
+rule OR svm_linear | signals | smote,hybrid OR,,,,0.4915254237288136,29,58,2,4,9,6,4,6,,,,,
+rule AND lda | rule_hybrid | smote,hybrid AND,,,,0.4878048780487805,10,0,21,0,1,6,0,3,,,,,
+rule OR knn3 | rule_hybrid_plus32 | smote20,hybrid OR,,,,0.4878048780487805,30,62,1,4,10,6,4,6,,,,,
+rule AND knn7 | rule_hybrid_plus32 | under,hybrid AND,,,,0.4878048780487805,10,0,21,0,2,6,0,2,,,,,
+rule AND isolation_forest | signals | none,hybrid AND,,,,0.4878048780487805,10,0,21,0,4,6,0,0,,,,,
+rule OR knn3 | signals | smote,hybrid OR,,,,0.4878048780487805,30,62,1,4,10,6,4,6,,,,,
+rule AND lda | signals | smote,hybrid AND,,,,0.4878048780487805,10,0,21,0,4,5,0,1,,,,,
+rule OR tree | signals | under,hybrid OR,,,,0.4878048780487805,30,62,1,4,10,6,4,6,,,,,
+rule average knn7 | rule_hybrid_plus32 | borderline,hybrid average,,0.7612877075368832,,0.4871794871794871,19,28,12,0,9,6,3,1,,,,,
+rule average grad_boost | signals | smote,hybrid average,,0.7557262376403477,,0.4864864864864865,18,25,13,0,9,6,0,3,,,,,
+rule OR hist_boost | signals | smote,hybrid OR,,,,0.484375,31,66,0,4,11,6,4,6,,,,,
+rule OR knn7 | signals | under,hybrid OR,,,,0.484375,31,66,0,4,11,6,4,6,,,,,
+rule OR knn15 | signals | under,hybrid OR,,,,0.484375,31,66,0,4,11,6,4,6,,,,,
+rule OR knn3 | signals | under,hybrid OR,,,,0.4838709677419355,30,63,1,4,10,6,4,6,,,,,
+rule OR mlp | rule_hybrid_plus32 | under,hybrid OR,,,,0.4833333333333333,29,60,2,4,9,6,4,6,,,,,
+rule OR adaboost | signals | smote20,hybrid OR,,,,0.4806201550387597,31,67,0,4,11,6,4,6,,,,,
+rule OR adaboost | signals | smote,hybrid OR,,,,0.4806201550387597,31,67,0,4,11,6,4,6,,,,,
+rule OR tree | signals | smote,hybrid OR,,,,0.48,30,64,1,4,10,6,4,6,,,,,
+extra_trees | rule_hybrid_plus32 | weight,hybrid features,0.991059701948462,0.7901248852079474,0.7325220517600931,0.48,18,26,13,0,11,6,0,1,extra_trees,rule_hybrid_plus32,weight,,0.2525220517600931
+rule OR lof | signals | none,hybrid OR,,,,0.4778761061946903,27,55,4,4,7,6,4,6,,,,,
+rule average logreg | signals | under,hybrid average,,0.6924755672743904,,0.4776119402985074,16,20,15,0,8,6,0,2,,,,,
+lda | rule_hybrid | smote,hybrid features,0.9753935298299624,0.6417476076915484,0.7878538899944098,0.4761904761904761,10,1,21,0,1,6,0,3,lda,rule_hybrid,smote,,0.3116634138039336
+rule OR mlp | rule_hybrid | none,hybrid OR,,,,0.4761904761904761,30,65,1,4,10,6,4,6,,,,,
+rule OR lda | signals | borderline,hybrid OR,,,,0.4754098360655737,29,62,2,4,9,6,4,6,,,,,
+rule OR mlp | rule_hybrid | under,hybrid OR,,,,0.4754098360655737,29,62,2,4,9,6,4,6,,,,,
+rule OR knn7 | rule_hybrid_plus32 | smote20,hybrid OR,,,,0.46875,30,67,1,4,10,6,4,6,,,,,
+rule OR hist_boost | signals | borderline,hybrid OR,,,,0.46875,30,67,1,4,10,6,4,6,,,,,
+rule OR knn15 | rule_hybrid_plus32 | under,hybrid OR,,,,0.4661654135338345,31,71,0,4,11,6,4,6,,,,,
+rule OR svm_linear | signals | weight,hybrid OR,,,,0.464,29,65,2,4,9,6,4,6,,,,,
+rule average knn7 | rule_hybrid_plus32 | under,hybrid average,,0.7345964235902809,,0.4634146341463415,19,32,12,0,10,6,0,3,,,,,
+rule OR knn3 | rule_hybrid_plus32 | under,hybrid OR,,,,0.4592592592592592,31,73,0,4,11,6,4,6,,,,,
+rule OR logreg | signals | under,hybrid OR,,,,0.4511278195488721,30,72,1,4,10,6,4,6,,,,,
+rule OR svm_linear | signals | under,hybrid OR,,,,0.4511278195488721,30,72,1,4,10,6,4,6,,,,,
+lof | signals | none,unsupervised,0.2025938807893277,0.193270837001889,0.4627605698937427,0.4504504504504504,25,55,6,4,6,5,4,6,lof,signals,none,,0.0123101194432923
+rule AND mlp | rule_hybrid | under,hybrid AND,,,,0.45,9,0,22,0,3,6,0,0,,,,,
+rule OR mlp | signals | under,hybrid OR,,,,0.448,28,66,3,4,8,6,4,6,,,,,
+rule OR lda | signals | under,hybrid OR,,,,0.4477611940298507,30,73,1,4,10,6,4,6,,,,,
+rule OR knn7 | rule_hybrid_plus32 | under,hybrid OR,,,,0.4461538461538462,29,70,2,4,9,6,4,6,,,,,
+rule average knn3 | signals | under,hybrid average,,0.705365854376015,,0.4415584415584415,17,29,14,0,10,6,0,1,,,,,
+svm_linear | signals | none,ML,0.7901368079816115,0.4790206517386359,0.6615390022048409,0.4347826086956521,15,23,16,0,7,6,0,2,svm_linear,signals,none,,0.2267563935091887
+rule OR hist_boost | signals | none,hybrid OR,,,,0.4335664335664335,31,81,0,4,11,6,4,6,,,,,
+rule average lda | signals | under,hybrid average,,0.6897619598118826,,0.430379746835443,17,31,14,0,9,6,0,2,,,,,
+rule OR adaboost | signals | borderline,hybrid OR,,,,0.4275862068965517,31,83,0,4,11,6,4,6,,,,,
+rule OR hist_boost | signals | weight,hybrid OR,,,,0.4217687074829932,31,85,0,4,11,6,4,6,,,,,
+naive_bayes | rule_hybrid | smote,hybrid features,0.9498194452534584,0.6761403246045794,0.8096619571016173,0.4150943396226415,22,53,9,0,10,6,0,6,naive_bayes,rule_hybrid,smote,,0.3945676174789757
+knn15 | signals | smote,ML,1.0,0.6056462744050402,0.972286940527284,0.4074074074074074,22,55,9,0,10,6,0,6,knn15,signals,smote,,0.5648795331198766
+knn7 | signals | smote,ML,1.0,0.5731263642978414,0.972286940527284,0.4074074074074074,22,55,9,0,10,6,0,6,knn7,signals,smote,,0.5648795331198766
+knn3 | signals | none,ML,0.9849948517117314,0.6020153084669213,0.9106368964530064,0.4074074074074074,22,55,9,0,10,6,0,6,knn3,signals,none,,0.5032294890455988
+knn3 | rule_hybrid | none,hybrid features,0.9794496588177656,0.5965011094043352,0.8952070704600494,0.4036697247706422,22,56,9,0,10,6,0,6,knn3,rule_hybrid,none,,0.4915373456894072
+grad_boost | signals | weight,ML,0.9678094668868028,0.5798142587114337,0.8211051695935979,0.4036697247706422,22,56,9,0,10,6,0,6,grad_boost,signals,weight,,0.4174354448229557
+knn15 | rule_hybrid | smote,hybrid features,1.0,0.6382873707679046,0.972286940527284,0.4036697247706422,22,56,9,0,10,6,0,6,knn15,rule_hybrid,smote,,0.5686172157566417
+knn7 | rule_hybrid | none,hybrid features,1.0,0.6524483025858823,0.972286940527284,0.4,22,57,9,0,10,6,0,6,knn7,rule_hybrid,none,,0.5722869405272839
+adaboost | signals | none,ML,0.9747271231383048,0.5841651303369568,0.874704701380113,0.4,22,57,9,0,10,6,0,6,adaboost,signals,none,,0.474704701380113
+knn7 | rule_hybrid | smote,hybrid features,1.0,0.5902457757296466,0.972286940527284,0.4,22,57,9,0,10,6,0,6,knn7,rule_hybrid,smote,,0.5722869405272839
+knn7 | signals | none,ML,1.0,0.6501510782495502,0.972286940527284,0.4,22,57,9,0,10,6,0,6,knn7,signals,none,,0.5722869405272839
+naive_bayes | signals | under,ML,0.8280236723983952,0.6697937097468314,0.6925565808841014,0.3963963963963964,22,58,9,0,10,6,0,6,naive_bayes,signals,under,,0.296160184487705
+knn3 | rule_hybrid | smote,hybrid features,1.0,0.5662847019910423,0.9593886477167874,0.3963963963963964,22,58,9,0,10,6,0,6,knn3,rule_hybrid,smote,,0.5629922513203911
+knn15 | rule_hybrid_plus32 | none,hybrid features,1.0,0.5458707055279253,0.972286940527284,0.3931623931623931,23,63,8,0,11,6,0,6,knn15,rule_hybrid_plus32,none,,0.5791245473648907
+naive_bayes | rule_hybrid_plus32 | none,hybrid features,0.6893777105385409,0.4654530745497688,0.7378482607577738,0.3898305084745763,23,64,8,0,11,6,0,6,naive_bayes,rule_hybrid_plus32,none,,0.3480177522831975
+knn15 | signals | none,ML,1.0,0.6607731763787741,0.972286940527284,0.3893805309734513,22,60,9,0,10,6,0,6,knn15,signals,none,,0.5829064095538325
+knn7 | rule_hybrid_plus32 | none,hybrid features,1.0,0.5977277437812089,0.972286940527284,0.3893805309734513,22,60,9,0,10,6,0,6,knn7,rule_hybrid_plus32,none,,0.5829064095538325
+knn15 | rule_hybrid | none,hybrid features,1.0,0.6600727967976995,0.972286940527284,0.3859649122807017,22,61,9,0,10,6,0,6,knn15,rule_hybrid,none,,0.5863220282465822
+knn3 | signals | smote,ML,1.0,0.4372780343063236,0.972286940527284,0.3826086956521739,22,62,9,0,10,6,0,6,knn3,signals,smote,,0.58967824487511
+knn3 | rule_hybrid_plus32 | none,hybrid features,0.986514695507327,0.4950450982709047,0.9004852143550417,0.3818181818181818,21,58,10,0,9,6,0,6,knn3,rule_hybrid_plus32,none,,0.5186670325368599
+naive_bayes | rule_hybrid_plus32 | under,hybrid features,0.6768138808013554,0.4383919117361299,0.7300968131190224,0.3793103448275862,22,63,9,0,10,6,0,6,naive_bayes,rule_hybrid_plus32,under,,0.3507864682914362
+lda | signals | none,ML,0.5937605775333993,0.4863514963377019,0.4768707382636549,0.3736263736263736,17,43,14,0,11,6,0,0,lda,signals,none,,0.1032443646372812
+naive_bayes | signals | none,ML,0.8234248082749452,0.6812529119958717,0.7235341751502238,0.3725490196078431,19,52,12,0,9,6,0,4,naive_bayes,signals,none,,0.3509851555423806
+rule AND mlp | rule_hybrid_plus32 | under,hybrid AND,,,,0.3684210526315789,7,0,24,0,1,6,0,0,,,,,
+knn15 | rule_hybrid_plus32 | smote,hybrid features,1.0,0.5216519027178214,0.972286940527284,0.3669724770642202,20,58,11,0,8,6,0,6,knn15,rule_hybrid_plus32,smote,,0.6053144634630637
+isolation_forest | signals | none,unsupervised,0.3457838818959646,0.2638561844437304,0.3383399781157977,0.360655737704918,11,19,20,0,5,6,0,0,isolation_forest,signals,none,,-0.0223157595891203
+rule OR mlp | rule_hybrid_plus32 | none,hybrid OR,,,,0.3604651162790697,31,110,0,4,11,6,4,6,,,,,
+knn7 | rule_hybrid_plus32 | smote,hybrid features,1.0,0.4902573298085219,0.972286940527284,0.3539823008849557,20,62,11,0,8,6,0,6,knn7,rule_hybrid_plus32,smote,,0.6183046396423282
+naive_bayes | rule_hybrid | smote20,hybrid features,0.9544704668166916,0.6730559473089729,0.8127027297825443,0.3529411764705882,18,53,13,0,10,6,0,2,naive_bayes,rule_hybrid,smote20,,0.459761553311956
+naive_bayes | signals | borderline,ML,0.8406423517887452,0.52922874438966,0.7431223709971327,0.3461538461538461,18,55,13,0,11,6,0,1,naive_bayes,signals,borderline,,0.3969685248432866
+mlp | rule_hybrid | none,hybrid features,0.9659456650085264,0.6096660535041902,0.7897296246478008,0.3448275862068966,20,65,11,0,10,6,0,4,mlp,rule_hybrid,none,,0.4449020384409042
+knn3 | rule_hybrid_plus32 | smote,hybrid features,1.0,0.4180691471014052,0.9544797079871375,0.3423423423423423,19,61,12,0,8,6,0,5,knn3,rule_hybrid_plus32,smote,,0.6121373656447953
+lda | signals | smote20,ML,0.7465038249313218,0.4790401102726608,0.664960509007651,0.3409090909090909,15,42,16,0,9,5,0,1,lda,signals,smote20,,0.3240514180985601
+mlp | signals | smote,ML,0.9420016806027476,0.6088080703610022,0.7751807261721457,0.34,17,52,14,0,10,6,0,1,mlp,signals,smote,,0.4351807261721457
+knn3 | rule_hybrid_plus32 | smote20,hybrid features,0.999793956043956,0.4066209285498403,0.8921060735499744,0.3392857142857143,19,62,12,0,7,6,0,6,knn3,rule_hybrid_plus32,smote20,,0.5528203592642601
+rule OR hist_boost | signals | under,hybrid OR,,,,0.3387978142076502,31,121,0,4,11,6,4,6,,,,,
+knn15 | rule_hybrid | smote20,hybrid features,1.0,0.6485767939883623,0.972286940527284,0.3366336633663366,17,53,14,0,10,6,0,1,knn15,rule_hybrid,smote20,,0.6356532771609473
+extra_trees | signals | under,ML,0.9118461592914856,0.5113858464980497,0.823548131846487,0.3364485981308411,18,58,13,0,11,6,0,1,extra_trees,signals,under,,0.4870995337156459
+naive_bayes | rule_hybrid_plus32 | smote,hybrid features,0.6874063558642012,0.3715365901454774,0.7358635852699162,0.336283185840708,19,63,12,0,10,6,0,3,naive_bayes,rule_hybrid_plus32,smote,,0.3995803994292082
+naive_bayes | signals | smote20,ML,0.8142067931878179,0.534675596184981,0.7082955230880861,0.3333333333333333,17,54,14,0,10,6,0,1,naive_bayes,signals,smote20,,0.3749621897547527
+knn3 | signals | smote20,ML,0.999822757887274,0.5891811742618194,0.9677294636903953,0.3333333333333333,17,54,14,0,10,6,0,1,knn3,signals,smote20,,0.6343961303570618
+knn3 | rule_hybrid | smote20,hybrid features,0.999921507064364,0.575903838237804,0.9610911189150568,0.3333333333333333,17,54,14,0,10,6,0,1,knn3,rule_hybrid,smote20,,0.6277577855817236
+knn15 | signals | smote20,ML,1.0,0.6285110552828678,0.972286940527284,0.3300970873786408,17,55,14,0,10,6,0,1,knn15,signals,smote20,,0.6421898531486432
+random_forest | signals | none,ML,0.990556322718617,0.6676738680841307,0.9240895898301744,0.3300970873786408,17,55,14,0,10,6,0,1,random_forest,signals,none,,0.5939925024515336
+knn15 | signals | borderline,ML,1.0,0.5486163674880279,0.972286940527284,0.3300970873786408,17,55,14,0,10,6,0,1,knn15,signals,borderline,,0.6421898531486432
+knn15 | signals | under,ML,1.0,0.5235449470342304,0.8101418004863145,0.3275862068965517,19,66,12,0,11,6,0,2,knn15,signals,under,,0.4825555935897627
+knn7 | signals | under,ML,1.0,0.5681533334272704,0.8311872169977921,0.3275862068965517,19,66,12,0,11,6,0,2,knn7,signals,under,,0.5036010101012404
+extra_trees | signals | borderline,ML,0.9677378152573618,0.5211531758655658,0.8831725916395937,0.3272727272727272,18,61,13,0,11,6,0,1,extra_trees,signals,borderline,,0.5558998643668664
+knn7 | rule_hybrid | smote20,hybrid features,1.0,0.6298148844728377,0.972286940527284,0.3269230769230769,17,56,14,0,10,6,0,1,knn7,rule_hybrid,smote20,,0.6453638636042069
+knn3 | rule_hybrid | borderline,hybrid features,0.9997668997668996,0.5773972671505878,0.9248905726273684,0.3269230769230769,17,56,14,0,10,6,0,1,knn3,rule_hybrid,borderline,,0.5979674957042915
+mlp | signals | borderline,ML,0.9507471776950592,0.4905737283499651,0.8511210763091466,0.3269230769230769,17,56,14,0,10,6,0,1,mlp,signals,borderline,,0.5241979993860697
+naive_bayes | signals | smote,ML,0.8094827106295739,0.6151398406201648,0.6972646763787933,0.3269230769230769,17,56,14,0,10,6,0,1,naive_bayes,signals,smote,,0.3703415994557164
+knn7 | signals | smote20,ML,1.0,0.6103072281804499,0.972286940527284,0.3269230769230769,17,56,14,0,10,6,0,1,knn7,signals,smote20,,0.6453638636042069
+mlp | signals | smote20,ML,0.9471613095868692,0.513320789901554,0.8225472357091963,0.3238095238095238,17,57,14,0,10,6,0,1,mlp,signals,smote20,,0.4987377118996725
+knn7 | rule_hybrid | borderline,hybrid features,1.0,0.5872236137320594,0.972286940527284,0.3238095238095238,17,57,14,0,10,6,0,1,knn7,rule_hybrid,borderline,,0.64847741671776
+mlp | signals | none,ML,0.681026571782941,0.4627395275811956,0.5925979260565568,0.3232323232323232,16,52,15,0,10,6,0,0,mlp,signals,none,,0.2693656028242335
+tree | signals | smote20,ML,0.8586842769109988,0.4468710415178296,0.8044664608590223,0.320754716981132,17,58,14,0,10,6,0,1,tree,signals,smote20,,0.4837117438778902
+knn15 | rule_hybrid | borderline,hybrid features,1.0,0.5962501331474409,0.972286940527284,0.320754716981132,17,58,14,0,10,6,0,1,knn15,rule_hybrid,borderline,,0.6515322235461518
+extra_trees | signals | none,ML,0.9784414373345994,0.6143421176363731,0.8791243153524733,0.320754716981132,17,58,14,0,10,6,0,1,extra_trees,signals,none,,0.5583695983713413
+random_forest | signals | weight,ML,0.9305566151781876,0.6244888257624895,0.8795324354844678,0.320754716981132,17,58,14,0,10,6,0,1,random_forest,signals,weight,,0.5587777185033358
+knn15 | rule_hybrid_plus32 | borderline,hybrid features,1.0,0.4888123722037895,0.972286940527284,0.320754716981132,17,58,14,0,10,6,0,1,knn15,rule_hybrid_plus32,borderline,,0.6515322235461518
+tree | signals | none,ML,0.8303320163386597,0.4293859938349186,0.7590760408641243,0.32,16,53,15,0,9,6,0,1,tree,signals,none,,0.4390760408641243
+naive_bayes | rule_hybrid_plus32 | borderline,hybrid features,0.6552138408913452,0.3074713870156752,0.732964431042896,0.3185840707964602,18,64,13,0,11,6,0,1,naive_bayes,rule_hybrid_plus32,borderline,,0.4143803602464358
+grad_boost | signals | under,ML,0.8531830407680498,0.4841850002903133,0.8510940215735213,0.3177570093457944,17,59,14,0,10,6,0,1,grad_boost,signals,under,,0.533337012227727
+random_forest | signals | smote,ML,0.9502744556915032,0.5645126079256184,0.8344605425127439,0.3177570093457944,17,59,14,0,10,6,0,1,random_forest,signals,smote,,0.5167035331669496
+knn15 | rule_hybrid_plus32 | under,hybrid features,1.0,0.4832979173809956,0.7833024953806348,0.3140495867768595,19,71,12,0,11,6,0,2,knn15,rule_hybrid_plus32,under,,0.4692529086037753
+knn7 | signals | borderline,ML,1.0,0.5429489518294073,0.972286940527284,0.3137254901960784,16,55,15,0,9,6,0,1,knn7,signals,borderline,,0.6585614503312055
+svm_linear | signals | smote20,ML,0.7682130954341523,0.4760660429988031,0.6358125278006495,0.3137254901960784,16,55,15,0,9,6,0,1,svm_linear,signals,smote20,,0.322087037604571
+knn3 | rule_hybrid | under,hybrid features,0.891627778012871,0.4683624973140092,0.8211664236318925,0.3119266055045872,17,61,14,0,10,6,0,1,knn3,rule_hybrid,under,,0.5092398181273053
+grad_boost | signals | borderline,ML,0.9842097257791728,0.3724315384553204,0.8667574879422301,0.3119266055045872,17,61,14,0,10,6,0,1,grad_boost,signals,borderline,,0.5548308824376429
+knn3 | signals | borderline,ML,0.9994870304251328,0.4457722926609027,0.9614850283012232,0.3106796116504854,16,56,15,0,9,6,0,1,knn3,signals,borderline,,0.6508054166507377
+tree | signals | under,ML,0.6716073676649144,0.3278008227498873,0.7338114614102084,0.3090909090909091,17,62,14,0,10,6,0,1,tree,signals,under,,0.4247205523192993
+extra_trees | signals | smote20,ML,0.9374223745787884,0.5656361089870872,0.8388329665811616,0.3076923076923077,16,57,15,0,9,6,0,1,extra_trees,signals,smote20,,0.5311406588888539
+logreg | signals | none,ML,0.7791498684038827,0.4828233599087232,0.6967386983089808,0.3076923076923077,16,57,15,0,9,6,0,1,logreg,signals,none,,0.3890463906166731
+tree | signals | weight,ML,0.8583125617048036,0.4442905133240195,0.8161600620680137,0.3076923076923077,16,57,15,0,9,6,0,1,tree,signals,weight,,0.508467754375706
+hist_boost | signals | smote20,ML,0.9254657520339804,0.4525353290768702,0.7576367790812165,0.3063063063063063,17,63,14,0,11,6,0,0,hist_boost,signals,smote20,,0.4513304727749102
+knn3 | signals | under,ML,0.8758950184172845,0.4563968403036105,0.8132987372524539,0.3063063063063063,17,63,14,0,10,6,0,1,knn3,signals,under,,0.5069924309461477
+logreg | signals | weight,ML,0.6843147702944309,0.4684638118906228,0.6620173676580546,0.3047619047619048,16,58,15,0,9,6,0,1,logreg,signals,weight,,0.3572554628961498
+logreg | signals | borderline,ML,0.7375919111164679,0.4293046238369949,0.6416066519361433,0.3047619047619048,16,58,15,0,9,6,0,1,logreg,signals,borderline,,0.3368447471742385
+tree | signals | smote,ML,0.7763419903731354,0.3676055245336977,0.5920511682716727,0.3035714285714285,17,64,14,0,10,6,0,1,tree,signals,smote,,0.2884797397002441
+naive_bayes | rule_hybrid_plus32 | smote20,hybrid features,0.6818266878165316,0.3114572080987647,0.7380022643207683,0.3035714285714285,17,64,14,0,10,6,0,1,naive_bayes,rule_hybrid_plus32,smote20,,0.4344308357493397
+adaboost | signals | under,ML,0.7804113675393638,0.3818004191938265,0.8157183353383524,0.2990654205607476,16,60,15,0,10,6,0,0,adaboost,signals,under,,0.5166529147776047
+hist_boost | signals | smote,ML,0.8749010209108217,0.4279925154351352,0.7721029891684277,0.2982456140350877,17,66,14,0,11,6,0,0,hist_boost,signals,smote,,0.47385737513334
+svm_linear | signals | under,ML,0.7589655525066691,0.5224577403534189,0.6370403560691552,0.2975206611570248,18,72,13,0,10,6,0,2,svm_linear,signals,under,,0.3395196949121304
+adaboost | signals | smote,ML,0.8543708878779431,0.3595592176718346,0.7591988580524843,0.2956521739130435,17,67,14,0,11,6,0,0,adaboost,signals,smote,,0.4635466841394408
+adaboost | signals | smote20,ML,0.8810001485457577,0.3958773214249095,0.7676953052001891,0.2956521739130435,17,67,14,0,11,6,0,0,adaboost,signals,smote20,,0.4720431312871456
+hist_boost | signals | borderline,ML,0.9405935863624436,0.3526915612065369,0.81455655110507,0.2956521739130435,17,67,14,0,10,6,0,1,hist_boost,signals,borderline,,0.5189043771920265
+knn3 | rule_hybrid_plus32 | under,hybrid features,0.9256786885817174,0.4152541240900287,0.7379659560671299,0.2950819672131147,18,73,13,0,11,6,0,1,knn3,rule_hybrid_plus32,under,,0.4428839888540151
+logreg | signals | smote20,ML,0.7378545966904301,0.4564497267726107,0.6373770281419813,0.2941176470588235,15,56,16,0,9,6,0,0,logreg,signals,smote20,,0.3432593810831577
+grad_boost | signals | none,ML,1.0,0.6424366429524667,0.8740612700224066,0.2941176470588235,15,56,16,0,8,6,0,1,grad_boost,signals,none,,0.579943622963583
+lda | signals | borderline,ML,0.747263163810665,0.4416512308598809,0.6716086848194966,0.2935779816513761,16,62,15,0,9,6,0,1,lda,signals,borderline,,0.3780307031681205
+knn3 | rule_hybrid_plus32 | borderline,hybrid features,0.9996947496947496,0.4018812263633995,0.895090335947668,0.2935779816513761,16,62,15,0,9,6,0,1,knn3,rule_hybrid_plus32,borderline,,0.6015123542962918
+svm_linear | signals | borderline,ML,0.7625707712767317,0.4307925480439067,0.6250120740315996,0.2912621359223301,15,57,16,0,8,6,0,1,svm_linear,signals,borderline,,0.3337499381092695
+logreg | signals | smote,ML,0.7003168304964144,0.470472016526467,0.6407578220013893,0.2912621359223301,15,57,16,0,9,6,0,0,logreg,signals,smote,,0.3494956860790592
+grad_boost | signals | smote20,ML,0.9757893765865228,0.5016617451386407,0.8503072495688561,0.2912621359223301,15,57,16,0,8,6,0,1,grad_boost,signals,smote20,,0.559045113646526
+grad_boost | signals | smote,ML,0.904485066967428,0.3984866255323558,0.8004586063672567,0.2882882882882883,16,64,15,0,10,6,0,0,grad_boost,signals,smote,,0.5121703180789685
+logreg | signals | under,ML,0.7498212836842818,0.4871922672242271,0.6250797034281248,0.2833333333333333,17,72,14,0,10,6,0,1,logreg,signals,under,,0.3417463700947915
+lda | signals | under,ML,0.7282749203951223,0.5027113397634269,0.5702681114404778,0.2809917355371901,17,73,14,0,10,6,0,1,lda,signals,under,,0.2892763759032877
+adaboost | signals | borderline,ML,0.8613685609948761,0.2787047367830922,0.7307153908133251,0.2727272727272727,18,83,13,0,11,6,0,1,adaboost,signals,borderline,,0.4579881180860524
+extra_trees | signals | smote,ML,0.9003923135388399,0.6088410265785681,0.7829613633590861,0.2718446601941747,14,58,17,0,7,6,0,1,extra_trees,signals,smote,,0.5111167031649113
+knn15 | rule_hybrid_plus32 | smote20,hybrid features,1.0,0.4865551066750624,0.972286940527284,0.2692307692307692,14,59,17,0,7,6,0,1,knn15,rule_hybrid_plus32,smote20,,0.7030561712965147
+knn7 | rule_hybrid_plus32 | borderline,hybrid features,1.0,0.4833510877770499,0.972286940527284,0.2641509433962264,14,61,17,0,7,6,0,1,knn7,rule_hybrid_plus32,borderline,,0.7081359971310575
+hist_boost | signals | none,ML,0.6905807690110924,0.431340557100249,0.5593366727275831,0.2635658914728682,17,81,14,0,11,6,0,0,hist_boost,signals,none,,0.2957707812547149
+extra_trees | signals | weight,ML,0.9172562530632248,0.5765637293775199,0.7943608808780624,0.26,13,56,18,0,6,6,0,1,extra_trees,signals,weight,,0.5343608808780624
+hist_boost | signals | weight,ML,0.5886953991786683,0.3760061474078354,0.5386842572899372,0.2556390977443609,17,85,14,0,11,6,0,0,hist_boost,signals,weight,,0.2830451595455763
+svm_linear | signals | smote,ML,0.6788371215689403,0.4635555290068717,0.5925918006397124,0.2549019607843137,13,58,18,0,6,6,0,1,svm_linear,signals,smote,,0.3376898398553987
+svm_linear | signals | weight,ML,0.6547022083941869,0.4290637294613362,0.5924609157287621,0.2545454545454545,14,65,17,0,7,6,0,1,svm_linear,signals,weight,,0.3379154611833076
+mlp | signals | under,ML,0.5949513629301616,0.423738553221184,0.429207774624562,0.2522522522522522,14,66,17,0,8,6,0,0,mlp,signals,under,,0.1769555223723098
+knn7 | rule_hybrid_plus32 | smote20,hybrid features,1.0,0.4880740138725976,0.972286940527284,0.25,14,67,17,0,7,6,0,1,knn7,rule_hybrid_plus32,smote20,,0.7222869405272839
+lda | signals | smote,ML,0.7060529573451564,0.4032741041499994,0.5374147824946496,0.24,12,57,19,0,6,5,0,1,lda,signals,smote,,0.2974147824946496
+mlp | rule_hybrid_plus32 | none,hybrid features,0.970086482006512,0.3998603518665162,0.8277282565438686,0.2375,19,110,12,0,11,6,0,2,mlp,rule_hybrid_plus32,none,,0.5902282565438686
+knn7 | rule_hybrid_plus32 | under,hybrid features,1.0,0.483412107054439,0.8071427830307144,0.2123893805309734,12,70,19,0,4,6,0,2,knn7,rule_hybrid_plus32,under,,0.594753402499741
+mlp | rule_hybrid | under,hybrid features,0.5262149267129063,0.3479873223364207,0.4998861832844034,0.2115384615384615,11,62,20,0,5,6,0,0,mlp,rule_hybrid,under,,0.2883477217459419
+hist_boost | signals | under,ML,0.3576688559618065,0.1458298571336735,0.4227762655223048,0.2011834319526627,17,121,14,0,11,6,0,0,hist_boost,signals,under,,0.2215928335696421
+mlp | rule_hybrid_plus32 | under,hybrid features,0.7088899475361836,0.2880000390627616,0.554644030591361,0.18,9,60,22,0,3,6,0,0,mlp,rule_hybrid_plus32,under,,0.374644030591361
+rule OR tree | signals | borderline,hybrid OR,,,,0.1357466063348416,30,381,1,4,10,6,4,6,,,,,
+tree | signals | borderline,ML,0.8301983672187534,0.3831412893197157,0.6773071642226064,0.0792540792540792,17,381,14,0,10,6,0,1,tree,signals,borderline,,0.5980530849685272
