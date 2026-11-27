@@ -37,3 +37,13 @@ Living list of remaining data exports and confirmations needed from the AI team 
 2. ~~Flag Threshold Rule~~ — **CONFIRMED** (`raw_score >= threshold`, i.e., `anomaly_score >= 0.5`; `predict.py:63`).
 3. **`gradual_decline` `run_days` / `episode_start` — STILL OPEN:** `merchant_day_expected.expected_count` (`features.base_count`) differs from `signals.expected_n` (`usual_n * day_factor`) on 16/20 flagged days, so backend cannot reproduce exact `run_days` without `signals.py` exporting `run_days` or `episode_start` in `anomalies.csv`.
 4. **Score Saturation — STILL OPEN:** Confirm whether to keep the current `unit_score` sigmoid width (`oof[y==0].std()`, saturating flagged scores near `1.0`) or widen it while preserving `score >= 0.5`.
+
+## 8. Chat Integration Files — **MISSING**
+- The following files were not present during the backend chat integration preflight and are required from the AI team:
+  - `backend/chat/suggestions.py`
+  - `backend/app/api/chat.py`
+  - `backend/tests/test_chat_api.py`
+  - `backend/chat/guard.py`
+  - `backend/chat/tools.py`
+  - `backend/chat/templates.py`
+  - `backend/chat/refusals.py`
