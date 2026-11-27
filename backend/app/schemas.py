@@ -554,6 +554,15 @@ class SummaryResponse(BaseModel):
     holiday_banner: Optional[Any] = None
 
 
+class ChatResponse(BaseModel):
+    answer: str
+    evidence: List[Dict[str, Any]] = Field(default_factory=list)
+    refused: bool = False
+    intent: str
+    language: str
+    suggestions: List[str] = Field(default_factory=list)
+
+
 class CalendarDayItem(BaseModel):
     date: str
     day_type: str

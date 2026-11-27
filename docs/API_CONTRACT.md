@@ -558,6 +558,56 @@ Returns database-derived `cleaning_log` quality cards + `not_available` rules, u
 }
 ```
 
+### `POST /api/chat`
+Answers one operational question using the same backend service functions as the dashboard.
+
+**Body:**
+```json
+{
+  "question": "What is the top incident today?",
+  "language": "en"
+}
+```
+`question` is required and must contain 1–500 non-whitespace characters. `language` is optional: `fr`, `en`, or `auto`; when omitted or `auto`, the question is used to detect the language.
+
+**Example Response (`200 OK`):**
+```json
+{
+  "answer": "No incidents matched that selection.",
+  "evidence": [
+    {"source": "/api/incidents", "fields": {"items": [], "total": 0, "shown": 0, "as_of": null}}
+  ],
+  "refused": false,
+  "intent": "get_top_incidents",
+  "language": "en",
+  "suggestions": []
+}
+```
+
+Unsupported intents (`compare_merchants`, `get_clusters`, `get_segment`) receive a polite “not available yet” answer without evidence or invented results. Safety refusals return `refused: true` and no evidence.
+
+**Refusal example:**
+```json
+{
+  "answer": "This platform reports operational anomalies only.",
+  "evidence": [],
+  "refused": true,
+  "intent": "refusal_blocked_term",
+  "language": "en",
+  "suggestions": []
+}
+```
+
+Supported intents: `get_top_incidents`, `explain_anomaly`, `get_merchant_status`, `total_impact`, `get_network_status`, `get_channel_stats`, `list_anomalies`, `what_changed`, `forecast_summary`, and `get_holiday_effect`.
+
+### `GET /api/chat/suggestions`
+Returns static example questions for `language=en|fr`.
+
+**Example Response (`200 OK`):**
+```json
+{"suggestions": ["Quel est l'incident principal aujourd'hui ?", "..."]}
+```
+
 ---
 
 ## 5. Planned Endpoints (Not Implemented)
@@ -565,7 +615,6 @@ Returns database-derived `cleaning_log` quality cards + `not_available` rules, u
 Blocked on upstream modeling and interactive capabilities:
 
 - `GET /api/anomalies/{id}/similar` — Nearest-neighbor anomalous days.
-- `POST /api/chat` — Natural-language analytics assistant (`answer`, `tool_calls`, `citations`).
 - `GET /api/compare` & `GET /api/compare/periods` — Period/cohort comparison with significance testing (`delta`, `p_value`, `effect_size`).
 - `GET /api/clusters` — Behavioral anomaly cluster summaries (`items`, `total`).
 - `GET /api/inventory` — Merchant behavioral segments and data coverage inventory (`segments`, `coverage`).

@@ -1,4 +1,4 @@
-"""Plain-text English templates and tracked number formatting for chat answers."""
+"""Plain-language English and French templates with tracked numbers."""
 
 from __future__ import annotations
 
@@ -9,328 +9,279 @@ from chat import CURRENCY
 from chat.guard import PrintedNumber
 from chat.tools import ToolResult
 
-_TYPE_LABELS_EN: dict[str, str] = {
-    "sudden_drop": "sudden drop",
-    "gradual_decline": "gradual decline",
-    "rejection_rise": "rise in declined transactions",
-    "interruption": "activity interruption",
-    "surge": "unusual surge",
-    "atypical": "unusual pattern",
-}
 
-_INDICATOR_LABELS_EN: dict[str, str] = {
-    "txn_count": "transactions",
-    "transaction_count": "transactions",
-    "amount": "DZD in transaction amount",
-    "total_amount": "DZD in transaction amount",
-    "rejection_rate": "declined transaction rate",
-    "rejected_count": "declined transactions",
-}
-
-
-def format_readable_date(iso_str: str) -> str:
-    """Format YYYY-MM-DD as readable date e.g. 'Mon 19 Oct'."""
-    parsed = date.fromisoformat(iso_str[:10])
+def format_readable_date(value: str, language: str = "en") -> str:
+    parsed = date.fromisoformat(value[:10])
+    if language == "fr":
+        weekdays = {
+            "Mon": "lun.",
+            "Tue": "mar.",
+            "Wed": "mer.",
+            "Thu": "jeu.",
+            "Fri": "ven.",
+            "Sat": "sam.",
+            "Sun": "dim.",
+        }
+        months = {
+            "Jan": "janv.",
+            "Feb": "févr.",
+            "Mar": "mars",
+            "Apr": "avr.",
+            "May": "mai",
+            "Jun": "juin",
+            "Jul": "juil.",
+            "Aug": "août",
+            "Sep": "sept.",
+            "Oct": "oct.",
+            "Nov": "nov.",
+            "Dec": "déc.",
+        }
+        return f"{weekdays[parsed.strftime('%a')]} {parsed.day} {months[parsed.strftime('%b')]}"
     return f"{parsed.strftime('%a')} {parsed.day} {parsed.strftime('%b')}"
 
 
 class NumberTracker:
-    """Formats numbers for templates and records every printed numeric value."""
-
     def __init__(self) -> None:
         self.printed: list[PrintedNumber] = []
 
     def int_val(self, value: int | float) -> str:
         rounded = int(round(float(value)))
-        self.printed.append(PrintedNumber(float(rounded), is_percent=False))
+        self.printed.append(PrintedNumber(float(rounded)))
         return f"{rounded}"
 
-    def float_val(self, value: float, decimals: int = 1) -> str:
-        num = float(value)
-        if num.is_integer():
-            return self.int_val(num)
-        self.printed.append(PrintedNumber(round(num, decimals), is_percent=False))
-        return f"{num:.{decimals}f}"
+    def float_val(self, value: int | float) -> str:
+        number = float(value)
+        if number.is_integer():
+            return self.int_val(number)
+        rounded = round(number, 1)
+        self.printed.append(PrintedNumber(rounded))
+        return f"{rounded:.1f}"
 
-    def money(self, value: float | int) -> str:
+    def money(self, value: int | float) -> str:
         rounded = int(round(float(value)))
-        self.printed.append(PrintedNumber(float(rounded), is_percent=False))
+        self.printed.append(PrintedNumber(float(rounded)))
         return f"{rounded:,} {CURRENCY}"
 
-    def percent_value(self, value: float, decimals: int = 1) -> str:
-        num = float(value)
-        if num.is_integer():
-            rounded = int(num)
-            self.printed.append(PrintedNumber(float(rounded), is_percent=False))
-            return f"{rounded}%"
-        rounded_f = round(num, decimals)
-        self.printed.append(PrintedNumber(rounded_f, is_percent=False))
-        return f"{rounded_f:.{decimals}f}%"
-
-    def percent_from_fraction(self, fraction: float, decimals: int = 1) -> str:
-        self.printed.append(PrintedNumber(float(fraction), is_percent=True))
-        return f"{float(fraction) * 100:.{decimals}f}%"
+    def percent(self, value: float) -> str:
+        rounded = round(float(value) * 100.0, 1)
+        self.printed.append(PrintedNumber(float(value), is_percent=True))
+        return f"{rounded:.1f}%"
 
 
-def render_top_incidents(
-    tool_result: ToolResult,
-    language: str = "en",
-) -> tuple[str, list[PrintedNumber]]:
-    """Render top incidents in plain English with readable dates."""
+def render_top_incidents(result: ToolResult, language: str = "en") -> tuple[str, list[PrintedNumber]]:
     tracker = NumberTracker()
-    data = tool_result.data if isinstance(tool_result.data, list) else []
-    if tool_result.empty or not data:
-        return "No active incidents matched that selection.", tracker.printed
-
-    count_str = tracker.int_val(len(data))
-    parts: list[str] = []
-    for inc in data:
-        rank_val = inc.get("rank") if inc.get("rank") is not None else inc.get("id")
-        rank_str = tracker.int_val(rank_val)
-        level = inc.get("level", "Unknown")
-        status = inc.get("status", "Active")
-        inc_type = _TYPE_LABELS_EN.get(str(inc.get("type", "")), str(inc.get("type", "")))
-        merchant_count_str = tracker.int_val(inc.get("merchant_count", 0))
-        merchants = inc.get("merchants", [])
-        shown_merchants = ", ".join(str(m) for m in merchants[:3])
-        if len(merchants) > 3:
-            shown_merchants = f"{shown_merchants}, ..."
-        start_r = format_readable_date(str(inc["start_date"]))
-        end_r = format_readable_date(str(inc["end_date"]))
-        impact_str = tracker.money(inc.get("impact_dzd", 0))
-        who_acts = inc.get("who_acts") or "Operations"
-        actions = inc.get("first_actions") or []
-        action_clause = (
-            f"; first actions: {', '.join(str(a) for a in actions[:2])}"
-            if actions
-            else ""
+    items = result.data if isinstance(result.data, list) else []
+    if result.empty or not items:
+        return (
+            "Aucun incident ne correspond à cette sélection."
+            if language == "fr"
+            else "No incidents matched that selection.",
+            tracker.printed,
         )
-        parts.append(
-            f"#{rank_str} ({level}, {status}, {inc_type}, {start_r} to {end_r}): "
-            f"{merchant_count_str} merchant(s) ({shown_merchants}), "
-            f"estimated impact {impact_str}, owner {who_acts}{action_clause}"
-        )
+    count = tracker.int_val(len(items))
+    lines: list[str] = []
+    for item in items:
+        merchant_count = tracker.int_val(item.get("merchant_count", 0))
+        impact = tracker.money(item.get("impact_dzd", 0))
+        start = format_readable_date(item["start_date"], language)
+        end = format_readable_date(item["end_date"], language)
+        merchants = ", ".join(str(merchant) for merchant in item.get("merchants", [])[:3])
+        if language == "fr":
+            levels = {"critical": "critique", "high": "élevé", "medium": "moyen", "low": "faible"}
+            statuses = {
+                "active": "actif",
+                "recovering": "en reprise",
+                "resolved": "résolu",
+                "acknowledged": "pris en compte",
+                "dismissed": "écarté",
+                "monitoring": "surveillance",
+            }
+            level = levels.get(str(item["level"]).lower(), item["level"])
+            status = statuses.get(str(item["status"]).lower(), item["status"])
+            merchant_label = "commerçant" if merchant_count == "1" else "commerçants"
+            lines.append(
+                f"Incident {item['id']} ({level}, {status}) du {start} au {end} : "
+                f"{merchant_count} {merchant_label} ({merchants}), impact estimé d'environ {impact}."
+            )
+        else:
+            merchant_label = "merchant" if merchant_count == "1" else "merchants"
+            lines.append(
+                f"Incident {item['id']} ({item['level']}, {item['status']}) from {start} to {end}: "
+                f"{merchant_count} {merchant_label} ({merchants}), estimated impact about {impact}."
+            )
+    if language == "fr":
+        heading = f"Incident principal ({count}) : " if len(items) == 1 else f"Incidents principaux ({count}) : "
+    else:
+        heading = f"Top incident ({count}): " if len(items) == 1 else f"Top incidents ({count}): "
+    return heading + " ".join(lines), tracker.printed
 
-    return f"Top active incidents ({count_str}): " + " | ".join(parts) + ".", tracker.printed
 
-
-def render_explain_anomaly(
-    tool_result: ToolResult,
-    language: str = "en",
-) -> tuple[str, list[PrintedNumber]]:
-    """Render anomaly explanation matching SPEC section 6 wording and readable dates."""
+def render_explain_anomaly(result: ToolResult, language: str = "en") -> tuple[str, list[PrintedNumber]]:
     tracker = NumberTracker()
-    if tool_result.empty:
-        if (
-            tool_result.note == "no_anomaly_on_date_with_latest"
-            and isinstance(tool_result.data, dict)
-        ):
-            mer_id = tool_result.data["merchant_id"]
-            req_r = format_readable_date(tool_result.data["requested_date"])
-            latest_r = format_readable_date(tool_result.data["latest_anomaly_date"])
-            return (
-                f"No anomaly was recorded for {mer_id} on {req_r}. "
-                f"Its most recent anomaly was on {latest_r}."
-            ), tracker.printed
-        return "No anomaly record was found for that selection.", tracker.printed
-
-    data = tool_result.data if isinstance(tool_result.data, list) else []
-    sentences: list[str] = []
-    for row in data:
-        mer_id = row["merchant_id"]
-        category = row.get("category") or "Unknown"
-        dt_readable = format_readable_date(str(row["date"]))
-        indicator = _INDICATOR_LABELS_EN.get(
-            str(row.get("indicator", "")), str(row.get("indicator", ""))
+    items = result.data if isinstance(result.data, list) else []
+    if result.empty or not items:
+        return (
+            "Aucune anomalie ne correspond à cette sélection."
+            if language == "fr"
+            else "No anomaly record was found for that selection.",
+            tracker.printed,
         )
-        observed = float(row["observed"])
-        expected = float(row["expected"])
-        observed_str = tracker.float_val(observed)
-        expected_str = tracker.float_val(expected)
-        pct_str = tracker.percent_value(float(row.get("pct_diff", 0.0)))
-        direction = "above normal" if observed > expected else "below normal"
-        impact_str = tracker.money(row.get("impact_dzd", 0))
-
-        sentences.append(
-            f"{mer_id} ({category}) had {observed_str} {indicator} on {dt_readable}, "
-            f"against about {expected_str} on a usual day. "
-            f"That is {pct_str} {direction}. "
-            f"Estimated impact: {impact_str}."
+    sentences = []
+    for item in items:
+        merchant = item["merchant"]["id"]
+        anomaly_id = item["id"]
+        category = item["merchant"].get("category") or ""
+        indicator_key = item.get("indicator")
+        indicators_en = {
+            "transaction_count": "transactions",
+            "txn_count": "transactions",
+            "transactions in 5 days": "transactions over the measured period",
+            "total_amount": "transaction amount",
+            "amount": "transaction amount",
+            "amount in 5 days": "amount over the measured period",
+            "rejection_rate": "declined transaction rate",
+        }
+        indicators_fr = {
+            "transaction_count": "transactions",
+            "txn_count": "transactions",
+            "transactions in 5 days": "transactions sur la période observée",
+            "total_amount": "montant des transactions",
+            "amount": "montant des transactions",
+            "amount in 5 days": "montant sur la période observée",
+            "rejection_rate": "taux de refus",
+        }
+        indicator = (indicators_fr if language == "fr" else indicators_en).get(
+            indicator_key, "activité" if language == "fr" else "activity"
         )
-
+        impact = tracker.money(item.get("impact_dzd", 0))
+        date_text = format_readable_date(item["date"], language)
+        observed_value = item.get("observed")
+        expected_value = item.get("expected")
+        if observed_value is not None and expected_value is not None:
+            observed = tracker.float_val(observed_value)
+            expected = tracker.float_val(expected_value)
+            direction_fr = "au-dessus du niveau habituel" if observed_value > expected_value else "en dessous du niveau habituel"
+            direction_en = "above normal" if observed_value > expected_value else "below normal"
+            measure_fr = f"{observed} {indicator} le {date_text}, contre environ {expected} un jour habituel, {direction_fr}"
+            measure_en = f"{observed} {indicator} on {date_text}, against about {expected} on a usual day, {direction_en}"
+        else:
+            measure_fr = f"une activité inhabituelle le {date_text}"
+            measure_en = f"an unusual activity pattern on {date_text}"
+        if language == "fr":
+            sentences.append(
+                f"Anomalie {anomaly_id} : {merchant} présente {measure_fr}. "
+                f"Impact estimé : environ {impact}."
+            )
+        else:
+            sentences.append(
+                f"Anomaly {anomaly_id}: {merchant} ({category}) shows {measure_en}. "
+                f"Estimated impact: about {impact}."
+            )
     return " ".join(sentences), tracker.printed
 
 
-def render_merchant_status(
-    tool_result: ToolResult,
-    language: str = "en",
-) -> tuple[str, list[PrintedNumber]]:
-    """Render merchant health status and active anomalies in plain English."""
+def render_merchant_status(result: ToolResult, language: str = "en") -> tuple[str, list[PrintedNumber]]:
     tracker = NumberTracker()
-    if tool_result.empty or not isinstance(tool_result.data, dict):
-        if tool_result.note == "missing_merchant":
-            return "Please specify a merchant ID (for example MER-1741).", tracker.printed
-        return "No status data is available for that merchant yet.", tracker.printed
-
-    d = tool_result.data
-    mer_id = d["merchant_id"]
-    category = d.get("category", "Unknown")
-    band = d.get("health_band") or "unknown"
-    score_part = (
-        f"health score {tracker.float_val(d['health_score'])} ({band} band)"
-        if d.get("health_score") is not None
-        else f"{band} health band"
-    )
-    date_part = (
-        f" as of {format_readable_date(d['health_date'])}"
-        if d.get("health_date")
-        else ""
-    )
-    active_count = int(d.get("active_anomaly_count", 0))
-    count_str = tracker.int_val(active_count)
-
-    if active_count == 0:
+    if result.empty or not isinstance(result.data, dict):
+        if result.note == "missing_merchant":
+            return (
+                "Veuillez préciser l'identifiant du commerçant."
+                if language == "fr"
+                else "Please specify a merchant ID.",
+                tracker.printed,
+            )
         return (
-            f"{mer_id} ({category}) has {score_part}{date_part}, "
-            f"with {count_str} active anomalies."
-        ), tracker.printed
-
-    top = d["active_anomalies"][0]
-    top_date = format_readable_date(str(top["date"]))
-    top_level = top.get("level", "Medium")
-    top_impact = tracker.money(top.get("impact_dzd", 0))
-    return (
-        f"{mer_id} ({category}) has {score_part}{date_part}, "
-        f"with {count_str} active anomaly item(s) "
-        f"(most recent on {top_date}, {top_level}, estimated impact: {top_impact})."
-    ), tracker.printed
-
-
-def render_total_impact(
-    tool_result: ToolResult,
-    language: str = "en",
-) -> tuple[str, list[PrintedNumber]]:
-    """Render total estimated DZD impact across active/acknowledged/recovering incidents."""
-    tracker = NumberTracker()
-    if tool_result.empty or not isinstance(tool_result.data, dict):
-        return "No active incidents with estimated impact were found for that period.", tracker.printed
-
-    d = tool_result.data
-    total_str = tracker.money(d.get("total_impact_dzd", 0))
-    inc_str = tracker.int_val(d.get("incident_count", 0))
-    mer_str = tracker.int_val(d.get("merchant_count", 0))
-
-    period_part = ""
-    if d.get("start_date") and d.get("end_date"):
-        s_r = format_readable_date(str(d["start_date"]))
-        e_r = format_readable_date(str(d["end_date"]))
-        period_part = (
-            f" on {s_r}" if s_r == e_r else f" from {s_r} to {e_r}"
-        )
-
-    return (
-        f"Estimated total impact{period_part} is {total_str} "
-        f"across {inc_str} active incident(s) affecting {mer_str} merchant(s)."
-    ), tracker.printed
-
-
-def render_network_status(
-    tool_result: ToolResult,
-    language: str = "en",
-) -> tuple[str, list[PrintedNumber]]:
-    """Render network health, daily activity, active incidents by level, top incident, and money at risk."""
-    tracker = NumberTracker()
-    if tool_result.empty or not isinstance(tool_result.data, dict):
-        return "No network status data is available yet.", tracker.printed
-
-    d = tool_result.data
-    date_part = (
-        f" on {format_readable_date(str(d['date']))}" if d.get("date") else ""
-    )
-
-    segments: list[str] = []
-    if d.get("avg_health_score") is not None:
-        score_str = tracker.float_val(d["avg_health_score"])
-        scored_str = tracker.int_val(d.get("scored_merchants", 0))
-        segments.append(
-            f"average merchant health is {score_str} across {scored_str} merchants"
-        )
-
-    if d.get("txn_count") is not None:
-        txn_str = tracker.int_val(d["txn_count"])
-        active_mer_str = tracker.int_val(d.get("merchants_active", 0))
-        rate_part = ""
-        if d.get("rejection_rate") is not None:
-            rate_str = tracker.percent_from_fraction(d["rejection_rate"], decimals=1)
-            rate_part = f" ({rate_str} declined)"
-        segments.append(
-            f"{txn_str} transactions{rate_part} across {active_mer_str} active merchants"
-        )
-
-    inc_count = int(d.get("active_incident_count", 0))
-    inc_count_str = tracker.int_val(inc_count)
-    by_level = d.get("incidents_by_level") or {}
-    if by_level:
-        lvl_parts = [
-            f"{tracker.int_val(cnt)} {lvl}" for lvl, cnt in by_level.items()
-        ]
-        lvl_text = f" ({', '.join(lvl_parts)})"
-    else:
-        lvl_text = ""
-
-    risk_str = tracker.money(d.get("money_at_risk_dzd", 0.0))
-    segments.append(
-        f"active incidents: {inc_count_str}{lvl_text}, estimated money at risk: {risk_str}"
-    )
-
-    top = d.get("top_incident")
-    if isinstance(top, dict):
-        rank_str = tracker.int_val(top.get("rank", top.get("id", 1)))
-        top_level = top.get("level", "Unknown")
-        top_type = _TYPE_LABELS_EN.get(str(top.get("type", "")), str(top.get("type", "")))
-        top_impact = tracker.money(top.get("impact_dzd", 0.0))
-        segments.append(
-            f"top incident: #{rank_str} ({top_level}, {top_type}, estimated impact: {top_impact})"
-        )
-
-    return f"Network status{date_part}: " + "; ".join(segments) + ".", tracker.printed
-
-
-def render_channel_stats(
-    tool_result: ToolResult,
-    language: str = "en",
-) -> tuple[str, list[PrintedNumber]]:
-    """Render channels ranked by aggregate declined transaction rate (never 'rejected')."""
-    tracker = NumberTracker()
-    if tool_result.empty or not isinstance(tool_result.data, dict):
-        return (
-            "No channel statistics meet the minimum transaction threshold for that period.",
+            "Aucune donnée de statut n'est disponible."
+            if language == "fr"
+            else "No merchant status data is available.",
             tracker.printed,
         )
-
-    d = tool_result.data
-    channels = d.get("channels") or []
-    min_txns_str = tracker.int_val(d.get("min_txns", 20))
-
-    period_part = ""
-    if d.get("start_date") and d.get("end_date"):
-        s_r = format_readable_date(str(d["start_date"]))
-        e_r = format_readable_date(str(d["end_date"]))
-        period_part = f" on {s_r}" if s_r == e_r else f" from {s_r} to {e_r}"
-
-    items: list[str] = []
-    for idx, ch in enumerate(channels, 1):
-        pos_str = tracker.int_val(idx)
-        rate_str = tracker.percent_from_fraction(ch["decline_rate"], decimals=1)
-        declined_str = tracker.int_val(ch["declined_txns"])
-        total_str = tracker.int_val(ch["total_txns"])
-        items.append(
-            f"{pos_str}. {ch['channel']}: {rate_str} declined "
-            f"({declined_str} of {total_str} transactions)"
-        )
-
+    data = result.data
+    score = data.get("health_score")
+    score_text = tracker.float_val(score) if score is not None else None
+    count = tracker.int_val(data.get("active_anomaly_count", 0))
+    date_text = format_readable_date(data["health_date"], language) if data.get("health_date") else ""
+    if language == "fr":
+        bands = {"healthy": "bon", "watch": "à surveiller", "critical": "critique"}
+        band = bands.get(str(data.get("health_band", "")).lower(), data.get("health_band"))
+        health = f"un score de santé de {score_text} ({band})" if score_text else f"un niveau de santé {band}"
+        return (
+            f"{data['merchant_id']} a {health} {date_text} "
+            f"et {count} anomalie(s) active(s)."
+        ), tracker.printed
+    health = f"a health score of {score_text} ({data.get('health_band')})" if score_text else f"a {data.get('health_band')} health band"
     return (
-        f"Channels ranked by declined transaction rate{period_part} "
-        f"(minimum {min_txns_str} transactions): " + "; ".join(items) + ".",
+        f"{data['merchant_id']} ({data.get('category', '')}) {health} {date_text} "
+        f"and has {count} active anomalies."
+    ), tracker.printed
+
+
+def render_total_impact(result: ToolResult, language: str = "en") -> tuple[str, list[PrintedNumber]]:
+    tracker = NumberTracker()
+    if result.empty or not isinstance(result.data, dict):
+        return (
+            "Aucun montant à risque n'est disponible pour cette période."
+            if language == "fr"
+            else "No money at risk is available for that period.",
+            tracker.printed,
+        )
+    data = result.data
+    amount = tracker.money(data["total_impact_dzd"])
+    count = tracker.int_val(data["incident_count"])
+    return (
+        f"Environ {amount} sont à risque, sur {count} incidents actifs."
+        if language == "fr"
+        else f"About {amount} is at risk across {count} active incidents.",
         tracker.printed,
     )
+
+
+def render_network_status(result: ToolResult, language: str = "en") -> tuple[str, list[PrintedNumber]]:
+    tracker = NumberTracker()
+    if result.empty or not isinstance(result.data, dict):
+        return (
+            "Aucune donnée réseau n'est disponible."
+            if language == "fr"
+            else "No network status data is available.",
+            tracker.printed,
+        )
+    data = result.data
+    parts: list[str] = []
+    if data.get("avg_health_score") is not None:
+        score = tracker.float_val(data["avg_health_score"])
+        parts.append(f"santé moyenne {score}" if language == "fr" else f"average network health {score}")
+    if data.get("txn_count") is not None:
+        count = tracker.int_val(data["txn_count"])
+        parts.append(f"{count} transactions" if language == "fr" else f"{count} transactions")
+    incident_count = tracker.int_val(data.get("active_incident_count", 0))
+    amount = tracker.money(data.get("money_at_risk_dzd", 0))
+    parts.append(
+        f"{incident_count} incidents actifs, environ {amount} à risque"
+        if language == "fr"
+        else f"{incident_count} active incidents, about {amount} at risk"
+    )
+    heading = "État du réseau" if language == "fr" else "Network status"
+    return f"{heading} ({data.get('date', '')}) : " + "; ".join(parts) + ".", tracker.printed
+
+
+def render_channel_stats(result: ToolResult, language: str = "en") -> tuple[str, list[PrintedNumber]]:
+    tracker = NumberTracker()
+    if result.empty or not isinstance(result.data, dict):
+        return (
+            "Aucune statistique de canal n'est disponible."
+            if language == "fr"
+            else "No channel statistics are available.",
+            tracker.printed,
+        )
+    channels = result.data.get("channels", [])
+    entries = []
+    for channel in channels:
+        count = tracker.int_val(channel["total_txns"])
+        rate = tracker.percent(channel["decline_rate"])
+        entries.append(
+            f"{channel['channel']} : {count} transactions, {rate} de refus"
+            if language == "fr"
+            else f"{channel['channel']}: {count} transactions, {rate} declined"
+        )
+    heading = "Canaux" if language == "fr" else "Channels"
+    return f"{heading}: " + "; ".join(entries), tracker.printed

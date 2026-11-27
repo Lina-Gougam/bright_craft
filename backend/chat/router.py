@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import re
-import sqlite3
 import unicodedata
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Any
+
+from sqlalchemy.orm import Session
 
 from chat.guard import check_safety_gate, verify_output
 import chat.tools_extra  # noqa: F401  (registers the 7 extra tools)
@@ -52,6 +53,7 @@ _ISO_DATE_RE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
 _DAY_MONTH_RE = re.compile(r"\b(\d{1,2})\s+([a-z]+)\b")
 _MONTH_DAY_RE = re.compile(r"\b([a-z]+)\s+(\d{1,2})\b")
 _MER_PREFIXED_RE = re.compile(r"\bmer[\s-]?(\d{4})\b", re.IGNORECASE)
+_SHORT_MERCHANT_RE = re.compile(r"\bm_(\d{2})\b", re.IGNORECASE)
 _BARE_FOUR_DIGITS_RE = re.compile(r"\b(\d{4})\b")
 
 
@@ -159,10 +161,15 @@ def _extract_merchants(norm: str) -> tuple[str | None, str | None]:
         mer_id = f"MER-{match.group(1)}"
         if mer_id not in found:
             found.append(mer_id)
+    for match in _SHORT_MERCHANT_RE.finditer(norm):
+        mer_id = f"M_{match.group(1)}"
+        if mer_id not in found:
+            found.append(mer_id)
 
     # Remove ISO dates and amounts with currency/unit words before checking bare 4-digit IDs.
     scrubbed = _ISO_DATE_RE.sub(" ", norm)
     scrubbed = _MER_PREFIXED_RE.sub(" ", scrubbed)
+    scrubbed = _SHORT_MERCHANT_RE.sub(" ", scrubbed)
     scrubbed = re.sub(
         r"\b\d{4}\s*(?:dzd|da|transactions?|txns?|%)\b",
         " ",
@@ -432,7 +439,7 @@ def _finalise_weekday_for_intent(
 
 
 def validate_slots(
-    conn: sqlite3.Connection | None,
+    conn: Session | None,
     slots: ChatSlots,
     intent: str,
     first_date: date | None,
@@ -513,7 +520,7 @@ def validate_slots(
 
 def route_question(
     question: str,
-    conn: sqlite3.Connection | None = None,
+    conn: Session | None = None,
     requested_language: str | None = None,
     fallback_data_as_of: date | None = None,
     fallback_first_date: date | None = None,
@@ -622,7 +629,21 @@ def route_question(
         )
 
     response_payload: ChatResponsePayload | None = None
-    if conn is not None and selected_intent in TOOL_REGISTRY:
+    if selected_intent in {"compare_merchants", "get_clusters", "get_segment"}:
+        message = (
+            "This feature is not available yet."
+            if lang == "en"
+            else "Cette fonctionnalité n'est pas encore disponible."
+        )
+        response_payload = ChatResponsePayload(
+            answer=message,
+            evidence=[],
+            refused=False,
+            intent=selected_intent,
+            language=lang,
+            suggestions=[],
+        )
+    elif conn is not None and selected_intent in TOOL_REGISTRY:
         response_payload = _execute_and_render(conn, selected_intent, slots, lang)
 
     return RoutingResult(
@@ -649,7 +670,7 @@ _TEMPLATE_RENDERERS.update(_EXTRA_RENDERERS)
 
 
 def _execute_and_render(
-    conn: sqlite3.Connection,
+    conn: Session,
     intent: str,
     slots: ChatSlots,
     language: str,
@@ -687,7 +708,7 @@ def _execute_and_render(
 
 def answer_question(
     question: str,
-    conn: sqlite3.Connection | None = None,
+    conn: Session | None = None,
     requested_language: str | None = None,
 ) -> ChatResponsePayload:
     """Convenience entry point returning a ChatResponsePayload from the chat pipeline."""

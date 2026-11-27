@@ -166,8 +166,10 @@ SAFE_GUARD_FALLBACK = "I could not verify that figure."
 
 _DATE_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 _READABLE_DATE_RE = re.compile(
-    r"\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+\d{1,2}\s+"
-    r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b"
+    r"\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun|lun\.|mar\.|mer\.|jeu\.|ven\.|sam\.|dim\.)\s+\d{1,2}\s+"
+    r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|janv\.|févr\.|mars|avr\.|mai|juin|"
+    r"juil\.|août|sept\.|oct\.|nov\.|déc\.?)(?![A-Za-z])",
+    re.IGNORECASE,
 )
 _MERCHANT_ID_RE = re.compile(r"\bMER-\d+\b", re.IGNORECASE)
 _NUMBER_RE = re.compile(r"(?<![A-Za-z0-9_])[-+]?\d[\d,]*(?:\.\d+)?%?")
@@ -258,10 +260,38 @@ def _contains_forbidden_language(text: str) -> str | None:
     return None
 
 
-def _format_readable_date(iso_str: str) -> str | None:
+def _format_readable_dates(iso_str: str) -> tuple[str, str] | None:
     try:
         parsed = date.fromisoformat(iso_str[:10])
-        return f"{parsed.strftime('%a')} {parsed.day} {parsed.strftime('%b')}"
+        english = f"{parsed.strftime('%a')} {parsed.day} {parsed.strftime('%b')}"
+        weekdays = {
+            "Mon": "lun.",
+            "Tue": "mar.",
+            "Wed": "mer.",
+            "Thu": "jeu.",
+            "Fri": "ven.",
+            "Sat": "sam.",
+            "Sun": "dim.",
+        }
+        months = {
+            "Jan": "janv.",
+            "Feb": "févr.",
+            "Mar": "mars",
+            "Apr": "avr.",
+            "May": "mai",
+            "Jun": "juin",
+            "Jul": "juil.",
+            "Aug": "août",
+            "Sep": "sept.",
+            "Oct": "oct.",
+            "Nov": "nov.",
+            "Dec": "déc.",
+        }
+        french = (
+            f"{weekdays[parsed.strftime('%a')]} {parsed.day} "
+            f"{months[parsed.strftime('%b')]}"
+        )
+        return english, french
     except ValueError:
         return None
 
@@ -285,9 +315,10 @@ def _collect_evidence_values(
             strings.add(val.strip().upper())
             for match in _DATE_RE.findall(val):
                 strings.add(match)
-                readable = _format_readable_date(match)
+                readable = _format_readable_dates(match)
                 if readable is not None:
-                    readable_dates.add(readable)
+                    readable_dates.update(readable)
+                    readable_dates.update(value.rstrip(".") for value in readable)
         elif isinstance(val, dict):
             for v in val.values():
                 _walk(v)
