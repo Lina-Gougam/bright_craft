@@ -40,8 +40,8 @@ The SATIM Payment Anomaly Intelligence system provides an operational monitoring
   - `app/config.py`: Environment configuration via Pydantic Settings.
   - `app/db.py`: Database engine and session lifecycle management.
   - `app/schemas.py`: Pydantic response models for OpenAPI documentation and serialization.
-  - `app/api/`: Thin FastAPI routers (`health.py`, `meta.py`, `analytics.py`, `merchants.py`, `transactions.py`, `anomalies.py`, `incidents.py`, `summary.py`, `export.py`, `deps.py`).
-  - `app/services/`: Parameterized SQL query and aggregation layer (`common.py`, `meta.py`, `analytics.py`, `merchants.py`, `transactions.py`, `anomalies.py`, `incidents.py`, `incident_rules.py`, `health.py`, `summary.py`, `export.py`, `ids.py`).
+  - `app/api/`: Thin FastAPI routers (`health.py`, `meta.py`, `analytics.py`, `merchants.py`, `transactions.py`, `anomalies.py`, `incidents.py`, `summary.py`, `export.py`, `forecast.py`, `replay.py`, `notify.py`, `deps.py`).
+  - `app/services/`: Parameterized SQL query and aggregation layer (`common.py`, `meta.py`, `analytics.py`, `merchants.py`, `transactions.py`, `anomalies.py`, `incidents.py`, `incident_rules.py`, `health.py`, `summary.py`, `export.py`, `forecast.py`, `replay.py`, `notify.py`, `ids.py`).
   - `tests/`: Automated unit and integration tests with Pytest and HTTPX.
 
 ### 3a. API Request Flow (`routers -> services -> SQL`)
@@ -67,6 +67,7 @@ Two sequential pipelines keep AI modeling decoupled from the application databas
 4. `build_incidents` (`pipeline/incidents.py`): reads `anomalies`, `merchants`, `merchant_day`, `merchant_day_expected`, `network_day`, `config`; writes `incidents` and updates `anomalies.incident_id`, `duration_days`, and systemic confidence bumps.
 5. `compute_health` (`pipeline/health.py`): reads `merchant_day`, `merchant_day_expected`, `anomalies`, `network_day`, `config`; writes `merchant_health_daily` and updates `merchants.health_score` and `health_band`.
 6. `verify` (`pipeline/load_db.py`): verifies row counts, foreign keys, template coverage, and engine invariants.
+7. `generate_predictions` (`pipeline/predictions.py`): writes `outputs/y_pred_anomalies.csv` from `merchant_day_scores` matching `y_pred_template.csv` (or logs `NOT WRITTEN` when scores are absent).
 
 Pure rule logic (`app/services/incident_rules.py` and `app/services/health.py`) lives inside `app/services/` with zero `pandas` dependencies so both the batch pipeline and upcoming API/chat endpoints (such as `/incidents?date=`, `/replay`, and `/summary`) execute identical priority, status, playbook, and network health calculations.
 

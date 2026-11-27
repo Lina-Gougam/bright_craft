@@ -29,7 +29,8 @@
 ## 3. Currently Null or Empty on Purpose
 
 The following fields are structurally present in responses but return `null` or `[]` until upstream AI/pipeline tables are populated:
-- `expected_band` (Trends) and `lower` / `upper` (Merchant series) — waiting for `merchant_day_scores` reference bands. (`vs_usual` on `/api/kpis` and `expected` on `/api/merchants/{id}/series` are now populated from `merchant_day_expected`, except `vs_usual` stays `null` when a `channel` filter is active.)
+- `lower` / `upper` (Merchant series) are populated for `metric=count` from `merchant_day_scores.lower_count` / `upper_count` when `merchant_day_scores.csv` is loaded, and stay `null` otherwise (or for `amount` / `rejection_rate`).
+- `expected_band` (Trends) — waiting for network-level bands in `merchant_day_scores`. (`vs_usual` on `/api/kpis` and `expected` on `/api/merchants/{id}/series` are populated from `merchant_day_expected`, except `vs_usual` stays `null` when a `channel` filter is active.)
 - `holiday_markers` (Trends) — empty until public holiday calendar is ingested into `calendar`.
 - `segment` (Merchant detail) — waiting for `merchant_segments`.
 - `threshold` (Config) — `null` until calibration writes the `threshold` key to `config`.
@@ -415,20 +416,35 @@ Returns executive summary banner with deterministic English narrative text, netw
 ### `GET /api/export/anomalies.csv`
 Streams filtered anomalies directly as a 17-column CSV file with public IDs (capped at 100,000 rows).
 
+### `GET /api/forecast`
+Returns trailing zero-filled history (`history_days` in `[7, 90]`, default `28`, ending at `data_as_of`), 7-day forecast (`date > data_as_of`, newest `generated_at`, labeled `"estimate"`), `look_ahead` alerts (`rejection_rate` returns `[]`), and `eval_results` backtest payload (or `null`).
+**Parameters:** `scope` (`network` | `merchant`), `merchant` (required if `scope=merchant`, 404 if unknown, 422 if passed with `scope=network`), `metric` (`txn_count` | `amount` | `rejection_rate`), `history_days` (`7..90`).
+
+### `GET /api/forecast/alerts` *(Extension for Page P8)*
+Returns upcoming `look_ahead` watch-list alerts sorted by `date`, `alert_level` (`likely` first), and matching probability descending.
+**Parameters:** `days` (`1..14`, default `7`), `alert` (`expected_drop` | `capacity_peak`), `alert_level` (`watch` | `likely`), `scope` (`network` | `merchant`), `include_low_history` (default `false`), `limit` (`1..500`), `offset`.
+
+### `GET /api/replay`
+Returns historical network health, active incidents (without operator overlays on past dates), worst-first `merchant_states`, `alerts_fired`, `detector_trained_through`, and `in_sample` (`date <= detector_trained_through`).
+**Parameters:** `date` (required `YYYY-MM-DD`, must be within `[MIN(merchant_health_daily.date), data_as_of]`, otherwise `422`).
+
+### `GET /api/replay/days`
+Returns per-day slider markers (`date`, `active_incidents`, `alerts_fired`, `network_health`) computed in a single pass across `[from, to]`.
+
+### `POST /api/notify-draft`
+Generates a localized (`fr` | `en`) draft for `merchant` or `acquiring_bank` using computed values and estimate-only impact wording, and logs one `notify_draft` row in `status_events` without modifying `incidents.status`.
+**Body:** `{"anomaly_id": "a_0001", "recipient": "merchant" | "acquiring_bank", "language": "fr" | "en"}`.
+
 ---
 
 ## 5. Planned Endpoints (Not Implemented)
 
 Blocked on upstream modeling and interactive capabilities:
 
-- `POST /api/incidents/{id}/notify-draft` — Generate merchant notification draft (`draft`, `language`, `recipient`).
 - `GET /api/anomalies/{id}/similar` — Nearest-neighbor anomalous days.
-- `GET /api/forecast` — Network and merchant forecasts (`scope`, `metric`, `points`, `low_history`).
-- `GET /api/replay` — Historical incident replay for a target date (`date`, `incidents`, `health`).
 - `POST /api/chat` — Natural-language analytics assistant (`answer`, `tool_calls`, `citations`).
 - `GET /api/evaluation` — Model metrics, threshold curves, and config rationale (`metrics`, `curves`, `config`).
 - `GET /api/compare` & `GET /api/compare/periods` — Period/cohort comparison with significance testing (`delta`, `p_value`, `effect_size`).
 - `GET /api/clusters` — Behavioral anomaly cluster summaries (`items`, `total`).
 - `GET /api/inventory` — Merchant behavioral segments and data coverage inventory (`segments`, `coverage`).
 - `GET /api/calendar` & `GET /api/holiday-effect` — Calendar context and holiday lift analysis (`days`, `lift_stats`).
-- `GET /api/look-ahead` — Early-warning 7-day watch list from `look_ahead` table (no endpoint yet; planned).

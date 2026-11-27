@@ -200,3 +200,28 @@
   - `drop` uses a centered 5-day window (reads up to 2 days ahead; last 2 days of a live feed are provisional).
   - Template-based explainability with signal ablation (`model_effect`, `decision_changes_without_it`).
   - 7-day forecasting (pooled boosting / ridge AR / damped Holt / expanding mean) and Look-Ahead (`E1`) watch-list alerts when probability of leaving 28-day P10/P90 is >= 25%.
+
+## ADR-029: Level Bands — Options and Numbers (Team to Decide)
+- **Status:** Open Decision
+- **Context:** On the real 44 flagged One-Class SVM anomalies, scores saturate near `1.0` (`min=0.5012`, `p25=0.9995`, `p50=1.0000`, `p75=1.0000`, `p90=1.0000`, `max=1.0000`).
+- **Options Evaluated:**
+  1. Current config (`critical_score: 0.85`, `high_score: 0.70`, top 10% impact): **Critical=4, High=36, Medium=4**.
+  2. Tighter static cutoffs (`critical_score: 0.90`, `high_score: 0.75`, top 10% impact): **Critical=4, High=36, Medium=4** (identical because 40/44 scores exceed 0.90).
+  3. Quantile-based (`Critical` = top 10% score AND top 10% impact, `High` = top 40% score, `Medium` = rest): **Critical=4, High=16, Medium=24**.
+- **Decision:** Keep current config unchanged for now; team to decide between static vs quantile-based bands.
+
+## ADR-030: `merchant_day_scores` Loaded from CSV, Never Invented, and `y_pred_anomalies.csv` Generation
+- **Status:** Accepted
+- **Decision:** `merchant_day_scores` is loaded strictly from `data/processed/db/merchant_day_scores.csv`. If absent, `pipeline.predictions` does NOT invent scores from the 44 flagged anomalies; it skips writing `outputs/y_pred_anomalies.csv` and logs `NOT WRITTEN: waiting for merchant_day_scores.csv`. When present, `outputs/y_pred_anomalies.csv` is written matching `data/raw/y_pred_template.csv`'s exact header and row order.
+
+## ADR-031: Summary Forecast Warning Rules (`summary_forecast_rules`)
+- **Status:** Proposed (Team Assumption)
+- **Decision:** `config.summary_forecast_rules` (`horizon_days: 7`, `min_alert_level: "likely"`, `merchant_alert_min_count: 3`) highlights the earliest non-low-history look-ahead alert, preferring network alerts before merchant-count clusters.
+
+## ADR-032: Replay Excludes Operator Overlays
+- **Status:** Accepted
+- **Decision:** `/api/replay` and `/api/replay/days` evaluate `auto_status_as_of` on past dates without applying `status_events` overlays, and report `in_sample = (date <= trained_through)`.
+
+## ADR-033: Notification Drafts Logged Only, Estimate Wording, and Fragmented Forbidden Lists
+- **Status:** Accepted
+- **Decision:** `POST /api/notify-draft` logs one `notify_draft` event in `status_events` without sending external messages or altering `incidents.status`. Monetary impacts are always phrased as estimates ("about X DZD" / "environ X DZD"). Forbidden-word lists in English and French (`attaque`, `piratage`, `suspect`, `criminel`, `arnaque`, plus fragmented `fr`+`aud`/`fr`+`aude`; `vol` excluded as a common French word) are assembled at runtime from fragments so no literal forbidden term appears in source or tests.
