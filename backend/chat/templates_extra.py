@@ -125,13 +125,18 @@ def render_forecast_summary(result: ToolResult, language: str = "en") -> Rendere
         )
         return text, nums
     head = (
-        f"Expected drops between {d['start_date']} and {d['end_date']}: {d['count']}. "
-        "This is an estimate."
+        f"Early-warning estimates from the watch list ({d['count']}):"
         if language == "en"
-        else f"Baisses attendues entre le {d['start_date']} et le {d['end_date']} : "
-        f"{d['count']}. Il s'agit d'une estimation."
+        else f"Estimations d'alerte précoce issues de la liste de suivi ({d['count']}) :"
     )
-    lines = [head] + [f"- {it['merchant_id']} ({it['date']})" for it in d["items"]]
+    lines = [head]
+    for it in d["items"]:
+        level = it.get("alert_level") or "watch"
+        if language == "fr":
+            level = {"likely": "probable", "watch": "à surveiller"}.get(level, level)
+        lines.append(
+            f"- {it['merchant_id']} ({it['date']}), {level}"
+        )
     return "\n".join(lines), nums
 
 
@@ -214,11 +219,14 @@ def render_get_holiday_effect(result: ToolResult, language: str = "en") -> Rende
         n = d["network"]
         nums += [PrintedNumber(float(n[k])) for k in ("holiday_median", "normal_median", "effect")]
         parts.append(
-            f"Around holidays, activity is {n['holiday_median']} against {n['normal_median']} on "
-            f"normal days (ratio {n['effect']})."
+            f"On holiday-window days, activity is {n['holiday_median']} of its usual level, "
+            f"against {n['normal_median']} on comparable normal days (effect {n['effect']}). "
+            f"This estimate uses {n.get('data_source') or 'available'} data and rests on one holiday."
             if en
-            else f"Autour des jours fériés, l'activité est de {n['holiday_median']} contre "
-            f"{n['normal_median']} les jours normaux (rapport {n['effect']})."
+            else f"Pendant les jours proches d'un jour férié, l'activité atteint {n['holiday_median']} "
+            f"de son niveau habituel, contre {n['normal_median']} les jours normaux comparables "
+            f"(effet {n['effect']}). Cette estimation utilise les données {n.get('data_source') or 'disponibles'} "
+            "et repose sur un seul jour férié."
         )
     for c in d.get("clusters", []):
         nums.append(PrintedNumber(float(c["holiday_lift"])))

@@ -42,7 +42,11 @@ The SATIM Payment Anomaly Intelligence system provides an operational monitoring
   - `app/schemas.py`: Pydantic response models for OpenAPI documentation and serialization.
   - `app/api/`: Thin FastAPI routers (`health.py`, `meta.py`, `analytics.py`, `merchants.py`, `transactions.py`, `anomalies.py`, `incidents.py`, `summary.py`, `export.py`, `forecast.py`, `replay.py`, `notify.py`, `deps.py`).
   - `app/services/`: Parameterized SQL query and aggregation layer (`common.py`, `meta.py`, `analytics.py`, `merchants.py`, `transactions.py`, `anomalies.py`, `incidents.py`, `incident_rules.py`, `health.py`, `summary.py`, `export.py`, `forecast.py`, `replay.py`, `notify.py`, `ids.py`).
+  - `chat/`: Rule-based intent routing, bilingual templates, output checks, and tools that call the same `app/services/` functions used by API routes.
   - `tests/`: Automated unit and integration tests with Pytest and HTTPX.
+
+### 3c. Chat Request Flow
+`POST /api/chat` validates the question and language, injects the existing SQLAlchemy session and clock, then routes the question through `chat.router`. The router applies the safety checks, detects intent and language, and validates merchant/date entities. Supported tools call the shared functions in `app/services/`; templates format only returned values and the output guard verifies answer text against its evidence. Compare, cluster, and segment requests return a polite unavailable response until shared services are implemented. The API records the exchange in `chat_log`; no other request content is persisted. Chat does not call external services or a model. The optional rewording helper and the separate chat notification draft module are not wired.
 
 ### 3a. API Request Flow (`routers -> services -> SQL`)
 1. **Routers (`app/api/*.py`)** parse and validate HTTP query/path parameters via `CommonFilters` (`deps.py`) and inject a SQLAlchemy `Session` via `get_db`.

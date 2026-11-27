@@ -283,3 +283,10 @@
 - **Decision:** `backend/pipeline/incidents.py` sets `incidents.holiday_related = 1` when strictly more than half of member anomalies are `holiday_related`. Incident `level` is the max adjusted member level (never reduced a second time), `level_before_adjust` is stored only when it differs from the unadjusted max member level, and `holiday_related = 1` switches the incident playbook to `config.playbook['holiday_related']` (`who_acts = 'Analyst review'`).
 - **Evidence:** `24,582` train + `8,790` test = `33,372` raw data lines minus `33,161` `transactions_clean` rows = `211` exact duplicates.
 - **What Would Change Our Mind:** AI team logging native counters directly in `clean.py`.
+
+## ADR-047: Service-Backed Chat Answers and Explicit Deferred Intents
+- **Status:** Accepted
+- **Context:** The supplied chat tools queried SQLite independently of the dashboard services, creating different filters, calculations, and public-ID formatting.
+- **Decision:** Chat routes intent and entities, calls the existing `backend/app/services/` functions, renders only their returned values, and includes the matching API path and fields as evidence. Comparisons, clusters, and segments remain explicitly unavailable until shared service functions exist.
+- **Consequences:** Dashboard and chat use the same domain calculations. Chat responses are recorded in `chat_log` with the question, answer, language, intent, evidence, refusal state, and refusal reason; no other conversation data is persisted. Rewording and the separate chat notification draft module are not wired: the former can make a local model/network call, while `app/services/notify.py` is the established notification implementation and logging path.
+- **What Would Change Our Mind:** A documented service interface for one of the deferred intents or a reviewed requirement for an isolated chat-specific calculation.
