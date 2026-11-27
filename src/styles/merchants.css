@@ -1,0 +1,336 @@
+/* ===== Merchants list ===== */
+.mtool {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 14px 18px;
+    border-radius: 22px
+}
+
+.mtool .search {
+    width: 200px
+}
+
+.mtool select.pill {
+    cursor: pointer
+}
+
+.mtool .seg {
+    margin-inline-start: auto
+}
+
+.mgrid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px
+}
+
+.mcard {
+    padding: 22px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-radius: 24px;
+    transition: .15s
+}
+
+.mcard:hover {
+    box-shadow: 0 14px 34px rgba(190, 60, 70, .18);
+    transform: translateY(-2px)
+}
+
+.mtop {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline
+}
+
+.mtop b {
+    font-size: 18px
+}
+
+.mtop em {
+    font-style: normal;
+    font-size: 30px;
+    font-weight: 800
+}
+
+.msub {
+    font-size: 13px;
+    color: var(--mu)
+}
+
+.mcard .mini {
+    width: 100%;
+    height: 46px;
+    margin: 8px 0
+}
+
+.mtags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-height: 28px
+}
+
+.achip {
+    border: 1.5px solid var(--red);
+    color: var(--red);
+    background: #fff;
+    border-radius: 999px;
+    padding: 4px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap
+}
+
+.tbl .achip {
+    margin-inline-start: 8px;
+    padding: 3px 12px
+}
+
+/* ===== Merchant detail ===== */
+.mhero h2 {
+    font-size: 22px
+}
+
+.mhero p {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap
+}
+
+.cf {
+    background: #fff;
+    border-radius: 999px;
+    padding: 3px 12px;
+    font-weight: 600;
+    color: var(--tx)
+}
+
+.gw {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    flex: none
+}
+
+.gw b {
+    font-size: 14px
+}
+
+.gauge {
+    width: 130px;
+    direction: ltr;
+    display: block
+}
+
+.g-trk {
+    stroke: #fbd0d4
+}
+
+.crow {
+    display: grid;
+    grid-template-columns: 130px 1fr 48px;
+    gap: 12px;
+    align-items: center;
+    padding: 7px 0;
+    font-size: 14px
+}
+
+.crow b {
+    text-align: end
+}
+
+.ctrack {
+    display: block;
+    height: 14px;
+    border-radius: 999px;
+    background: #fbd9dc;
+    overflow: hidden
+}
+
+.ctrack i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #dc1328, #e8343f)
+}
+
+.wk {
+    display: grid;
+    grid-template-columns: 78px repeat(7, 1fr);
+    gap: 6px;
+    align-items: center
+}
+
+.wl {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--mu)
+}
+
+.wd {
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--mu)
+}
+
+.wc {
+    height: 26px;
+    border-radius: 8px;
+    border: 1px solid rgba(220, 19, 40, .14);
+    background: color-mix(in srgb, #e11d2e var(--v), #fbe3e5)
+}
+
+.tl {
+    position: relative;
+    margin-inline-start: 6px;
+    padding-inline-start: 22px;
+    border-inline-start: 2px solid var(--bd)
+}
+
+.tli {
+    position: relative;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 6px 0;
+    font-size: 14.5px
+}
+
+.tli::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: -29px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--red)
+}
+
+.tli:hover b {
+    color: var(--red)
+}
+
+.spill {
+    display: inline-block;
+    border: 1px solid var(--bd);
+    background: #fff;
+    border-radius: 999px;
+    padding: 4px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap
+}
+
+.spill.rejected {
+    border-color: var(--red);
+    color: var(--red)
+}
+
+@media(max-width:1100px) {
+    .mgrid {
+        grid-template-columns: repeat(2, 1fr)
+    }
+}
+
+@media(max-width:640px) {
+    .mgrid {
+        grid-template-columns: 1fr
+    }
+}
+
+/* dark */
+[data-theme=dark] .achip,
+[data-theme=dark] .cf,
+[data-theme=dark] .spill {
+    background: #241316
+}
+
+[data-theme=dark] .g-trk {
+    stroke: #4a2a30
+}
+
+[data-theme=dark] .ctrack {
+    background: #3a2025
+}
+
+[data-theme=dark] .wc {
+    background: color-mix(in srgb, #ff3b4a var(--v), #3a2227);
+    border-color: rgba(255, 100, 110, .18)
+}
+
+[data-theme=dark] .mcard:hover {
+    box-shadow: 0 14px 34px rgba(0, 0, 0, .55)
+}
+
+/* keeps the heatmap selected row clean (shares the .sel class name with the top-bar dropdowns) */
+.hrow.sel {
+    padding: 0;
+    background: none
+}
+
+/* ===== Merchant page: anomaly timeline + recent transactions ===== */
+.mrow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch
+}
+
+.mrow h3 {
+    margin: 0 0 8px;
+    font-size: 18px
+}
+
+.mrow .hd h3 {
+    margin: 0
+}
+
+.mrow .hd {
+    margin-bottom: 8px
+}
+
+.mrow .tl {
+    margin-inline-start: 0
+}
+
+a.tli {
+    cursor: pointer
+}
+
+/* one line per row; the table scrolls left and right inside its card */
+.rtx {
+    white-space: nowrap
+}
+
+.rtx th {
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 9px 11px
+}
+
+.rtx td {
+    height: 48px;
+    padding: 6px 11px
+}
+
+.rtx td:first-child {
+    font-weight: 400
+}
+
+.rtx .mc {
+    font-weight: 700
+}
+
+.rtx tbody tr:last-child {
+    border-bottom: 1px solid var(--bd)
+}
+
+@media(max-width:1100px) {
+    .mrow {
+        grid-template-columns: minmax(0, 1fr)
+    }
+}

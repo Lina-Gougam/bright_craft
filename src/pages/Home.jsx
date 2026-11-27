@@ -3,29 +3,17 @@ import { Link } from 'react-router-dom'
 import { getForecast, getHourly, getIncidents, getMerchants, getSummary } from '../api/home'
 import { useFilters } from '../hooks/useFilters'
 import { useLang } from '../i18n/LanguageContext'
-import { ForecastChart, pulseInfo, Radar, Spark } from '../components/Charts'
+import { ForecastChart, pulseInfo, Radar } from '../components/Charts'
+import Async from '../components/Async'
+import Kpi from '../components/Kpi'
+import { money } from '../lib/format'
 
-const money = (n, t) => {
-  const u = t.units, f = (x, d) => (d ? x.toFixed(d) : String(Math.round(x))).replace('.', t.dec)
-  return n >= 1e6 ? `${f(n / 1e6, 1)}${u.M} ${u.cur}` : n >= 1e3 ? `${f(n / 1e3)}${u.K} ${u.cur}` : `${n} ${u.cur}`
-}
 const bold = (s) => s.split(/\*\*(.+?)\*\*/g).map((x, i) => (i % 2 ? <b key={i}>{x}</b> : x))
 const pad = (h) => String(h).padStart(2, '0')
 const LRM = '\u200E'
 
-function Async({ q, h = 120, children }) {
-  const { t } = useLang()
-  if (q.isLoading || (q.fetchStatus === 'idle' && !q.data && !q.isError)) return <div className="skel" style={{ height: h }} />
-  if (q.isError || !q.data) return <div className="err">{t.error} <button onClick={() => q.refetch()}>{t.retry}</button></div>
-  return <>{children(q.data)}</>
-}
-
 const LV = { Critical: ['#e11d2e', '●'], High: ['#f2762e', '▲'], Medium: ['#e3a90b', '◆'], Low: ['#8b8b8b', '▽'] }
 const mStatus = (m) => m.health >= 80 ? ['Healthy', 'var(--tx)', '●'] : m.health >= 50 ? ['Watch', '#e3a90b', '◆'] : ['Risk', '#e11d2e', '▲']
-
-const Kpi = ({ label, big, sub, v }) => (
-  <div className="card kpi"><small>{label}</small><b>{big}</b><span>{sub}</span><Spark v={v} /></div>
-)
 
 export default function Home() {
   const f = useFilters()

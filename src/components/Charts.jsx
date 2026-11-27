@@ -70,3 +70,10 @@ export function ForecastChart({ f }) {
         </svg>
     )
 }
+
+export const Mini = ({ v = [] }) => {
+    if (v.length < 2) return null
+    const mn = Math.min(...v), mx = Math.max(...v), W = 176, H = 30
+    const xy = v.map((y, i) => `${(i / (v.length - 1)) * W},${H - 3 - ((y - mn) / (mx - mn || 1)) * (H - 8)}`)
+    return <svg className="mini" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none"><polygon points={`0,${H} ${xy.join(' ')} ${W},${H}`} fill="rgba(255,90,100,.25)" /><polyline points={xy.join(' ')} fill="none" stroke="#ff5a64" strokeWidth="1.5" /></svg>
+}

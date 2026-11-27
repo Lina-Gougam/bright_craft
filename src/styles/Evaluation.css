@@ -1,0 +1,108 @@
+/* ===== Evaluation ===== */
+.evgrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px
+}
+
+/* tables: rows are not clickable (same rule as the Transactions / Forecast tables) */
+.evt tbody tr {
+    cursor: default
+}
+
+/* key / value tables: grey uppercase label, bold value */
+.evkv td:first-child {
+    font-size: 12px;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--mu);
+    font-weight: 500
+}
+
+.evkv td:last-child {
+    font-weight: 700
+}
+
+/* chosen vs rejected: plain row labels */
+.evcmp td:first-child {
+    font-weight: 400
+}
+
+.evwhy {
+    margin: 16px 0 0;
+    padding: 14px 18px;
+    border-radius: 14px;
+    font-size: 14px
+}
+
+/* blind spots */
+.evbl {
+    margin: 14px 0 0;
+    padding-inline-start: 22px;
+    font-size: 14px;
+    line-height: 1.4
+}
+
+.evbl li {
+    margin-bottom: 10px
+}
+
+/* precision-recall chart */
+.prc {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin-top: 6px;
+    direction: ltr
+}
+
+.pr-axis {
+    stroke: #a39a9c;
+    stroke-width: 1.5
+}
+
+.pr-area {
+    fill: rgba(255, 90, 100, .22);
+    stroke: none
+}
+
+.pr-line {
+    fill: none;
+    stroke: #e11d2e;
+    stroke-width: 3.5;
+    stroke-linejoin: round;
+    stroke-linecap: round
+}
+
+.pr-alt {
+    fill: none;
+    stroke: #6b5a5e;
+    stroke-width: 2.5;
+    stroke-dasharray: 6 5
+}
+
+.pr-lbl {
+    font-size: 12px;
+    fill: var(--tx)
+}
+
+@media(max-width:1100px) {
+    .evgrid {
+        grid-template-columns: minmax(0, 1fr)
+    }
+}
+
+/* dark */
+[data-theme=dark] .pr-axis {
+    stroke: #7a6a6d
+}
+
+[data-theme=dark] .pr-alt {
+    stroke: #b9a7ab
+}
+
+[data-theme=dark] .evwhy {
+    background: rgba(220, 19, 40, .16);
+    border-color: #b83a45;
+    color: #ecd9dc
+}

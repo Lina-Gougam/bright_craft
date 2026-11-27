@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { getFilters } from '../api/home'
 import { useFilters } from '../hooks/useFilters'
@@ -12,6 +12,7 @@ const NAV = [['/', '◉'], ['/overview', '▤'], ['/incidents', '⚠'], ['/merch
 
 export default function Shell() {
     const f = useFilters()
+    const { pathname, search } = useLocation()
     const qc = useQueryClient()
     const { lang, setLang, t, locale } = useLang()
     const opts = useQuery({ queryKey: ['filters'], queryFn: getFilters })
@@ -31,7 +32,7 @@ export default function Shell() {
                 : `${D(f.from, { day: 'numeric', month: 'short' })} – ${long(f.to)}`
     const label = (key, x) => (key === 'category' ? t.cat[x] : key === 'channel' ? t.chan[x] : x) ?? x
     const sel = (key, list) => (
-        <select className="pill sel" value={f[key]} onChange={e => f.set(key, e.target.value)}>
+        <select className={'pill sel' + (f[key] ? ' act' : '')} value={f[key]} onChange={e => f.set(key, e.target.value)}>
             <option value="">{t.f[key]}</option>{list?.map(x => <option key={x} value={x}>{label(key, x)}</option>)}
         </select>)
     const nextLang = () => setLang(LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length])
@@ -40,12 +41,12 @@ export default function Shell() {
         <div className="shell">
             <aside className="side">
                 <div className="brand"><div className="logo">S</div><div><b>SATIM</b><small>{t.brandSub}</small></div></div>
-                <nav>{NAV.map(([to, ic], i) => <NavLink key={to} to={to} end className={({ isActive }) => 'nav' + (isActive ? ' on' : '')}><span>{ic}</span>{t.nav[i]}</NavLink>)}</nav>
+                <nav>{NAV.map(([to, ic], i) => <NavLink key={to} to={{ pathname: to, search }} end={to === '/'} className={({ isActive }) => 'nav' + (isActive ? ' on' : '')}><span>{ic}</span>{t.nav[i]}</NavLink>)}</nav>
                 <div className="asof"><span><i />{t.dataUpTo}</span><b>{f.asOf ? long(f.asOf) : '…'}</b></div>
             </aside>
             <main className="main">
                 <header className={'top' + (scrolled ? ' glass' : '')}>
-                    <h1>{t.title}</h1>
+                    <h1>{t.nav[Math.max(0, NAV.findIndex(([to]) => pathname === to || (to !== '/' && pathname.startsWith(to + '/'))))]}</h1>
                     <div className="tools">
                         <input className="pill search" placeholder={t.search} />
                         <button className="round" title={t.refresh} onClick={() => qc.invalidateQueries()}>↻</button>

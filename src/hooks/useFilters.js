@@ -11,7 +11,10 @@ export function useFilters() {
     const period = sp.get('period') || 'week'
     const asOf = health.data?.data_as_of
     const to = asOf
-    const from = asOf ? iso(new Date(new Date(asOf).getTime() - (DAYS[period] - 1) * 864e5)) : undefined
+    const from = !asOf ? undefined
+        : period === 'month' ? asOf.slice(0, 8) + '01'
+            : period === 'year' ? asOf.slice(0, 5) + '01-01'
+                : iso(new Date(new Date(asOf).getTime() - (DAYS[period] - 1) * 864e5))
     const set = (k, v) => { const n = new URLSearchParams(sp); v ? n.set(k, v) : n.delete(k); setSp(n, { replace: true }) }
     return {
         period, asOf, from, to, set,
