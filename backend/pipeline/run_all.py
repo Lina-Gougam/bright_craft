@@ -1,5 +1,6 @@
 import argparse
 import logging
+import os
 import sys
 import time
 from pathlib import Path
@@ -106,6 +107,26 @@ def main() -> None:
     conn = None
     try:
         t0 = time.perf_counter()
+
+        # Pre-flight check: scores file must exist and be non-empty BEFORE wiping the DB.
+        scores_file = args.export_dir / "merchant_day_scores.csv"
+        if not scores_file.exists():
+            raise FileNotFoundError(
+                f"merchant_day_scores.csv not found at {scores_file}.\n"
+                "Run the AI pipeline first:\n"
+                "  python -m pipeline.ai_run_all\n"
+                "  python -m pipeline.export_scores\n"
+                "then re-run this script."
+            )
+        if os.path.getsize(scores_file) == 0:
+            raise ValueError(
+                f"merchant_day_scores.csv is empty at {scores_file}.\n"
+                "Run the AI pipeline first:\n"
+                "  python -m pipeline.ai_run_all\n"
+                "  python -m pipeline.export_scores\n"
+                "then re-run this script."
+            )
+
         status_event_snapshot = capture_status_events_from_path(args.db)
         if status_event_snapshot and (args.skip_engine or not load_anomalies):
             raise ValueError(
@@ -127,6 +148,19 @@ def main() -> None:
             anomaly_type_map_path=settings.anomaly_type_map_path,
         )
         logger.info("Step 2 completed in %.2fs.", time.perf_counter() - t1)
+
+        # Post-load guard: fail loudly if merchant_day_scores is still empty after loading.
+        cur_check = conn.cursor()
+        cur_check.execute("SELECT COUNT(*) FROM merchant_day_scores")
+        scores_row_count = cur_check.fetchone()[0]
+        if scores_row_count == 0:
+            raise ValueError(
+                "merchant_day_scores table is empty after load_all.\n"
+                "Ensure merchant_day_scores.csv is produced by running:\n"
+                "  python -m pipeline.ai_run_all\n"
+                "  python -m pipeline.export_scores\n"
+                "then re-run this script."
+            )
 
         t_cln = time.perf_counter()
         logger.info("Step 2b: cleaning_log...")
