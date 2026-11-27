@@ -7,6 +7,7 @@ from typing import Any, Dict
 
 from app.config import get_settings
 from app.db import get_raw_connection, init_db
+from pipeline.cleaning_stats import compute_cleaning_log
 from pipeline.enrich import enrich_anomalies
 from pipeline.health import compute_health
 from pipeline.incidents import build_incidents
@@ -113,6 +114,16 @@ def main() -> None:
             anomaly_type_map_path=settings.anomaly_type_map_path,
         )
         logger.info("Step 2 completed in %.2fs.", time.perf_counter() - t1)
+
+        t_cln = time.perf_counter()
+        logger.info("Step 2b: cleaning_log...")
+        cln_res = compute_cleaning_log(conn)
+        report["cleaning_log"] = {
+            "read": report["transactions_clean"]["inserted"],
+            "inserted": cln_res["cleaning_log_rows"],
+            "skipped": 0,
+        }
+        logger.info("Step 2b completed in %.2fs.", time.perf_counter() - t_cln)
 
         if not args.skip_engine:
             t2 = time.perf_counter()
