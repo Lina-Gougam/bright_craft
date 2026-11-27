@@ -1,0 +1,1262 @@
+[
+ {
+  "merchant_id": "MER-9151",
+  "date": "2026-11-11",
+  "anomaly_score": 0.9792784852552572,
+  "main_indicator": null,
+  "observed": 2.0,
+  "expected": 9.0,
+  "percent_deviation": -77.77777777777779,
+  "indicator_scores": {
+   "sustained_drop": 0.472,
+   "activity_drop": 0.379,
+   "rejection_spike": 0.281,
+   "ticket_shift": 0.034,
+   "activity_surge": 0.0,
+   "cancellation_spike": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-9151 on 2026-11-11: daily transaction count was 2 against a historical reference of 9 (-77.8%). No single indicator crossed its own threshold; the flag comes from the combined model pattern."
+ },
+ {
+  "merchant_id": "MER-8410",
+  "date": "2026-10-26",
+  "anomaly_score": 0.9589383471697615,
+  "main_indicator": "sustained_drop",
+  "observed": 2.0,
+  "expected": 10.0,
+  "percent_deviation": -80.0,
+  "indicator_scores": {
+   "sustained_drop": 0.661,
+   "activity_drop": 0.432,
+   "ticket_shift": 0.078,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-8410 on 2026-10-26: daily transaction count was 2 against a historical reference of 10 (-80.0%)."
+ },
+ {
+  "merchant_id": "MER-8410",
+  "date": "2026-10-27",
+  "anomaly_score": 0.9571189189256628,
+  "main_indicator": "sustained_drop",
+  "observed": 2.0,
+  "expected": 10.0,
+  "percent_deviation": -80.0,
+  "indicator_scores": {
+   "sustained_drop": 0.656,
+   "activity_drop": 0.411,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "ticket_shift": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-8410 on 2026-10-27: daily transaction count was 2 against a historical reference of 10 (-80.0%)."
+ },
+ {
+  "merchant_id": "MER-2235",
+  "date": "2026-11-01",
+  "anomaly_score": 0.9548649953476924,
+  "main_indicator": null,
+  "observed": 2.0,
+  "expected": 11.0,
+  "percent_deviation": -81.81818181818183,
+  "indicator_scores": {
+   "activity_drop": 0.44,
+   "sustained_drop": 0.4,
+   "rejection_spike": 0.274,
+   "activity_surge": 0.0,
+   "cancellation_spike": 0.0,
+   "ticket_shift": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-2235 on 2026-11-01: daily transaction count was 2 against a historical reference of 11 (-81.8%). No single indicator crossed its own threshold; the flag comes from the combined model pattern."
+ },
+ {
+  "merchant_id": "MER-7175",
+  "date": "2026-10-29",
+  "anomaly_score": 0.9541328952099206,
+  "main_indicator": "sustained_drop",
+  "observed": 0.0,
+  "expected": 19.0,
+  "percent_deviation": -100.0,
+  "indicator_scores": {
+   "sustained_drop": 0.824,
+   "no_recorded_activity": 0.792,
+   "activity_drop": 0.628,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "ticket_shift": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-7175 on 2026-10-29: daily transaction count was 0 against a historical reference of 19 (-100.0%)."
+ },
+ {
+  "merchant_id": "MER-7175",
+  "date": "2026-10-27",
+  "anomaly_score": 0.9509312381813979,
+  "main_indicator": "sustained_drop",
+  "observed": 0.0,
+  "expected": 19.5,
+  "percent_deviation": -100.0,
+  "indicator_scores": {
+   "sustained_drop": 0.826,
+   "no_recorded_activity": 0.796,
+   "activity_drop": 0.631,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "ticket_shift": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-7175 on 2026-10-27: daily transaction count was 0 against a historical reference of 19.5 (-100.0%)."
+ },
+ {
+  "merchant_id": "MER-2729",
+  "date": "2026-11-04",
+  "anomaly_score": 0.9508689513974942,
+  "main_indicator": "sustained_drop",
+  "observed": 0.0,
+  "expected": 16.0,
+  "percent_deviation": -100.0,
+  "indicator_scores": {
+   "sustained_drop": 0.816,
+   "no_recorded_activity": 0.762,
+   "activity_drop": 0.582,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "ticket_shift": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-2729 on 2026-11-04: daily transaction count was 0 against a historical reference of 16 (-100.0%)."
+ },
+ {
+  "merchant_id": "MER-6434",
+  "date": "2026-11-13",
+  "anomaly_score": 0.9495251560567691,
+  "main_indicator": "sustained_drop",
+  "observed": 0.0,
+  "expected": 17.0,
+  "percent_deviation": -100.0,
+  "indicator_scores": {
+   "sustained_drop": 0.786,
+   "no_recorded_activity": 0.773,
+   "activity_drop": 0.597,
+   "ticket_shift": 0.228,
+   "activity_surge": 0.0,
+   "cancellation_spike": 0.0,
+   "rejection_spike": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-6434 on 2026-11-13: daily transaction count was 0 against a historical reference of 17 (-100.0%)."
+ },
+ {
+  "merchant_id": "MER-2729",
+  "date": "2026-11-03",
+  "anomaly_score": 0.9466847313895645,
+  "main_indicator": "no_recorded_activity",
+  "observed": 0.0,
+  "expected": 16.0,
+  "percent_deviation": -100.0,
+  "indicator_scores": {
+   "no_recorded_activity": 0.762,
+   "sustained_drop": 0.751,
+   "activity_drop": 0.582,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "ticket_shift": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-2729 on 2026-11-03: daily transaction count was 0 against a historical reference of 16 (-100.0%)."
+ },
+ {
+  "merchant_id": "MER-7916",
+  "date": "2026-10-29",
+  "anomaly_score": 0.935649449424572,
+  "main_indicator": "activity_surge",
+  "observed": 54.0,
+  "expected": 15.0,
+  "percent_deviation": 260.0,
+  "indicator_scores": {
+   "activity_surge": 0.749,
+   "cancellation_spike": 0.441,
+   "ticket_shift": 0.099,
+   "rejection_spike": 0.077,
+   "activity_drop": 0.0,
+   "sustained_drop": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-7916 on 2026-10-29: daily transaction count was 54 against a historical reference of 15 (+260.0%)."
+ },
+ {
+  "merchant_id": "MER-7916",
+  "date": "2026-10-27",
+  "anomaly_score": 0.9296145607554962,
+  "main_indicator": "cancellation_spike",
+  "observed": 0.35,
+  "expected": 0.03512085161734991,
+  "percent_deviation": 896.5589781629837,
+  "indicator_scores": {
+   "cancellation_spike": 0.735,
+   "activity_surge": 0.656,
+   "ticket_shift": 0.091,
+   "sustained_drop": 0.0,
+   "activity_drop": 0.0,
+   "rejection_spike": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-7916 on 2026-10-27: cancelled share was 0.35 against a historical reference of 0.0351 (+896.6%)."
+ },
+ {
+  "merchant_id": "MER-7175",
+  "date": "2026-10-25",
+  "anomaly_score": 0.9287884471500646,
+  "main_indicator": "no_recorded_activity",
+  "observed": 0.0,
+  "expected": 20.0,
+  "percent_deviation": -100.0,
+  "indicator_scores": {
+   "no_recorded_activity": 0.8,
+   "activity_drop": 0.634,
+   "sustained_drop": 0.594,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "ticket_shift": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-7175 on 2026-10-25: daily transaction count was 0 against a historical reference of 20 (-100.0%)."
+ },
+ {
+  "merchant_id": "MER-7175",
+  "date": "2026-10-28",
+  "anomaly_score": 0.9243765080058051,
+  "main_indicator": "sustained_drop",
+  "observed": 0.0,
+  "expected": 19.0,
+  "percent_deviation": -100.0,
+  "indicator_scores": {
+   "sustained_drop": 0.825,
+   "no_recorded_activity": 0.792,
+   "activity_drop": 0.628,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "ticket_shift": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-7175 on 2026-10-28: daily transaction count was 0 against a historical reference of 19 (-100.0%)."
+ },
+ {
+  "merchant_id": "MER-8410",
+  "date": "2026-10-28",
+  "anomaly_score": 0.9228020655281614,
+  "main_indicator": "sustained_drop",
+  "observed": 1.0,
+  "expected": 10.0,
+  "percent_deviation": -90.0,
+  "indicator_scores": {
+   "sustained_drop": 0.692,
+   "activity_drop": 0.44,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "ticket_shift": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-8410 on 2026-10-28: daily transaction count was 1 against a historical reference of 10 (-90.0%)."
+ },
+ {
+  "merchant_id": "MER-8410",
+  "date": "2026-10-29",
+  "anomaly_score": 0.9215268096718545,
+  "main_indicator": "sustained_drop",
+  "observed": 1.0,
+  "expected": 10.0,
+  "percent_deviation": -90.0,
+  "indicator_scores": {
+   "sustained_drop": 0.71,
+   "activity_drop": 0.44,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "ticket_shift": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-8410 on 2026-10-29: daily transaction count was 1 against a historical reference of 10 (-90.0%)."
+ },
+ {
+  "merchant_id": "MER-7916",
+  "date": "2026-10-28",
+  "anomaly_score": 0.914282701245531,
+  "main_indicator": "activity_surge",
+  "observed": 51.0,
+  "expected": 15.0,
+  "percent_deviation": 240.0,
+  "indicator_scores": {
+   "activity_surge": 0.733,
+   "cancellation_spike": 0.707,
+   "ticket_shift": 0.098,
+   "sustained_drop": 0.0,
+   "activity_drop": 0.0,
+   "rejection_spike": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-7916 on 2026-10-28: daily transaction count was 51 against a historical reference of 15 (+240.0%)."
+ },
+ {
+  "merchant_id": "MER-3470",
+  "date": "2026-11-01",
+  "anomaly_score": 0.9124461638450989,
+  "main_indicator": "no_recorded_activity",
+  "observed": 0.0,
+  "expected": 10.0,
+  "percent_deviation": -100.0,
+  "indicator_scores": {
+   "no_recorded_activity": 0.667,
+   "sustained_drop": 0.565,
+   "activity_drop": 0.551,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "ticket_shift": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-3470 on 2026-11-01: daily transaction count was 0 against a historical reference of 10 (-100.0%)."
+ },
+ {
+  "merchant_id": "MER-7175",
+  "date": "2026-10-26",
+  "anomaly_score": 0.9009449133155194,
+  "main_indicator": "no_recorded_activity",
+  "observed": 0.0,
+  "expected": 20.0,
+  "percent_deviation": -100.0,
+  "indicator_scores": {
+   "no_recorded_activity": 0.8,
+   "sustained_drop": 0.754,
+   "activity_drop": 0.634,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "ticket_shift": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-7175 on 2026-10-26: daily transaction count was 0 against a historical reference of 20 (-100.0%)."
+ },
+ {
+  "merchant_id": "MER-3470",
+  "date": "2026-10-26",
+  "anomaly_score": 0.897190062693856,
+  "main_indicator": "rejection_spike",
+  "observed": 0.5454545454545454,
+  "expected": 0.05509835880351686,
+  "percent_deviation": 889.9651410664699,
+  "indicator_scores": {
+   "rejection_spike": 0.591,
+   "cancellation_spike": 0.316,
+   "activity_surge": 0.097,
+   "sustained_drop": 0.032,
+   "activity_drop": 0.0,
+   "ticket_shift": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-3470 on 2026-10-26: declined share was 0.545 against a historical reference of 0.0551 (+890.0%)."
+ },
+ {
+  "merchant_id": "MER-3470",
+  "date": "2026-10-27",
+  "anomaly_score": 0.8904299367141073,
+  "main_indicator": "rejection_spike",
+  "observed": 0.6,
+  "expected": 0.06434318713301437,
+  "percent_deviation": 832.4996580595883,
+  "indicator_scores": {
+   "rejection_spike": 0.583,
+   "cancellation_spike": 0.314,
+   "sustained_drop": 0.108,
+   "activity_surge": 0.0,
+   "activity_drop": -0.0,
+   "ticket_shift": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-3470 on 2026-10-27: declined share was 0.6 against a historical reference of 0.0643 (+832.5%)."
+ },
+ {
+  "merchant_id": "MER-8410",
+  "date": "2026-10-25",
+  "anomaly_score": 0.8860266262466339,
+  "main_indicator": "sustained_drop",
+  "observed": 3.0,
+  "expected": 10.5,
+  "percent_deviation": -71.42857142857143,
+  "indicator_scores": {
+   "sustained_drop": 0.62,
+   "activity_drop": 0.44,
+   "cancellation_spike": 0.332,
+   "ticket_shift": 0.038,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-8410 on 2026-10-25: daily transaction count was 3 against a historical reference of 10.5 (-71.4%)."
+ },
+ {
+  "merchant_id": "MER-7916",
+  "date": "2026-10-26",
+  "anomaly_score": 0.8698641768459191,
+  "main_indicator": "cancellation_spike",
+  "observed": 0.3673469387755102,
+  "expected": 0.015149668284808793,
+  "percent_deviation": 2324.785360771657,
+  "indicator_scores": {
+   "cancellation_spike": 0.838,
+   "activity_surge": 0.722,
+   "ticket_shift": 0.077,
+   "sustained_drop": 0.0,
+   "activity_drop": 0.0,
+   "rejection_spike": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-7916 on 2026-10-26: cancelled share was 0.367 against a historical reference of 0.0151 (+2324.8%)."
+ },
+ {
+  "merchant_id": "MER-6434",
+  "date": "2026-11-12",
+  "anomaly_score": 0.8461814788227565,
+  "main_indicator": "no_recorded_activity",
+  "observed": 0.0,
+  "expected": 17.0,
+  "percent_deviation": -100.0,
+  "indicator_scores": {
+   "no_recorded_activity": 0.773,
+   "sustained_drop": 0.722,
+   "activity_drop": 0.597,
+   "ticket_shift": 0.29,
+   "activity_surge": 0.0,
+   "cancellation_spike": 0.0,
+   "rejection_spike": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-6434 on 2026-11-12: daily transaction count was 0 against a historical reference of 17 (-100.0%)."
+ },
+ {
+  "merchant_id": "MER-3470",
+  "date": "2026-10-28",
+  "anomaly_score": 0.82402832469048,
+  "main_indicator": "rejection_spike",
+  "observed": 0.8333333333333334,
+  "expected": 0.07337340025461916,
+  "percent_deviation": 1035.74310368814,
+  "indicator_scores": {
+   "rejection_spike": 0.591,
+   "activity_drop": 0.329,
+   "sustained_drop": 0.16,
+   "activity_surge": 0.0,
+   "cancellation_spike": 0.0,
+   "ticket_shift": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-3470 on 2026-10-28: declined share was 0.833 against a historical reference of 0.0734 (+1035.7%)."
+ },
+ {
+  "merchant_id": "MER-2729",
+  "date": "2026-11-02",
+  "anomaly_score": 0.8151959953770249,
+  "main_indicator": "no_recorded_activity",
+  "observed": 0.0,
+  "expected": 16.0,
+  "percent_deviation": -100.0,
+  "indicator_scores": {
+   "no_recorded_activity": 0.762,
+   "sustained_drop": 0.602,
+   "activity_drop": 0.582,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "ticket_shift": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-2729 on 2026-11-02: daily transaction count was 0 against a historical reference of 16 (-100.0%)."
+ },
+ {
+  "merchant_id": "MER-6060",
+  "date": "2026-11-03",
+  "anomaly_score": 0.7900264111922097,
+  "main_indicator": "sustained_drop",
+  "observed": 3.0,
+  "expected": 11.0,
+  "percent_deviation": -72.72727272727273,
+  "indicator_scores": {
+   "sustained_drop": 0.632,
+   "activity_drop": 0.483,
+   "ticket_shift": 0.149,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": true,
+  "text": "MER-6060 on 2026-11-03: daily transaction count was 3 against a historical reference of 11 (-72.7%). The merchant has little history, so a peer reference was used."
+ },
+ {
+  "merchant_id": "MER-1494",
+  "date": "2026-11-12",
+  "anomaly_score": 0.762958751808452,
+  "main_indicator": "rejection_spike",
+  "observed": 0.5,
+  "expected": 0.034371386311106436,
+  "percent_deviation": 1354.6983804328977,
+  "indicator_scores": {
+   "rejection_spike": 0.621,
+   "cancellation_spike": 0.32,
+   "activity_drop": 0.23,
+   "ticket_shift": 0.182,
+   "sustained_drop": 0.057,
+   "activity_surge": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-1494 on 2026-11-12: declined share was 0.5 against a historical reference of 0.0344 (+1354.7%)."
+ },
+ {
+  "merchant_id": "MER-2729",
+  "date": "2026-11-05",
+  "anomaly_score": 0.7556654839816377,
+  "main_indicator": "sustained_drop",
+  "observed": 12.0,
+  "expected": 16.0,
+  "percent_deviation": -25.0,
+  "indicator_scores": {
+   "sustained_drop": 0.756,
+   "rejection_spike": 0.609,
+   "activity_drop": 0.259,
+   "activity_surge": 0.0,
+   "cancellation_spike": 0.0,
+   "ticket_shift": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-2729 on 2026-11-05: daily transaction count was 12 against a historical reference of 16 (-25.0%)."
+ },
+ {
+  "merchant_id": "MER-7175",
+  "date": "2026-10-30",
+  "anomaly_score": 0.7503775090331632,
+  "main_indicator": "sustained_drop",
+  "observed": 24.0,
+  "expected": 19.0,
+  "percent_deviation": 26.31578947368421,
+  "indicator_scores": {
+   "sustained_drop": 0.75,
+   "activity_surge": 0.28,
+   "ticket_shift": 0.024,
+   "activity_drop": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-7175 on 2026-10-30: daily transaction count was 24 against a historical reference of 19 (+26.3%)."
+ },
+ {
+  "merchant_id": "MER-6060",
+  "date": "2026-11-05",
+  "anomaly_score": 0.6520985741081355,
+  "main_indicator": "sustained_drop",
+  "observed": 5.0,
+  "expected": 11.0,
+  "percent_deviation": -54.54545454545454,
+  "indicator_scores": {
+   "sustained_drop": 0.52,
+   "activity_drop": 0.412,
+   "rejection_spike": 0.269,
+   "ticket_shift": 0.188,
+   "activity_surge": 0.0,
+   "cancellation_spike": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": true,
+  "text": "MER-6060 on 2026-11-05: daily transaction count was 5 against a historical reference of 11 (-54.5%). The merchant has little history, so a peer reference was used."
+ },
+ {
+  "merchant_id": "MER-2729",
+  "date": "2026-11-06",
+  "anomaly_score": 0.6320087314907468,
+  "main_indicator": "sustained_drop",
+  "observed": 13.0,
+  "expected": 16.0,
+  "percent_deviation": -18.75,
+  "indicator_scores": {
+   "sustained_drop": 0.632,
+   "activity_drop": 0.207,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "ticket_shift": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-2729 on 2026-11-06: daily transaction count was 13 against a historical reference of 16 (-18.8%)."
+ },
+ {
+  "merchant_id": "MER-8410",
+  "date": "2026-10-30",
+  "anomaly_score": 0.6228003956051198,
+  "main_indicator": "sustained_drop",
+  "observed": 13.0,
+  "expected": 10.0,
+  "percent_deviation": 30.0,
+  "indicator_scores": {
+   "sustained_drop": 0.623,
+   "activity_surge": 0.186,
+   "activity_drop": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "ticket_shift": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-8410 on 2026-10-30: daily transaction count was 13 against a historical reference of 10 (+30.0%)."
+ },
+ {
+  "merchant_id": "MER-1247",
+  "date": "2026-10-28",
+  "anomaly_score": 0.6186770286213708,
+  "main_indicator": "ticket_shift",
+  "observed": 90594.36,
+  "expected": 29144.350000000002,
+  "percent_deviation": 210.84707670611968,
+  "indicator_scores": {
+   "ticket_shift": 0.577,
+   "sustained_drop": 0.484,
+   "activity_surge": 0.102,
+   "activity_drop": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-1247 on 2026-10-28: median transaction amount was 9.06e+04 against a historical reference of 2.91e+04 (+210.8%)."
+ },
+ {
+  "merchant_id": "MER-3964",
+  "date": "2026-11-05",
+  "anomaly_score": 0.6077422834107565,
+  "main_indicator": "rejection_spike",
+  "observed": 0.25,
+  "expected": 0.011062532940656067,
+  "percent_deviation": 2159.880276434898,
+  "indicator_scores": {
+   "rejection_spike": 0.608,
+   "sustained_drop": 0.188,
+   "activity_drop": -0.0,
+   "activity_surge": 0.0,
+   "cancellation_spike": 0.0,
+   "ticket_shift": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-3964 on 2026-11-05: declined share was 0.25 against a historical reference of 0.0111 (+2159.9%)."
+ },
+ {
+  "merchant_id": "MER-1247",
+  "date": "2026-10-27",
+  "anomaly_score": 0.6004751617870223,
+  "main_indicator": "ticket_shift",
+  "observed": 73491.69,
+  "expected": 28995.8925,
+  "percent_deviation": 153.45551960506128,
+  "indicator_scores": {
+   "ticket_shift": 0.6,
+   "sustained_drop": 0.574,
+   "activity_drop": 0.393,
+   "cancellation_spike": 0.325,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-1247 on 2026-10-27: median transaction amount was 7.35e+04 against a historical reference of 2.9e+04 (+153.5%)."
+ },
+ {
+  "merchant_id": "MER-9151",
+  "date": "2026-11-13",
+  "anomaly_score": 0.596407310874232,
+  "main_indicator": "sustained_drop",
+  "observed": 5.0,
+  "expected": 9.0,
+  "percent_deviation": -44.44444444444444,
+  "indicator_scores": {
+   "sustained_drop": 0.537,
+   "activity_drop": 0.259,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "ticket_shift": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-9151 on 2026-11-13: daily transaction count was 5 against a historical reference of 9 (-44.4%)."
+ },
+ {
+  "merchant_id": "MER-3223",
+  "date": "2026-10-26",
+  "anomaly_score": 0.5913542573827878,
+  "main_indicator": "cancellation_spike",
+  "observed": 0.3333333333333333,
+  "expected": 0.020509258701090206,
+  "percent_deviation": 1525.2822112757026,
+  "indicator_scores": {
+   "cancellation_spike": 0.591,
+   "sustained_drop": 0.161,
+   "activity_drop": -0.0,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "ticket_shift": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-3223 on 2026-10-26: cancelled share was 0.333 against a historical reference of 0.0205 (+1525.3%)."
+ },
+ {
+  "merchant_id": "MER-3964",
+  "date": "2026-10-25",
+  "anomaly_score": 0.5876139048356427,
+  "main_indicator": "sustained_drop",
+  "observed": 13.0,
+  "expected": 15.0,
+  "percent_deviation": -13.333333333333334,
+  "indicator_scores": {
+   "sustained_drop": 0.588,
+   "activity_drop": 0.148,
+   "ticket_shift": 0.084,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-3964 on 2026-10-25: daily transaction count was 13 against a historical reference of 15 (-13.3%)."
+ },
+ {
+  "merchant_id": "MER-7175",
+  "date": "2026-10-31",
+  "anomaly_score": 0.5744441444857057,
+  "main_indicator": "sustained_drop",
+  "observed": 23.0,
+  "expected": 19.0,
+  "percent_deviation": 21.052631578947366,
+  "indicator_scores": {
+   "sustained_drop": 0.574,
+   "activity_surge": 0.238,
+   "ticket_shift": 0.121,
+   "rejection_spike": 0.05,
+   "activity_drop": 0.0,
+   "cancellation_spike": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-7175 on 2026-10-31: daily transaction count was 23 against a historical reference of 19 (+21.1%)."
+ },
+ {
+  "merchant_id": "MER-1741",
+  "date": "2026-11-05",
+  "anomaly_score": 0.5687592682313364,
+  "main_indicator": "rejection_spike",
+  "observed": 0.3,
+  "expected": 0.034473901012121666,
+  "percent_deviation": 770.2235348837208,
+  "indicator_scores": {
+   "rejection_spike": 0.569,
+   "activity_surge": 0.133,
+   "sustained_drop": 0.1,
+   "ticket_shift": 0.018,
+   "activity_drop": 0.0,
+   "cancellation_spike": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-1741 on 2026-11-05: declined share was 0.3 against a historical reference of 0.0345 (+770.2%)."
+ },
+ {
+  "merchant_id": "MER-5940",
+  "date": "2026-11-10",
+  "anomaly_score": 0.5559642159784853,
+  "main_indicator": "activity_surge",
+  "observed": 24.0,
+  "expected": 11.5,
+  "percent_deviation": 108.69565217391303,
+  "indicator_scores": {
+   "activity_surge": 0.556,
+   "ticket_shift": 0.134,
+   "activity_drop": 0.0,
+   "sustained_drop": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-5940 on 2026-11-10: daily transaction count was 24 against a historical reference of 11.5 (+108.7%)."
+ },
+ {
+  "merchant_id": "MER-8904",
+  "date": "2026-11-05",
+  "anomaly_score": 0.5518482959253657,
+  "main_indicator": "rejection_spike",
+  "observed": 0.2857142857142857,
+  "expected": 0.02621631329474055,
+  "percent_deviation": 989.8339614045007,
+  "indicator_scores": {
+   "rejection_spike": 0.552,
+   "cancellation_spike": 0.292,
+   "activity_drop": 0.207,
+   "activity_surge": 0.0,
+   "sustained_drop": 0.0,
+   "ticket_shift": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-8904 on 2026-11-05: declined share was 0.286 against a historical reference of 0.0262 (+989.8%)."
+ },
+ {
+  "merchant_id": "MER-6434",
+  "date": "2026-11-11",
+  "anomaly_score": 0.5511714925167904,
+  "main_indicator": "sustained_drop",
+  "observed": 4.0,
+  "expected": 17.0,
+  "percent_deviation": -76.47058823529412,
+  "indicator_scores": {
+   "sustained_drop": 0.55,
+   "activity_drop": 0.531,
+   "ticket_shift": 0.287,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-6434 on 2026-11-11: daily transaction count was 4 against a historical reference of 17 (-76.5%)."
+ },
+ {
+  "merchant_id": "MER-1247",
+  "date": "2026-10-26",
+  "anomaly_score": 0.5482247877179999,
+  "main_indicator": "ticket_shift",
+  "observed": 222865.83500000002,
+  "expected": 28847.434999999998,
+  "percent_deviation": 672.5672490465791,
+  "indicator_scores": {
+   "ticket_shift": 0.548,
+   "sustained_drop": 0.497,
+   "activity_drop": 0.475,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-1247 on 2026-10-26: median transaction amount was 2.23e+05 against a historical reference of 2.88e+04 (+672.6%)."
+ },
+ {
+  "merchant_id": "MER-8657",
+  "date": "2026-10-30",
+  "anomaly_score": 0.5458418200711064,
+  "main_indicator": "cancellation_spike",
+  "observed": 0.13636363636363635,
+  "expected": 0.015033929987628135,
+  "percent_deviation": 807.0391871975858,
+  "indicator_scores": {
+   "cancellation_spike": 0.546,
+   "activity_surge": 0.186,
+   "ticket_shift": 0.111,
+   "sustained_drop": 0.039,
+   "activity_drop": 0.0,
+   "rejection_spike": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-8657 on 2026-10-30: cancelled share was 0.136 against a historical reference of 0.015 (+807.0%)."
+ },
+ {
+  "merchant_id": "MER-9151",
+  "date": "2026-11-12",
+  "anomaly_score": 0.5370029696061657,
+  "main_indicator": "sustained_drop",
+  "observed": 5.0,
+  "expected": 9.0,
+  "percent_deviation": -44.44444444444444,
+  "indicator_scores": {
+   "sustained_drop": 0.537,
+   "activity_drop": 0.259,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "ticket_shift": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-9151 on 2026-11-12: daily transaction count was 5 against a historical reference of 9 (-44.4%)."
+ },
+ {
+  "merchant_id": "MER-1000",
+  "date": "2026-10-27",
+  "anomaly_score": 0.5343244165203712,
+  "main_indicator": null,
+  "observed": 3.0,
+  "expected": 11.0,
+  "percent_deviation": -72.72727272727273,
+  "indicator_scores": {
+   "activity_drop": 0.483,
+   "sustained_drop": 0.405,
+   "rejection_spike": 0.274,
+   "activity_surge": 0.0,
+   "cancellation_spike": 0.0,
+   "ticket_shift": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-1000 on 2026-10-27: daily transaction count was 3 against a historical reference of 11 (-72.7%). No single indicator crossed its own threshold; the flag comes from the combined model pattern."
+ },
+ {
+  "merchant_id": "MER-9398",
+  "date": "2026-11-05",
+  "anomaly_score": 0.5322459916587744,
+  "main_indicator": "rejection_spike",
+  "observed": 0.375,
+  "expected": 0.02403712791035888,
+  "percent_deviation": 1460.0865519311585,
+  "indicator_scores": {
+   "rejection_spike": 0.532,
+   "activity_drop": 0.304,
+   "sustained_drop": 0.187,
+   "activity_surge": 0.0,
+   "cancellation_spike": 0.0,
+   "ticket_shift": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-9398 on 2026-11-05: declined share was 0.375 against a historical reference of 0.024 (+1460.1%)."
+ },
+ {
+  "merchant_id": "MER-6434",
+  "date": "2026-11-01",
+  "anomaly_score": 0.5312601952229685,
+  "main_indicator": "activity_drop",
+  "observed": 4.0,
+  "expected": 17.0,
+  "percent_deviation": -76.47058823529412,
+  "indicator_scores": {
+   "activity_drop": 0.531,
+   "sustained_drop": 0.385,
+   "ticket_shift": 0.215,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-6434 on 2026-11-01: daily transaction count was 4 against a historical reference of 17 (-76.5%)."
+ },
+ {
+  "merchant_id": "MER-4952",
+  "date": "2026-11-01",
+  "anomaly_score": 0.5312601952229685,
+  "main_indicator": "activity_drop",
+  "observed": 2.0,
+  "expected": 15.0,
+  "percent_deviation": -86.66666666666667,
+  "indicator_scores": {
+   "activity_drop": 0.531,
+   "sustained_drop": 0.481,
+   "ticket_shift": 0.049,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-4952 on 2026-11-01: daily transaction count was 2 against a historical reference of 15 (-86.7%)."
+ },
+ {
+  "merchant_id": "MER-4458",
+  "date": "2026-11-05",
+  "anomaly_score": 0.5300594021018283,
+  "main_indicator": "rejection_spike",
+  "observed": 0.5,
+  "expected": 0.03614033750631022,
+  "percent_deviation": 1283.4956574843784,
+  "indicator_scores": {
+   "rejection_spike": 0.53,
+   "sustained_drop": 0.362,
+   "activity_drop": 0.279,
+   "ticket_shift": 0.018,
+   "activity_surge": 0.0,
+   "cancellation_spike": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-4458 on 2026-11-05: declined share was 0.5 against a historical reference of 0.0361 (+1283.5%)."
+ },
+ {
+  "merchant_id": "MER-1000",
+  "date": "2026-11-07",
+  "anomaly_score": 0.5297625950850757,
+  "main_indicator": "activity_surge",
+  "observed": 22.0,
+  "expected": 11.0,
+  "percent_deviation": 100.0,
+  "indicator_scores": {
+   "activity_surge": 0.53,
+   "cancellation_spike": 0.149,
+   "rejection_spike": 0.109,
+   "sustained_drop": 0.0,
+   "activity_drop": 0.0,
+   "ticket_shift": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-1000 on 2026-11-07: daily transaction count was 22 against a historical reference of 11 (+100.0%)."
+ },
+ {
+  "merchant_id": "MER-9398",
+  "date": "2026-11-01",
+  "anomaly_score": 0.528727370368616,
+  "main_indicator": "rejection_spike",
+  "observed": 0.25,
+  "expected": 0.0193068974071208,
+  "percent_deviation": 1194.874027288272,
+  "indicator_scores": {
+   "rejection_spike": 0.529,
+   "activity_drop": 0.08,
+   "sustained_drop": 0.0,
+   "activity_surge": 0.0,
+   "cancellation_spike": 0.0,
+   "ticket_shift": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-9398 on 2026-11-01: declined share was 0.25 against a historical reference of 0.0193 (+1194.9%)."
+ },
+ {
+  "merchant_id": "MER-8163",
+  "date": "2026-11-05",
+  "anomaly_score": 0.5272834176245141,
+  "main_indicator": "rejection_spike",
+  "observed": 0.125,
+  "expected": 0.010319833322824549,
+  "percent_deviation": 1111.2598730013924,
+  "indicator_scores": {
+   "rejection_spike": 0.527,
+   "activity_surge": 0.502,
+   "cancellation_spike": 0.248,
+   "ticket_shift": 0.076,
+   "activity_drop": 0.0,
+   "sustained_drop": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-8163 on 2026-11-05: declined share was 0.125 against a historical reference of 0.0103 (+1111.3%)."
+ },
+ {
+  "merchant_id": "MER-5446",
+  "date": "2026-11-05",
+  "anomaly_score": 0.5249839535631969,
+  "main_indicator": "rejection_spike",
+  "observed": 0.2727272727272727,
+  "expected": 0.02351839070023646,
+  "percent_deviation": 1059.6340761722724,
+  "indicator_scores": {
+   "rejection_spike": 0.525,
+   "activity_drop": 0.246,
+   "sustained_drop": 0.218,
+   "ticket_shift": 0.115,
+   "activity_surge": 0.0,
+   "cancellation_spike": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-5446 on 2026-11-05: declined share was 0.273 against a historical reference of 0.0235 (+1059.6%)."
+ },
+ {
+  "merchant_id": "MER-3470",
+  "date": "2026-11-02",
+  "anomaly_score": 0.5247197279731931,
+  "main_indicator": "sustained_drop",
+  "observed": 15.0,
+  "expected": 10.0,
+  "percent_deviation": 50.0,
+  "indicator_scores": {
+   "sustained_drop": 0.525,
+   "activity_surge": 0.349,
+   "ticket_shift": 0.022,
+   "activity_drop": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-3470 on 2026-11-02: daily transaction count was 15 against a historical reference of 10 (+50.0%)."
+ },
+ {
+  "merchant_id": "MER-6060",
+  "date": "2026-11-04",
+  "anomaly_score": 0.5200754525329137,
+  "main_indicator": "sustained_drop",
+  "observed": 8.0,
+  "expected": 11.0,
+  "percent_deviation": -27.27272727272727,
+  "indicator_scores": {
+   "sustained_drop": 0.52,
+   "cancellation_spike": 0.307,
+   "activity_drop": 0.26,
+   "ticket_shift": 0.122,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": true,
+  "text": "MER-6060 on 2026-11-04: daily transaction count was 8 against a historical reference of 11 (-27.3%). The merchant has little history, so a peer reference was used."
+ },
+ {
+  "merchant_id": "MER-3964",
+  "date": "2026-11-06",
+  "anomaly_score": 0.5167166147364999,
+  "main_indicator": "activity_surge",
+  "observed": 30.0,
+  "expected": 16.0,
+  "percent_deviation": 87.5,
+  "indicator_scores": {
+   "activity_surge": 0.517,
+   "activity_drop": 0.0,
+   "sustained_drop": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "ticket_shift": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-3964 on 2026-11-06: daily transaction count was 30 against a historical reference of 16 (+87.5%)."
+ },
+ {
+  "merchant_id": "MER-3470",
+  "date": "2026-11-03",
+  "anomaly_score": 0.5132286502715862,
+  "main_indicator": "sustained_drop",
+  "observed": 10.0,
+  "expected": 10.0,
+  "percent_deviation": 0.0,
+  "indicator_scores": {
+   "sustained_drop": 0.513,
+   "cancellation_spike": 0.313,
+   "ticket_shift": 0.078,
+   "activity_surge": 0.0,
+   "activity_drop": -0.0,
+   "rejection_spike": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-3470 on 2026-11-03: daily transaction count was 10 against a historical reference of 10 (+0.0%)."
+ },
+ {
+  "merchant_id": "MER-8657",
+  "date": "2026-11-11",
+  "anomaly_score": 0.5117592390792324,
+  "main_indicator": "ticket_shift",
+  "observed": 89943.605,
+  "expected": 34049.1,
+  "percent_deviation": 164.15853869852654,
+  "indicator_scores": {
+   "ticket_shift": 0.512,
+   "activity_drop": 0.304,
+   "sustained_drop": 0.089,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-8657 on 2026-11-11: median transaction amount was 8.99e+04 against a historical reference of 3.4e+04 (+164.2%)."
+ },
+ {
+  "merchant_id": "MER-3964",
+  "date": "2026-11-01",
+  "anomaly_score": 0.5112884254937441,
+  "main_indicator": "activity_drop",
+  "observed": 4.0,
+  "expected": 16.0,
+  "percent_deviation": -75.0,
+  "indicator_scores": {
+   "activity_drop": 0.511,
+   "sustained_drop": 0.188,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "ticket_shift": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-3964 on 2026-11-01: daily transaction count was 4 against a historical reference of 16 (-75.0%)."
+ },
+ {
+  "merchant_id": "MER-1247",
+  "date": "2026-11-01",
+  "anomaly_score": 0.5083726101221815,
+  "main_indicator": "activity_drop",
+  "observed": 1.0,
+  "expected": 9.0,
+  "percent_deviation": -88.88888888888889,
+  "indicator_scores": {
+   "activity_drop": 0.508,
+   "sustained_drop": 0.311,
+   "activity_surge": 0.0,
+   "rejection_spike": 0.0,
+   "cancellation_spike": 0.0,
+   "ticket_shift": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-1247 on 2026-11-01: daily transaction count was 1 against a historical reference of 9 (-88.9%)."
+ },
+ {
+  "merchant_id": "MER-2976",
+  "date": "2026-11-05",
+  "anomaly_score": 0.5010945259068409,
+  "main_indicator": "rejection_spike",
+  "observed": 0.2727272727272727,
+  "expected": 0.02765562028396129,
+  "percent_deviation": 886.1549657066967,
+  "indicator_scores": {
+   "rejection_spike": 0.501,
+   "sustained_drop": 0.083,
+   "ticket_shift": 0.04,
+   "activity_surge": 0.0,
+   "activity_drop": -0.0,
+   "cancellation_spike": 0.0,
+   "no_recorded_activity": 0.0
+  },
+  "used_peer_reference": false,
+  "text": "MER-2976 on 2026-11-05: declined share was 0.273 against a historical reference of 0.0277 (+886.2%)."
+ }
+]
