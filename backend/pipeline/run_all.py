@@ -8,11 +8,16 @@ from typing import Any, Dict
 from app.config import get_settings
 from app.db import get_raw_connection, init_db
 from pipeline.cleaning_stats import compute_cleaning_log
+from pipeline.cluster import cluster_anomalies
 from pipeline.enrich import enrich_anomalies
 from pipeline.health import compute_health
 from pipeline.holiday_calendar import populate_holiday_calendar
 from pipeline.holiday_effect import compute_holiday_effect
-from pipeline.incidents import build_incidents
+from pipeline.incidents import (
+    build_incidents,
+    capture_status_events_from_path,
+    restore_status_events,
+)
 from pipeline.load_db import load_all, verify
 from pipeline.load_reports import load_eval_reports
 from pipeline.predictions import generate_predictions
@@ -101,6 +106,11 @@ def main() -> None:
     conn = None
     try:
         t0 = time.perf_counter()
+        status_event_snapshot = capture_status_events_from_path(args.db)
+        if status_event_snapshot and (args.skip_engine or not load_anomalies):
+            raise ValueError(
+                "A clean pipeline rebuild with status_events requires loading anomalies and running the engine."
+            )
         logger.info("Step 1: init_db (reset=True)...")
         init_db(db_path=args.db, reset=True)
         logger.info("Step 1 completed in %.2fs.", time.perf_counter() - t0)
@@ -164,9 +174,35 @@ def main() -> None:
             }
             logger.info("Step 3b completed in %.2fs (%s).", time.perf_counter() - t_he, he_res)
 
+            t_cluster = time.perf_counter()
+            logger.info("Step 3c: cluster_anomalies...")
+            cluster_res = cluster_anomalies(conn)
+            report["anomaly_clusters"] = {
+                "read": cluster_res["anomalies"],
+                "inserted": len(cluster_res["clusters"]),
+                "skipped": 0,
+            }
+            logger.info(
+                "Step 3c completed in %.2fs (clusters=%d, silhouette=%s, ARI=%s, low_quality=%s).",
+                time.perf_counter() - t_cluster,
+                len(cluster_res["clusters"]),
+                cluster_res["silhouette"],
+                cluster_res["ari"],
+                cluster_res["low_quality"],
+            )
+
             t3 = time.perf_counter()
             logger.info("Step 4: build_incidents...")
             inc_res = build_incidents(conn)
+            status_event_restore = restore_status_events(
+                conn, status_event_snapshot
+            )
+            if status_event_snapshot:
+                report["status_events"] = {
+                    "read": len(status_event_snapshot),
+                    "inserted": status_event_restore["restored"],
+                    "skipped": status_event_restore["unmatched"],
+                }
             report["incidents"] = {
                 "read": enrich_res.get("enriched", 0),
                 "inserted": inc_res.get("incidents", 0),

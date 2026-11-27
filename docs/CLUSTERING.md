@@ -1,8 +1,26 @@
-# Clustering (exploration only)
+# Clustering
 
 The model that makes predictions does **not** use clusters. Clustering was used to look at the data.
 Input: each signal divided by its normal limit, then log(1 + value). Reproduce: `python -m pipeline.clustering`.
 Picture: notebook 03, section 6.
+
+## Production anomaly clusters
+
+The database pipeline also clusters persisted anomaly rows after enrichment and holiday-effect
+calculation, before incidents are prioritized. Run the step through `python -m pipeline.run_all`.
+
+The production step standardizes numeric anomaly/context features, one-hot encodes the available
+categorical features, and selects K-means `k` by silhouette over valid values from 2 through 6.
+The primary seed is fixed; ARI compares a second seed as a stability check. Cluster names are
+derived from the largest centroid-vs-global-mean feature differences.
+
+Assignments and metadata are stored in `anomalies.cluster_id` and `anomaly_clusters`. The JSON
+metadata stores silhouette, ARI, low-quality status, defining features, member/outlier anomaly
+IDs, and recurrence weeks. Clusters with fewer than three members are marked as small; distance
+outliers remain assigned but are explicitly listed. `holiday_lift` compares each cluster's
+`holiday_related` share with the overall share and is `null` when the overall share is zero.
+The API exposes `GET /api/clusters`, `GET /api/clusters/{id}`, and the cluster summary in
+`GET /api/anomalies/{id}`.
 
 ## 1. DBSCAN on all 1,890 merchant-days
 DBSCAN groups crowded points. Days outside every group are "noise"; we checked whether noise = anomaly.

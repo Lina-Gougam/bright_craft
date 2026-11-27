@@ -1,0 +1,661 @@
+/* ===== Sign-in page (all classes start with au-) ===== */
+.au {
+    --mx: 0;
+    --my: 0;
+    position: relative;
+    isolation: isolate;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-content: center;
+    justify-items: center;
+    padding: 70px 20px 24px;
+    overflow: hidden
+}
+
+/* ---------- moving background ---------- */
+.au-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background: linear-gradient(135deg, #fff7f7, #fdecee 50%, #fff)
+}
+
+.au-shapes {
+    position: absolute;
+    inset: -60px;
+    transform: translate(calc(var(--mx) * -50px), calc(var(--my) * -50px));
+    transition: transform .8s cubic-bezier(.2, .7, .2, 1)
+}
+
+.au-blob {
+    position: absolute;
+    display: block;
+    opacity: .75;
+    will-change: transform;
+    animation: au-drift 22s ease-in-out infinite alternate
+}
+
+.au-blob.b1 {
+    width: 56vmax;
+    height: 48vmax;
+    top: -8vmax;
+    left: -8vmax;
+    background: radial-gradient(closest-side, #e8283c 20%, #e8283c00)
+}
+
+.au-blob.b2 {
+    width: 52vmax;
+    height: 54vmax;
+    bottom: -14vmax;
+    right: -6vmax;
+    background: radial-gradient(closest-side, #b50f23 20%, #b50f2300);
+    animation-duration: 27s;
+    animation-delay: -9s
+}
+
+.au-blob.b3 {
+    width: 36vmax;
+    height: 32vmax;
+    top: 4vmax;
+    right: 12vmax;
+    background: radial-gradient(closest-side, #ff8a96 20%, #ff8a9600);
+    animation-duration: 18s;
+    animation-delay: -4s
+}
+
+.au-blob.b4 {
+    width: 34vmax;
+    height: 36vmax;
+    bottom: -4vmax;
+    left: 16vmax;
+    background: radial-gradient(closest-side, #ffb3bb 20%, #ffb3bb00);
+    animation-duration: 24s;
+    animation-delay: -15s
+}
+
+.au-blob.b5 {
+    width: 28vmax;
+    height: 28vmax;
+    top: 38%;
+    left: 42%;
+    background: radial-gradient(closest-side, #ff7b88 20%, #ff7b8800);
+    animation-duration: 15s
+}
+
+@keyframes au-drift {
+    0% {
+        transform: translate(0, 0) rotate(0) scale(1)
+    }
+
+    33% {
+        transform: translate(12vmax, 6vmax) rotate(70deg) scale(1.15)
+    }
+
+    66% {
+        transform: translate(-5vmax, 12vmax) rotate(150deg) scale(.88)
+    }
+
+    100% {
+        transform: translate(9vmax, -8vmax) rotate(230deg) scale(1.08)
+    }
+}
+
+.au-grid {
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(rgba(143, 12, 28, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(143, 12, 28, .07) 1px, transparent 1px);
+    background-size: 46px 46px;
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
+    mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%)
+}
+
+.au-wave {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100px
+}
+
+.au-wave path {
+    fill: none;
+    stroke: rgba(255, 255, 255, .85);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-dasharray: 45 55;
+    animation: au-flow 7s linear infinite
+}
+
+@keyframes au-flow {
+    from {
+        stroke-dashoffset: 100
+    }
+
+    to {
+        stroke-dashoffset: 0
+    }
+}
+
+/* ---------- top buttons ---------- */
+.au-tools {
+    position: absolute;
+    top: 20px;
+    inset-inline-end: 22px;
+    display: flex;
+    gap: 8px
+}
+
+.au-tools button {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, .8);
+    background: rgba(255, 255, 255, .7);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 6px 18px rgba(143, 12, 28, .14);
+    cursor: pointer;
+    transition: transform .2s
+}
+
+.au-tools button:hover {
+    transform: translateY(-2px)
+}
+
+.au-tools .au-lang {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700
+}
+
+/* ---------- layout: two equal halves, sculpture and form ---------- */
+.au-layout {
+    width: min(1100px, 100%);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px;
+    align-items: stretch
+}
+
+.au-stage {
+    position: relative;
+    min-height: 560px;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    transition: opacity .7s
+}
+
+.au-stage.grab {
+    cursor: grabbing
+}
+
+.au-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none
+}
+
+.au-tip {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 6px;
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--mu);
+    text-align: center
+}
+
+.au.done .au-stage {
+    opacity: 0;
+    transition-delay: .35s
+}
+
+/* ---------- card ---------- */
+.au-card {
+    align-self: center;
+    justify-self: center;
+    width: 100%;
+    max-width: 450px;
+    padding: 36px 42px 28px;
+    border-radius: 32px;
+    background: rgba(255, 255, 255, .58);
+    border: 1px solid rgba(255, 255, 255, .85);
+    box-shadow: 0 40px 90px -20px rgba(120, 8, 24, .35), inset 0 0 0 1px rgba(220, 19, 40, .06);
+    backdrop-filter: blur(26px) saturate(1.4);
+    animation: au-rise .9s cubic-bezier(.2, .8, .2, 1) both;
+    transition: transform .7s, opacity .7s
+}
+
+.au.done .au-card {
+    transform: scale(1.04);
+    opacity: 0;
+    transition-delay: .25s;
+    animation: none
+}
+
+@keyframes au-rise {
+    from {
+        opacity: 0;
+        transform: translateY(34px) scale(.97)
+    }
+}
+
+/* logo */
+.au-id {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 22px;
+    text-align: center
+}
+
+.au-id b {
+    display: block;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 4px;
+    line-height: 1.2;
+    color: var(--tx)
+}
+
+.au-id small {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--red)
+}
+
+.au-mark {
+    width: 62px;
+    height: 62px;
+    flex: none;
+    filter: drop-shadow(0 12px 18px rgba(220, 19, 40, .35))
+}
+
+.au-mark rect {
+    fill: #dc1328
+}
+
+.au-mark path {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 4.5;
+    stroke-linecap: round;
+    stroke-linejoin: round
+}
+
+/* form */
+.au-form {
+    width: 100%;
+    display: flex;
+    flex-direction: column
+}
+
+.au-form.shake {
+    animation: au-shake .45s
+}
+
+@keyframes au-shake {
+
+    20%,
+    60% {
+        transform: translateX(-8px)
+    }
+
+    40%,
+    80% {
+        transform: translateX(8px)
+    }
+}
+
+.au-form h2 {
+    margin: 0;
+    text-align: center;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--tx)
+}
+
+.au-mu {
+    margin: 6px 0 24px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--mu)
+}
+
+.au-form>label {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 7px
+}
+
+.au-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 52px;
+    margin-bottom: 18px;
+    padding-inline: 15px 8px;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, .85);
+    border: 1.5px solid rgba(220, 19, 40, .16);
+    color: var(--mu);
+    transition: border-color .2s, box-shadow .2s, transform .2s
+}
+
+.au-field:focus-within {
+    border-color: var(--red);
+    box-shadow: 0 0 0 4px rgba(220, 19, 40, .12), 0 10px 24px -10px rgba(220, 19, 40, .4);
+    color: var(--red);
+    transform: translateY(-1px)
+}
+
+.au-field.bad {
+    border-color: var(--red);
+    background: #fff1f2
+}
+
+.au-field svg {
+    flex: none
+}
+
+.au-field input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font-size: 15px;
+    color: var(--tx)
+}
+
+[dir=rtl] .au-field input {
+    text-align: right
+}
+
+.au-field input::placeholder {
+    color: #b5a3a6
+}
+
+.au-field button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--mu);
+    cursor: pointer
+}
+
+.au-field button:hover {
+    background: rgba(220, 19, 40, .08);
+    color: var(--red)
+}
+
+.au-check {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    cursor: pointer
+}
+
+.au-check input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--red)
+}
+
+.au-check span {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--mu)
+}
+
+.au-error {
+    min-height: 20px;
+    margin: 10px 0 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--red)
+}
+
+.au-submit {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    height: 54px;
+    border: 0;
+    border-radius: 15px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(100deg, #f0263d, #dc1328 45%, #99091c);
+    box-shadow: 0 14px 28px -10px rgba(220, 19, 40, .7);
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s
+}
+
+/* light sweeping over the button */
+.au-submit::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 60px;
+    left: -90px;
+    transform: skewX(-20deg);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .4), transparent);
+    animation: au-shine 4s ease-in-out infinite
+}
+
+@keyframes au-shine {
+    60% {
+        left: -90px
+    }
+
+    100% {
+        left: 115%
+    }
+}
+
+.au-submit.idle:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 20px 34px -10px rgba(220, 19, 40, .75)
+}
+
+.au-submit:disabled {
+    cursor: default
+}
+
+.au-submit.ok {
+    background: linear-gradient(100deg, #1fa866, #12824b);
+    box-shadow: 0 14px 28px -10px rgba(18, 130, 75, .7)
+}
+
+.au-arrow {
+    transition: transform .2s
+}
+
+.au-submit:hover .au-arrow {
+    transform: translateX(5px)
+}
+
+[dir=rtl] .au-arrow {
+    display: inline-block;
+    scale: -1 1
+}
+
+[dir=rtl] .au-submit:hover .au-arrow {
+    transform: translateX(-5px)
+}
+
+.au-spin {
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    border: 2.5px solid rgba(255, 255, 255, .35);
+    border-top-color: #fff;
+    animation: au-turn .8s linear infinite
+}
+
+@keyframes au-turn {
+    to {
+        transform: rotate(360deg)
+    }
+}
+
+.au-demo {
+    align-self: center;
+    margin-top: 16px;
+    padding: 8px 16px;
+    border-radius: 99px;
+    border: 1px dashed rgba(220, 19, 40, .4);
+    background: transparent;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--red);
+    cursor: pointer
+}
+
+.au-demo:hover {
+    background: rgba(220, 19, 40, .07)
+}
+
+.au-secure {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    margin: 24px 0 0;
+    font-size: 12px;
+    color: var(--mu)
+}
+
+.au-secure svg {
+    width: 14px;
+    height: 14px;
+    flex: none
+}
+
+.au button:focus-visible {
+    outline: 3px solid rgba(220, 19, 40, .45);
+    outline-offset: 2px
+}
+
+/* ---------- dark ---------- */
+[data-theme=dark] .au-bg {
+    background: linear-gradient(135deg, #14080a, #1f0b0f 55%, #100607)
+}
+
+[data-theme=dark] .au-blob {
+    opacity: .45
+}
+
+[data-theme=dark] .au-blob.b3 {
+    background: radial-gradient(closest-side, #a31527 20%, #a3152700)
+}
+
+[data-theme=dark] .au-blob.b4 {
+    background: radial-gradient(closest-side, #6e0714 20%, #6e071400)
+}
+
+[data-theme=dark] .au-blob.b5 {
+    background: radial-gradient(closest-side, #ff4d5e 20%, #ff4d5e00);
+    opacity: .25
+}
+
+[data-theme=dark] .au-grid {
+    background-image: linear-gradient(rgba(255, 150, 160, .08) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 150, 160, .08) 1px, transparent 1px)
+}
+
+[data-theme=dark] .au-wave path {
+    stroke: rgba(255, 90, 105, .45)
+}
+
+[data-theme=dark] .au-card {
+    background: rgba(34, 17, 21, .62);
+    border-color: rgba(255, 130, 142, .18);
+    box-shadow: 0 40px 90px -20px rgba(0, 0, 0, .75)
+}
+
+[data-theme=dark] .au-tools button:not(.au-lang) {
+    background: rgba(40, 20, 24, .75);
+    border-color: rgba(255, 130, 142, .2)
+}
+
+[data-theme=dark] .au-id small {
+    color: #ff7b87
+}
+
+[data-theme=dark] .au-field {
+    background: rgba(18, 8, 10, .6);
+    border-color: rgba(255, 130, 142, .2)
+}
+
+[data-theme=dark] .au-field.bad {
+    background: rgba(120, 10, 28, .35)
+}
+
+[data-theme=dark] .au-field:focus-within,
+[data-theme=dark] .au-field.bad {
+    border-color: #ff4d5e
+}
+
+[data-theme=dark] .au-error,
+[data-theme=dark] .au-demo {
+    color: #ff7b87
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 900px) {
+    .au-layout {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 450px;
+        gap: 22px
+    }
+
+    .au-stage {
+        min-height: 340px
+    }
+
+    .au-tip {
+        display: none
+    }
+}
+
+@media (max-width: 480px) {
+    .au-card {
+        padding: 28px 20px 22px
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .au *,
+    .au *::after {
+        animation: none !important;
+        transition: none !important
+    }
+
+    .au-submit::after {
+        display: none
+    }
+}

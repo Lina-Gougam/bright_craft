@@ -1,0 +1,416 @@
+/* ===== Incident detail page ===== */
+.idpage .card h3 {
+    margin: 0 0 8px
+}
+
+.idh h2 {
+    font-size: 22px
+}
+
+.idh p {
+    margin: 0;
+    color: var(--mu)
+}
+
+.idh .lb {
+    display: inline-block;
+    background: transparent
+}
+
+.idh .mb {
+    flex: none
+}
+
+.idtop {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px
+}
+
+.idscore {
+    display: flex;
+    align-items: center;
+    gap: 16px
+}
+
+.idscore .pbar {
+    display: block;
+    width: 198px;
+    height: 9px;
+    margin: 0
+}
+
+.idscore .pbar i,
+.why .pbar i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--red)
+}
+
+.steps {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap
+}
+
+.step {
+    border: 1px solid var(--bd);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--mu)
+}
+
+.step.on {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(220, 19, 40, .35)
+}
+
+.idact {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+    flex-wrap: wrap
+}
+
+.idact input {
+    flex: 1;
+    min-width: 200px;
+    background: #fff;
+    border: 1px solid var(--bd);
+    border-radius: 999px;
+    padding: 11px 16px;
+    font-size: 14px
+}
+
+.idact button:disabled,
+.md-ft .ask:disabled {
+    opacity: .55;
+    cursor: default
+}
+
+.idtext {
+    margin: 0;
+    line-height: 1.8
+}
+
+.idg {
+    display: grid;
+    gap: 16px
+}
+
+.idg.two {
+    grid-template-columns: 1fr 1fr
+}
+
+.idg.three {
+    grid-template-columns: repeat(3, 1fr)
+}
+
+.idg>section {
+    min-width: 0
+}
+
+.idtbl th,
+.idtbl td {
+    padding-top: 10px;
+    padding-bottom: 10px
+}
+
+.idtbl td:first-child {
+    font-weight: 400
+}
+
+.idtbl tbody tr {
+    border-bottom: 1px solid var(--bd)
+}
+
+.chg {
+    color: var(--red)
+}
+
+.idins {
+    margin: 16px 0 0;
+    padding-inline-start: 40px;
+    font-size: 15px;
+    line-height: 1.6
+}
+
+.why {
+    display: grid;
+    grid-template-columns: minmax(130px, 1fr) minmax(80px, 1.1fr) 44px;
+    align-items: center;
+    gap: 14px;
+    font-size: 14px;
+    margin-top: 14px
+}
+
+.why .pbar {
+    display: block;
+    height: 12px;
+    margin: 0
+}
+
+.why b {
+    text-align: end
+}
+
+.idmoney {
+    display: block;
+    font-size: 36px;
+    font-weight: 800
+}
+
+.idnote {
+    border: 1px solid #ef8f97;
+    background: rgba(220, 19, 40, .12);
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-size: 14px;
+    line-height: 1.5
+}
+
+.idshared {
+    margin-top: 16px
+}
+
+.todo {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin-top: 16px;
+    font-size: 15px;
+    cursor: pointer
+}
+
+.todo input {
+    flex: none;
+    accent-color: var(--red)
+}
+
+.simc {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    border: 1px solid var(--bd);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, .75);
+    padding: 16px 18px
+}
+
+.simc h4 {
+    margin: 14px 0 16px;
+    font-size: 15px
+}
+
+.simc small {
+    font-size: 13px;
+    color: var(--mu);
+    line-height: 1.5
+}
+
+a.simc:hover {
+    box-shadow: 0 8px 24px rgba(190, 60, 70, .14)
+}
+
+.evid summary {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 18px
+}
+
+.evid .tbl {
+    margin-top: 6px
+}
+
+.evid .tbl td {
+    padding-top: 11px;
+    padding-bottom: 11px
+}
+
+.evid .tbl td:first-child {
+    width: 62%;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--mu)
+}
+
+.evid .tbl tr:first-child td {
+    border-top: 0
+}
+
+.evid .tbl tr:last-child td {
+    border-bottom: 1px solid var(--bd)
+}
+
+.evid p {
+    margin-bottom: 0;
+    font-size: 13px
+}
+
+.idbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 16px
+}
+
+/* members table, inside the incident card on the Incidents list */
+.irow.open {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    border-color: var(--c)
+}
+
+.irow .mem,
+[data-theme=dark] .irow .mem {
+    flex-basis: 100%;
+    min-width: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    padding: 0;
+    padding-inline-start: 72px;
+    cursor: default
+}
+
+.memt td:first-child {
+    font-weight: 400
+}
+
+.memt tbody tr:last-child {
+    border-bottom: 1px solid var(--bd)
+}
+
+@media(max-width:1100px) {
+
+    .irow .mem {
+        padding-inline-start: 0
+    }
+}
+
+/* each members row opens the incident page */
+.nohv tbody tr.go {
+    cursor: pointer
+}
+
+.nohv tbody tr.go:hover {
+    background: rgba(220, 19, 40, .06)
+}
+
+/* ===== Draft message window ===== */
+.md-back {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: rgba(60, 25, 30, .35);
+    backdrop-filter: blur(5px)
+}
+
+.md {
+    width: min(680px, 100%);
+    max-height: calc(100vh - 32px);
+    overflow: auto;
+    background: rgba(255, 249, 249, .97);
+    border: 1px solid var(--bd);
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(90, 20, 30, .3)
+}
+
+.md-hd {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px
+}
+
+.md-hd h2 {
+    margin: 0;
+    font-size: 22px
+}
+
+.md-hd .round {
+    width: 42px;
+    height: 42px
+}
+
+.md-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px
+}
+
+.md-tabs .seg button {
+    font-weight: 600
+}
+
+.md textarea {
+    width: 100%;
+    height: 287px;
+    resize: vertical;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--tx);
+    background: #fff;
+    border: 1px solid var(--bd);
+    border-radius: 18px;
+    padding: 10px 14px
+}
+
+.md-ft {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px
+}
+
+.md-note {
+    font-size: 13px;
+    color: var(--mu)
+}
+
+.md-note.bad {
+    color: var(--red)
+}
+
+@media(max-width:1100px) {
+
+    .idg.two,
+    .idg.three {
+        grid-template-columns: 1fr
+    }
+}
+
+/* dark */
+[data-theme=dark] .idact input,
+[data-theme=dark] .md textarea,
+[data-theme=dark] .simc {
+    background: #241316
+}
+
+[data-theme=dark] .idh .lb {
+    background: transparent
+}
+
+[data-theme=dark] .md {
+    background: #1e1012
+}
+
+[data-theme=dark] .idscore .pbar,
+[data-theme=dark] .why .pbar {
+    background: #3a2a2d
+}

@@ -1,0 +1,165 @@
+/* ===== Evaluation ===== */
+.evalp h3 {
+    margin: 0 0 6px;
+    font-size: 18px
+}
+
+/* four metric cards: no sparkline, the small text under the number is plain */
+.evk .kpi {
+    padding-bottom: 20px
+}
+
+.evk .kpi b {
+    font-size: 32px
+}
+
+.page .evk .kpi span {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--tx)
+}
+
+.evgrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px
+}
+
+/* label / value tables: the label is a small grey caption, the value is bold */
+.evt {
+    margin-top: 4px
+}
+
+.evt tbody tr {
+    cursor: default
+}
+
+.evt tbody tr:hover {
+    background: none
+}
+
+.evt td {
+    padding: 12px 12px;
+    font-weight: 700
+}
+
+.evt td:first-child {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--mu)
+}
+
+.evt tbody tr:last-child td {
+    border-bottom: 1px solid var(--bd)
+}
+
+/* chosen vs rejected: normal-case row names, equal model columns */
+.evm {
+    table-layout: fixed;
+    margin-top: 10px
+}
+
+.evm th:first-child {
+    width: 25%
+}
+
+.evm td {
+    font-weight: 400
+}
+
+.evm td:first-child {
+    font-size: 14px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--tx)
+}
+
+.evnote {
+    margin: 14px 0 0;
+    padding: 12px 16px;
+    border: 1px solid #f2a2a9;
+    border-radius: 14px;
+    background: rgba(249, 195, 200, .55);
+    font-size: 14px
+}
+
+/* precision-recall chart */
+.evpr {
+    width: 100%;
+    display: block;
+    direction: ltr;
+    margin-top: 4px
+}
+
+.ev-area {
+    fill: rgba(255, 90, 100, .24)
+}
+
+.ev-line {
+    fill: none;
+    stroke: #e11d2e;
+    stroke-width: 3;
+    stroke-linejoin: round;
+    stroke-linecap: round
+}
+
+.ev-alt {
+    fill: none;
+    stroke: #6e5f62;
+    stroke-width: 2.5;
+    stroke-dasharray: 6 5;
+    stroke-linejoin: round
+}
+
+.ev-axis {
+    stroke: #cfa3a7;
+    stroke-width: 1.5
+}
+
+.ev-ax {
+    fill: var(--tx);
+    font-size: 13px
+}
+
+/* blind spots list */
+.evbl {
+    margin: 12px 0 0;
+    padding-inline-start: 24px;
+    display: grid;
+    gap: 8px;
+    font-size: 15px;
+    text-align: start;
+    list-style: disc
+}
+
+@media(max-width:1100px) {
+    .evgrid {
+        grid-template-columns: minmax(0, 1fr)
+    }
+}
+
+@media(max-width:900px) {
+    .evk {
+        grid-template-columns: repeat(2, 1fr)
+    }
+}
+
+/* dark */
+[data-theme=dark] .evnote {
+    background: rgba(220, 19, 40, .2);
+    border-color: #b83a45
+}
+
+[data-theme=dark] .ev-alt {
+    stroke: #b39ca0
+}
+
+[data-theme=dark] .ev-axis {
+    stroke: #5a3339
+}
+
+[data-theme=dark] .ev-area {
+    fill: rgba(255, 90, 100, .2)
+}

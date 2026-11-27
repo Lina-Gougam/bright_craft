@@ -230,6 +230,15 @@ def incidents_as_of(
 
     status_cfg = _load_config_json(session, "status_rules")
     weights_cfg = _load_config_json(session, "priority_weights")
+    weights_cfg["cluster_actionability"] = _load_config_json(
+        session, "cluster_actionability"
+    )
+    cluster_recurrence_weeks = {
+        int(row[0]): int(json.loads(row[1]).get("recurrence_weeks", 0))
+        for row in session.execute(
+            text("SELECT id, stats_json FROM anomaly_clusters")
+        ).fetchall()
+    }
 
     drafts: List[Dict[str, Any]] = []
     for r in inc_rows:
@@ -276,6 +285,11 @@ def incidents_as_of(
                 "who_acts": str(r[5]) if r[5] is not None else None,
                 "first_actions": json.loads(r[6]) if r[6] else [],
                 "cluster_id": int(r[7]) if r[7] is not None else None,
+                "cluster_recurrence_weeks": cluster_recurrence_weeks.get(
+                    int(r[7]), 0
+                )
+                if r[7] is not None
+                else 0,
                 "holiday_related": bool(r[8]),
                 "member_count": len(mems),
                 "max_score": max(m["score"] for m in mems),

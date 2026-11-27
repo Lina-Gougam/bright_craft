@@ -8,6 +8,7 @@ from app.api.merchants import router as merchants_router
 from app.api.transactions import router as transactions_router
 from app.api.anomalies import router as anomalies_router
 from app.api.incidents import router as incidents_router
+from app.api.clusters import router as clusters_router
 from app.api.summary import router as summary_router
 from app.api.export import router as export_router
 from app.api.forecast import router as forecast_router
@@ -41,6 +42,7 @@ app.include_router(merchants_router, prefix=settings.api_prefix, tags=["Merchant
 app.include_router(transactions_router, prefix=settings.api_prefix, tags=["Transactions"])
 app.include_router(anomalies_router, prefix=settings.api_prefix, tags=["Anomalies"])
 app.include_router(incidents_router, prefix=settings.api_prefix, tags=["Incidents"])
+app.include_router(clusters_router, prefix=settings.api_prefix, tags=["Clusters"])
 app.include_router(summary_router, prefix=settings.api_prefix, tags=["Summary"])
 app.include_router(export_router, prefix=settings.api_prefix, tags=["Export"])
 app.include_router(forecast_router, prefix=settings.api_prefix, tags=["Forecast"])

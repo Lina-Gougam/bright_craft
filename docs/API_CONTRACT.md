@@ -454,9 +454,56 @@ Returns weekday-matched holiday effect summary (`holiday_data` or `weekend_proxy
 
 ### `GET /api/anomalies/{id}`
 Returns full anomaly detail, context, factor attribution, and playbook guidance. Public ID format: `a_0001`. Note: `factors` items from the AI export use the shape `{label, text, observed, expected, times_normal_limit}` and are passed through unchanged.
+`cluster` is `null` when no assignment exists; otherwise it contains `id`, `name`, `size`, `share`, `holiday_lift`, `silhouette`, `ari`, `low_quality`, `small_cluster`, and `is_outlier`.
 
 ### `GET /api/anomalies/{id}/evidence`
 Returns aggregate evidence drawer metrics (observed vs baseline windows, counts, amounts, rates, channel breakdown, and category peer comparison).
+
+### `GET /api/clusters`
+Returns the persisted anomaly-cluster summaries.
+
+**Example Response (`200 OK`):**
+```json
+{
+  "items": [
+    {
+      "id": 1,
+      "name": "High amount impact, surge pattern",
+      "size": 8,
+      "share": 0.1818,
+      "holiday_lift": 1.5,
+      "silhouette": 0.42,
+      "ari": 0.91,
+      "low_quality": false,
+      "small_cluster": false
+    }
+  ],
+  "total": 1
+}
+```
+
+`holiday_lift` is `null` when the overall holiday-related anomaly share is zero. `low_quality` is true when silhouette is below `0.25`, stability ARI is below `0.5`, or either metric is unavailable. `small_cluster` is true for fewer than 3 members.
+
+### `GET /api/clusters/{id}`
+Returns one cluster with its defining standardized feature means and member anomaly IDs. Public anomaly IDs use the `a_0001` format.
+
+**Additional fields:**
+```json
+{
+  "defining_features": [
+    {
+      "feature": "impact_dzd",
+      "cluster_mean": 1.2,
+      "global_mean": 0.0,
+      "difference": 1.2
+    }
+  ],
+  "member_anomaly_ids": ["a_0001", "a_0002"],
+  "outlier_anomaly_ids": []
+}
+```
+
+Returns `404 Not Found` for an unknown cluster ID.
 
 ### `GET /api/incidents`
 Returns prioritized incidents as of a specified date with global rank preservation across filters. Public ID format: `i_001`.
@@ -616,5 +663,4 @@ Blocked on upstream modeling and interactive capabilities:
 
 - `GET /api/anomalies/{id}/similar` — Nearest-neighbor anomalous days.
 - `GET /api/compare` & `GET /api/compare/periods` — Period/cohort comparison with significance testing (`delta`, `p_value`, `effect_size`).
-- `GET /api/clusters` — Behavioral anomaly cluster summaries (`items`, `total`).
 - `GET /api/inventory` — Merchant behavioral segments and data coverage inventory (`segments`, `coverage`).

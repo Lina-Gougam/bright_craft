@@ -63,6 +63,29 @@ def test_priority_impact_pct_ties_and_strict_ranking():
     assert ranked[2]["id"] == 3
 
 
+def test_cluster_actionability_bonus_requires_recurring_cluster():
+    weights = {
+        **WEIGHTS,
+        "cluster_actionability": {
+            "bonus": 0.2,
+            "cap": 1.0,
+            "recurring_min_weeks": 3,
+        },
+    }
+    incident = {
+        "type": "atypical",
+        "cluster_id": 1,
+        "cluster_recurrence_weeks": 3,
+    }
+
+    assert priority_components(incident, "2026-03-25", weights)["actionability"] == 0.7
+    incident["cluster_id"] = None
+    assert priority_components(incident, "2026-03-25", weights)["actionability"] == 0.5
+    incident["cluster_id"] = 1
+    incident["cluster_recurrence_weeks"] = 2
+    assert priority_components(incident, "2026-03-25", weights)["actionability"] == 0.5
+
+
 def test_auto_status_as_of_transitions_and_resets():
     inc_down = {"end_date": "2026-03-20", "direction": "down", "merchants": ["M1"]}
     daily = {
