@@ -1,0 +1,8 @@
+{
+  "DROP_VOLUME": "sudden_drop",
+  "INTERRUPTION": "interruption",
+  "SPIKE_DECLINED": "rejection_rise",
+  "SPIKE_AMOUNT": "surge",
+  "ATYPICAL_SURGE": "atypical",
+  "NORMAL": null
+}

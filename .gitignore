@@ -51,8 +51,11 @@ pnpm-debug.log*
 
 # Databases & SQLite
 *.db
+*.db-wal
+*.db-shm
 *.sqlite
 *.sqlite3
+data/processed/satim.db*
 
 # Data and Outputs (Preserve directory structure via .gitkeep)
 data/raw/*

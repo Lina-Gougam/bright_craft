@@ -23,3 +23,137 @@
 - **Context:** Need quick build times, type safety across API interactions, and a reactive UI foundation.
 - **Decision:** Use React with Vite and TypeScript, configured with a development proxy to the backend.
 - **Consequences:** Instant Hot Module Replacement (HMR), strong type checking, seamless API consumption without CORS friction in development.
+
+## ADR-005: schema_sqlite.sql as Single Authoritative Schema Source
+- **Status:** Accepted
+- **Options Considered:**
+  1. Maintain two schema files (`backend/app/schema.sql` and root `schema_sqlite.sql`).
+  2. Use Alembic or SQLAlchemy migration scripts.
+  3. Designate `schema_sqlite.sql` as the single authoritative source of truth.
+- **Decision:** Keep `schema_sqlite.sql` at project root as the single, authoritative schema. Remove `backend/app/schema.sql` and rebuild the database from scratch on every run (`make pipeline`).
+- **Evidence:** Avoids dual-schema divergence during hackathon iterations; matches the build specification ("rebuilt from scratch by make pipeline").
+- **What Would Change Our Mind:** Transition to a production relational database (e.g., PostgreSQL) with persistent customer state requiring live non-destructive zero-downtime schema migrations.
+
+## ADR-006: Strict CSV Loading with Fail-Loud Validation and Anomaly Stubbing
+- **Status:** Accepted
+- **Options Considered:**
+  1. Permissive loading with silent row skipping on constraint/format errors.
+  2. Blocking backend progress until full AI feature, confidence, and financial impact logic is finalized.
+  3. Strict, fail-loud ingestion with automated card-column aborts and an explicit `--stub-anomalies` flag for iterative development.
+- **Decision:** Ingest CSVs with strict column validation and chunked transactions. Abort immediately on prohibited card columns or unmapped detector types. Support `--stub-anomalies` to unblock incident engine and API development before real severity and impact logic is ready.
+- **Evidence:** Prevents silent data corruption in downstream aggregates; ensures compliance with security rules; provides full auditability.
+- **What Would Change Our Mind:** Final production handoff where real severity and impact algorithms are fully integrated into the upstream pipeline.
+
+## ADR-007: Service Layer in `backend/app/services/` for API and Chat Reuse
+- **Status:** Accepted
+- **Options Considered:**
+  1. Write SQL queries directly inside FastAPI route handlers.
+  2. Introduce a shared service layer (`backend/app/services/`) returning plain Python dictionaries.
+- **Decision:** Keep FastAPI routers thin (parameter parsing, dependency injection, Pydantic response serialization) and place all SQL/aggregation logic in `backend/app/services/`.
+- **Evidence:** Allows the upcoming `/api/chat` assistant and background tools to call the exact same verified query functions without duplicating business logic or HTTP request overhead.
+- **What Would Change Our Mind:** None; standard clean separation of concerns.
+
+## ADR-008: KPI `amount` Definition and Weighted Rejection Rate
+- **Status:** Accepted
+- **Options Considered:**
+  1. Compute rejection rate as the unweighted average of daily `rejection_rate` values.
+  2. Compute weighted rejection rate (`SUM(rejected_count) / SUM(txn_count)`) and define KPI `amount` as `SUM(total_amount)` (all statuses, refunds excluded).
+- **Decision:** Always use weighted rejection rates across aggregated periods and exclude refunds (`is_refund = 1`) from `amount`.
+- **Evidence:** Unweighted daily averages distort rates on low-volume or zero-transaction days; excluding refunds ensures `amount` reflects gross payment volume consistently across `merchant_day` and `transactions_clean`.
+- **What Would Change Our Mind:** Explicit product requirement to display net-of-refunds volume separately.
+
+## ADR-009: Deferring `vs_usual` and Expected Bands Until `merchant_day_scores` Exists
+- **Status:** Accepted
+- **Options Considered:**
+  1. Compute ad-hoc rolling averages at API query time to populate `vs_usual` and `expected_band`.
+  2. Return `null` / `[]` for `vs_usual`, `expected_band`, `expected/lower/upper`, and `threshold` until `merchant_day_scores` is loaded by the pipeline.
+- **Decision:** Keep those fields `null` or `[]` in the API response shapes now, with explicit `TODO` markers and contract documentation.
+- **Evidence:** Ad-hoc SQL rolling averages would diverge from the AI model's out-of-fold / peer-reference baselines and mislead frontend integration.
+- **What Would Change Our Mind:** Never; baselines must come from a single pipeline source (`merchant_day_scores`).
+
+## ADR-010: Switching Source Table to `merchant_channel_day` When Channel Filter Is Set
+- **Status:** Accepted
+- **Options Considered:**
+  1. Query `transactions_clean` whenever a `channel` filter is provided.
+  2. Switch `merchant_day` queries to `merchant_channel_day` when `channel` is set.
+- **Decision:** Use `merchant_day` by default for KPIs/trends/breakdowns, and switch to `merchant_channel_day` when `filters.channel` is provided (setting `success_amount` to `null` since `merchant_channel_day` does not store status-split amounts).
+- **Evidence:** `merchant_channel_day` is pre-aggregated by `(merchant_id, date, channel)` and avoids full scans over `transactions_clean`.
+- **What Would Change Our Mind:** Adding `success_amount` to `merchant_channel_day` in a future schema revision.
+
+## ADR-011: Interim `merchant_day_expected` Table
+- **Status:** Accepted (Interim)
+- **Context:** The AI export already includes `expected_txn_count`, `expected_amount`, `expected_rejection_rate`, and `uses_peer_reference` inside `merchant_day.csv`, while `merchant_day_scores` (which also holds `rule_score`, `model_prob`, `anomaly_score`, and reference bands) is not yet exported.
+- **Decision:** Store those expected columns in an interim `merchant_day_expected` table right after loading `merchant_day`. Once `merchant_day_scores` is exported, merge them into `merchant_day_scores` and drop `merchant_day_expected`.
+- **Evidence:** Unblocks impact calculation, status evaluation, health scoring, `vs_usual`, and `series.expected` immediately without polluting `merchant_day`.
+- **What Would Change Our Mind:** Full `merchant_day_scores` CSV handoff from the AI team.
+
+## ADR-012: `expected_amount` Basis Assumption
+- **Status:** Proposed (Pending AI Team Confirmation)
+- **Context:** `sudden_drop`, `interruption`, and `gradual_decline` compute `impact_dzd = max(expected_amount - total_amount, 0)`.
+- **Decision:** Assume `expected_amount` in `merchant_day.csv` is on the same gross basis as `merchant_day.total_amount` (all statuses, refunds excluded).
+- **Evidence:** Both columns are exported side by side in `merchant_day.csv`.
+- **What Would Change Our Mind:** Confirmation from the AI team that `expected_amount` models `success_amount` instead of `total_amount`.
+
+## ADR-013: Placeholder Threshold When `config.threshold` Is Absent
+- **Status:** Accepted
+- **Context:** `level_bands` and `enrich.py` reference the decision threshold, but `config_seed.sql` intentionally leaves `threshold` unset until model calibration writes it.
+- **Decision:** When `config.threshold` is absent or null, `enrich.py` uses the minimum `score` among flagged anomalies (`is_flagged = 1`) as a placeholder and logs a `WARNING`.
+- **Evidence:** Allows end-to-end severity grading without blocking on calibration output, while surfacing a clear warning.
+- **What Would Change Our Mind:** Pipeline calibration writing `threshold` to `config`.
+
+## ADR-014: Incident Grouping Rules and Chaining Warning
+- **Status:** Accepted
+- **Context:** Related anomalies across consecutive days or shared channels/categories should be triaged together.
+- **Decision:** Group flagged anomalies via Union-Find when dates differ by at most `max_gap_days` (1), direction matches, and they share merchant, `dominant_channel`, or `category`. Log a `WARNING` for any incident spanning more than `warn_span_days` (14) to surface potential chained grouping.
+- **Evidence:** Prevents alert fatigue while keeping opposite-direction shifts separate and alerting operators to overly long chains.
+- **What Would Change Our Mind:** Tuning `max_gap_days` or adding temporal decay if chaining occurs frequently on real data.
+
+## ADR-015: Status Rules for Rejection and Surge Incidents (Team Assumptions)
+- **Status:** Proposed (Pending Client Question 5)
+- **Context:** Spec 5.4 defines `recovering_ratio` (0.8) for volume drops, but does not specify exact recovery bounds for `rejection_rise` and `surge`.
+- **Decision:** Treat a `rejection_rise` day as normal when `rejection_rate <= expected_rej_rate + normal_rejection_margin` (0.05), and a `surge` day as normal when `txn_count <= expected_count / recovering_ratio` (1.25x expected).
+- **Evidence:** Symmetric and bounded rules stored in `config.status_rules` so they can be adjusted without code changes.
+- **What Would Change Our Mind:** Client feedback on acceptable post-incident rejection margins.
+
+## ADR-016: Atypical Impact Mode, `impact_pct`, `rejection_excess_full`, and Playbook Fallbacks
+- **Status:** Accepted
+- **Context:** Several edge behaviors require explicit defaults in config and rules.
+- **Decision:**
+  1. `impact_rules.atypical_impact_mode` defaults to `"zero"` (`impact_method = 'not_estimated'`), configurable to `"expected_minus_observed"`.
+  2. `impact_pct` uses midpoint percentile rank `(lower + 0.5 * equal) / n` across all incidents.
+  3. `health_score.rejection_excess_full` defaults to `0.20` (20 percentage points above expected costs the full 30-point rejection penalty).
+  4. Unlisted `(scope, type)` playbook combinations fall back cleanly (systemic drops -> `"category-wide interruption"`, other rejections -> `"single rejection rise"`, remainder -> `"atypical"`) and are logged.
+- **Evidence:** Keeps all numeric assumptions centralized in `config_seed.sql` and ensures every incident receives an actionable playbook.
+- **What Would Change Our Mind:** Team/client calibration of atypical impact and rejection penalty scaling.
+
+## ADR-017: Public Identifier Formatting for Anomalies and Incidents
+- **Status:** Accepted
+- **Context:** Exposing raw autoincrement primary keys leaks internal database sequencing and causes client inconsistency.
+- **Decision:** Format public anomaly IDs as `a_` zero-padded to at least 4 digits (e.g. `a_0001`, `a_0412`, growing to `a_12345` beyond 9999). Format public incident IDs as `i_` zero-padded to at least 3 digits (e.g. `i_001`, `i_031`). The parser strictly validates the prefix and integer portion, returning `422 Unprocessable Entity` on invalid formats.
+- **Evidence:** Consistent identifier contracts across all endpoints, docs, and exports.
+- **What Would Change Our Mind:** Migrating to UUIDv7 if distributed ingestion requires global uniqueness without sequential counters.
+
+## ADR-018: Operator Status Overlays and Effective Incident Status
+- **Status:** Accepted
+- **Context:** Incident lifecycle combines algorithmic evaluation (Active, Recovering, Resolved) with human operator actions (Acknowledged, Dismissed, manual reopening).
+- **Decision:** Store automated state in `incidents.auto_status` and operator actions in an append-only `status_events` audit table. The effective status rule resolves:
+  - `Dismissed` always wins.
+  - `Acknowledged` applies only while `auto_status == 'Active'`; once the system detects `Recovering` or `Resolved`, `auto_status` takes precedence.
+  - Manual `Active` transition reopens an incident by clearing previous operator overrides.
+  - During historical replay (`as_of < data_as_of`), operator overlays are strictly excluded to reflect historical ground truth.
+- **Evidence:** Preserves automated detection veracity while empowering human triage with an unalterable audit log.
+- **What Would Change Our Mind:** Multi-operator RBAC workflows requiring formal status approvals or transitions.
+
+## ADR-019: Deterministic Executive Summary Generation
+- **Status:** Accepted
+- **Context:** Management and dashboard header cards need an immediate natural-language narrative of network operations.
+- **Decision:** Compute executive narrative in `app/services/summary.py` using deterministic template rules combining date, active incident volume, critical disruptions, top actionable incident, and network health score/direction. Network status chips follow `summary_status_rules` stored in `config` (`Disrupted` when active critical >= 1, `Watch` when active >= 1, otherwise `Stable`).
+- **Evidence:** Eliminates LLM latency and hallucination on operational dashboards while keeping status thresholds configurable in the database.
+- **What Would Change Our Mind:** Client requiring multi-lingual or AI-summarized qualitative insights.
+
+## ADR-020: Direct Streaming of Filtered Anomalies CSV Export
+- **Status:** Accepted
+- **Context:** Exporting anomalies for reporting or submission must be fast, bounded, and compliant with privacy rules.
+- **Decision:** Stream CSV chunks via `FastAPI.responses.StreamingResponse` directly from a parameterized join between `anomalies`, `merchants`, and `incidents`. Export uses the exact 17-column specification, formats IDs with public `a_` prefixes, caps at 100,000 rows with an `X-Truncated` header, and contains zero cardholder columns.
+- **Evidence:** Memory-efficient generator streaming that handles tens of thousands of rows without buffering entire payloads in memory.
+- **What Would Change Our Mind:** Shift to asynchronous background S3/GCS presigned URL generation for massive exports (>1M rows).
