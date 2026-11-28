@@ -42,28 +42,25 @@ def test_cleaning_stats_from_fixture(tmp_db_path: Path, sample_csv_dir: dict, tm
         assert by_rule["CLN-08"]["rows_affected"] == 3  # All 3 fixture merchants have <14 active days
         assert by_rule["CLN-09"]["action"] == "drop"
         assert by_rule["CLN-09"]["rows_affected"] == 211
-        assert "153" in by_rule["CLN-09"]["description"] and "58" in by_rule["CLN-09"]["description"]
         assert by_rule["CLN-10"]["action"] == "normalise"
-        assert by_rule["CLN-10"]["rows_affected"] == 667
-        assert "475" in by_rule["CLN-10"]["description"] and "192" in by_rule["CLN-10"]["description"]
+        assert by_rule["CLN-10"]["rows_affected"] == 0
         assert any(r["rule_id"].startswith("CLN-06-") for r in rows)
         assert NOT_COUNTED_RULES == []
     finally:
         conn.close()
 
 
-def test_cleaning_stats_duplicate_mismatch_aborts(tmp_db_path: Path, sample_csv_dir: dict, tmp_path: Path):
+def test_cleaning_stats_duplicate_count_is_dataset_agnostic(tmp_db_path: Path, sample_csv_dir: dict, tmp_path: Path):
     conn = get_raw_connection(tmp_db_path)
     try:
         load_all(conn, export_dir=sample_csv_dir["export"], raw_dir=sample_csv_dir["raw"])
         raw_dir = tmp_path / "raw_mismatch"
         _write_dummy_raw_csvs(raw_dir, train_rows=100, test_rows=100)  # 200 - 18 = 182 != 211
 
-        with pytest.raises(ValueError, match="Duplicate cross-check mismatch"):
-            compute_cleaning_log(conn, raw_dir=raw_dir)
-
+        res = compute_cleaning_log(conn, raw_dir=raw_dir)
+        assert res["derived_duplicates"] == 182
         count = conn.execute("SELECT COUNT(*) FROM cleaning_log").fetchone()[0]
-        assert count == 0
+        assert count >= 10
     finally:
         conn.close()
 

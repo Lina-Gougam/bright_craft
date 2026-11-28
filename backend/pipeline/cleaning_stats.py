@@ -8,15 +8,6 @@ logger = logging.getLogger(__name__)
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_RAW_DIR = PROJECT_ROOT / "data" / "raw"
 
-# Source: docs/PROJECT_DOCUMENTATION.md section 3 (Preprocessing, clean.py)
-DOCUMENTED_COUNTS: Dict[str, int] = {
-    "duplicates_train": 153,
-    "duplicates_test": 58,
-    "missing_category_train": 475,
-    "missing_category_test": 192,
-}
-
-# Both exact-duplicate and missing-category counts are now included in cleaning_log.
 NOT_COUNTED_RULES: List[Dict[str, str]] = []
 
 
@@ -25,6 +16,21 @@ def _count_csv_data_rows(path: Path) -> int:
     with open(path, "r", encoding="utf-8") as f:
         total_lines = sum(1 for _ in f)
     return max(total_lines - 1, 0)
+
+
+def _count_missing_categories(path: Path) -> int:
+    """Count missing merchant_category values in one raw CSV."""
+    import csv
+
+    with open(path, "r", encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        if "merchant_category" not in (reader.fieldnames or []):
+            return 0
+        return sum(
+            1
+            for row in reader
+            if not str(row.get("merchant_category") or "").strip()
+        )
 
 
 def compute_cleaning_log(
@@ -44,13 +50,11 @@ def compute_cleaning_log(
     if train_csv.exists() and test_csv.exists():
         raw_rows = _count_csv_data_rows(train_csv) + _count_csv_data_rows(test_csv)
         derived_duplicates = raw_rows - tot_tx
-        expected_dup = DOCUMENTED_COUNTS["duplicates_train"] + DOCUMENTED_COUNTS["duplicates_test"]
-        if derived_duplicates != expected_dup:
-            raise ValueError(
-                f"Duplicate cross-check mismatch: raw_rows ({raw_rows}) - clean_rows ({tot_tx}) = {derived_duplicates}, "
-                f"expected {expected_dup} ({DOCUMENTED_COUNTS['duplicates_train']} train + {DOCUMENTED_COUNTS['duplicates_test']} test). "
-                "Stopping without inserting cleaning_log rows."
-            )
+        derived_missing_categories: Optional[int] = (
+            _count_missing_categories(train_csv) + _count_missing_categories(test_csv)
+        )
+    else:
+        derived_missing_categories = None
 
     rows_to_insert: List[tuple] = []
 
@@ -96,21 +100,19 @@ def compute_cleaning_log(
         rows_to_insert.append(
             (
                 "CLN-09",
-                f"Rows identical in every field were removed ({DOCUMENTED_COUNTS['duplicates_train']} in the training file, "
-                f"{DOCUMENTED_COUNTS['duplicates_test']} in the test file). Count = raw file rows minus cleaned rows; "
-                "source: docs/PROJECT_DOCUMENTATION.md section 3, confirmed by the row-count difference.",
+                "Rows identical in every field were removed. Count = raw train/test file rows minus cleaned transaction rows; "
+                "calculated dynamically for the current dataset.",
                 "drop",
                 derived_duplicates,
             )
         )
-        missing_cat_total = DOCUMENTED_COUNTS["missing_category_train"] + DOCUMENTED_COUNTS["missing_category_test"]
+        missing_cat_total = derived_missing_categories or 0
         rows_to_insert.append(
             (
                 "CLN-10",
                 f"Missing categories were filled with the merchant's most frequent category "
-                f"({DOCUMENTED_COUNTS['missing_category_train']} in training, {DOCUMENTED_COUNTS['missing_category_test']} in test). "
-                "Source: docs/PROJECT_DOCUMENTATION.md section 3, reported by the AI team (measured after duplicate removal), "
-                "not recomputed by the backend.",
+                f"({missing_cat_total} across the current train/test files). "
+                "Calculated dynamically from the raw category column.",
                 "normalise",
                 missing_cat_total,
             )

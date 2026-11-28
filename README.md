@@ -67,12 +67,12 @@ satim/
 
 ## Prerequisites & Dependencies
 
-- **Python**: 3.11 or higher (tested with Python 3.14)
+- **Python**: 3.12 or higher (verified environment: Python 3.12.0)
 - **Backend Python packages** (`backend/requirements.txt`):
   - `fastapi>=0.115.0`, `uvicorn[standard]>=0.30.0`, `pydantic-settings>=2.4.0`, `sqlalchemy>=2.0.30`
   - `pytest>=8.0.0`, `httpx>=0.27.0`
   - `numpy`, `pandas`, `scipy`, `scikit-learn==1.9.1`, `joblib`, `matplotlib`
-- **Node.js**: 18.0 or higher (`npm` included)
+- **Node.js**: 20.20.2 or higher (npm 10.8.2 or compatible; `frontend/package-lock.json` is included)
 - **Frontend Node packages** (`frontend/package.json`):
   - `react`, `react-dom`, `react-router-dom`, `@tanstack/react-query`
   - Dev/build: `vite`, `@vitejs/plugin-react`, `oxlint`
@@ -87,29 +87,30 @@ satim/
 
 ### 1. Setup Environment
 
-Copy the environment configuration template:
-```bash
-# On Linux/macOS
-cp .env.example .env
+For Windows PowerShell:
 
-# On Windows PowerShell
+```bash
 Copy-Item .env.example .env
+python -m pip install -r backend\requirements.txt
+cd frontend
+npm ci
+cd ..
 ```
 
-Install dependencies:
+On Linux/macOS:
+
 ```bash
-# Using Makefile
-make setup
-
-# Or manually:
+cp .env.example .env
 python -m pip install -r backend/requirements.txt
-cd frontend && npm install && cd ..
+cd frontend && npm ci && cd ..
 ```
+
+`make` can be used when installed on Windows or Linux. The direct commands above are the platform-independent fallback.
 
 ### 2. Build / Verify the Database (if `data/processed/satim.db` is not present)
 
 ```bash
-# 1. Run AI pipeline (generates CSV exports under data/processed/db/)
+# 1. Run AI pipeline using the saved model (generates CSV exports under data/processed/db/)
 make ai
 
 # 2. Export test-day scores to data/processed/db/merchant_day_scores.csv
@@ -197,14 +198,16 @@ python hand_test_chat.py
 
 ## Pipeline Order
 
-The four steps must be run in sequence. Skipping or reordering steps will produce an empty or incomplete database.
+The main pipeline steps must be run in sequence after preparing the raw CSV files. Skipping or reordering steps will produce an empty or incomplete database.
 
 | # | Make target | PowerShell / direct command | What it does |
 |---|-------------|----------------------------|--------------|
-| 1 | `make ai` | `python -m pipeline.ai_run_all` | Processes raw CSVs, trains/scores anomalies, generates forecasts and look-ahead, writes `data/processed/db/*.csv` |
+| 1 | `make ai` | `python -m pipeline.ai_run_all` | Uses the saved trained model bundle to score anomalies and generate forecasts/look-ahead exports under `data/processed/db/*.csv` |
 | 2 | `make scores` | `python -m pipeline.export_scores` | Scores every test-day pair and writes `data/processed/db/merchant_day_scores.csv` |
 | 3 | `make pipeline` | `python -m pipeline.run_all` | Rebuilds `satim.db` from the schema, ingests all CSVs, runs the engine (enrich → incidents → health), and verifies integrity |
 | 4 | `make predictions-check` | `python -m pipeline.predictions --check` | Validates `outputs/y_pred_anomalies.csv` against `y_pred_template.csv` |
+
+If the model bundle must be retrained, run `make ai-train` before `make ai`. Retraining uses `X_train_transactions.csv` and `y_train_labels.csv`.
 
 **On Windows (no `make`):** run all four steps in order with the included PowerShell script from the repository root:
 
@@ -216,6 +219,330 @@ The script stops on the first failure and prints a clear error message.
 
 ---
 
+## Jury Test: Replace the Raw Dataset
+
+The jury repository clone does not include `data/raw/`, `data/processed/`, or `outputs/` contents because these paths are excluded by `.gitignore`. The jury must add their CSV files, run the pipeline, and verify the generated artifacts.
+
+### Step 1 — Clone and open the project
+
+```powershell
+git clone <repository-url>
+cd bright_craft
+```
+
+Open PowerShell in the repository root. Confirm that [Makefile](Makefile), [backend/](backend), [frontend/](frontend), [data/](data), and [outputs/](outputs) exist.
+
+### Step 2 — Create the required directories
+
+```powershell
+New-Item -ItemType Directory -Force data\raw
+New-Item -ItemType Directory -Force data\processed\db
+New-Item -ItemType Directory -Force outputs
+```
+
+The directory roles are:
+
+```text
+data/raw/                    Jury-provided input CSV files
+data/processed/db/           Generated AI export CSV files
+data/processed/satim.db      Generated dashboard database
+outputs/                     Generated submission and explanation files
+backend/pipeline/models/     Saved or retrained model bundle
+```
+
+### Step 3 — Copy the jury CSV files
+
+Copy the jury files into `data/raw/` and use exactly these names:
+
+| File | Required |
+|---|---|
+| `X_train_transactions.csv` | Required for retraining |
+| `X_test_transactions.csv` | Required for test scoring |
+| `y_train_labels.csv` | Required for retraining |
+| `y_pred_template.csv` | Required for submission pairs and header |
+
+Example for test-only mode:
+
+```powershell
+Copy-Item "<jury-folder>\X_test_transactions.csv" "data\raw\X_test_transactions.csv" -Force
+Copy-Item "<jury-folder>\y_pred_template.csv" "data\raw\y_pred_template.csv" -Force
+```
+
+Example for retraining mode:
+
+```powershell
+Copy-Item "<jury-folder>\X_train_transactions.csv" "data\raw\X_train_transactions.csv" -Force
+Copy-Item "<jury-folder>\y_train_labels.csv" "data\raw\y_train_labels.csv" -Force
+Copy-Item "<jury-folder>\X_test_transactions.csv" "data\raw\X_test_transactions.csv" -Force
+Copy-Item "<jury-folder>\y_pred_template.csv" "data\raw\y_pred_template.csv" -Force
+```
+
+Do not create or rename `y_pred_anomalies.csv`; it is generated by the pipeline.
+
+### Step 4 — Prepare each transaction CSV
+
+Both `X_train_transactions.csv` and `X_test_transactions.csv` must contain these columns:
+
+```text
+merchant_id
+masked_pan
+transaction_date
+amount
+payment_channel
+transaction_status
+merchant_category
+```
+
+Additional requirements:
+
+- `transaction_date` must use `YYYY-MM-DD HH:MM:SS`.
+- `y_pred_template.csv` must contain `merchant_id,date,is_anomaly,anomaly_score`.
+- Every `(merchant_id, date)` pair in `y_pred_template.csv` must exist in the test dataset.
+- `y_train_labels.csv` must contain `merchant_id`, `date`, `is_anomaly`, and `anomaly_type`.
+- Training and test periods should not overlap.
+- Merchant IDs and dates do not need to match the original 2026 examples.
+- Missing channels and categories are normalized by the pipeline.
+- Negative amounts remain transactions but are excluded from monetary totals.
+- Exact duplicate rows are removed.
+
+### Step 5 — Install dependencies
+
+Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env -Force
+python -m pip install -r backend\requirements.txt
+cd frontend
+npm ci
+cd ..
+```
+
+Linux/macOS:
+
+```bash
+cp .env.example .env
+python -m pip install -r backend/requirements.txt
+cd frontend && npm ci && cd ..
+```
+
+With `make` installed, `make setup` performs the same installation.
+
+### Step 6 — Choose test mode
+
+**Test-only mode:** Use the existing model bundle and replace only test data:
+
+```text
+backend/pipeline/models/anomaly_bundle.joblib
+```
+
+**Retraining mode:** Replace all four raw files and run `make ai-train`.
+
+Do not run retraining unless replacement training data and labels are available.
+
+### Step 7 — Retrain only if required
+
+If replacement training data is provided:
+
+```powershell
+make ai-train
+```
+
+Equivalent direct command:
+
+```powershell
+cd backend
+python -m pipeline.train
+cd ..
+```
+
+This creates or refreshes:
+
+```text
+backend/pipeline/models/anomaly_bundle.joblib
+docs/reports/model_validation.csv
+docs/reports/pr_curve.csv
+docs/reports/signals_by_anomaly_type.csv
+```
+
+### Step 8 — Generate the AI exports
+
+Run:
+
+```powershell
+make ai
+```
+
+Equivalent direct command:
+
+```powershell
+cd backend
+python -m pipeline.ai_run_all
+cd ..
+```
+
+This reads `data/raw/`, uses the saved model, scores the test pairs, and generates files under `data/processed/db/`, including:
+
+```text
+data/processed/db/merchant_day_scores.csv
+data/processed/db/anomalies.csv
+data/processed/db/forecasts.csv
+data/processed/db/look_ahead.csv
+```
+
+### Step 9 — Export test-day scores
+
+```powershell
+make scores
+```
+
+Equivalent direct command:
+
+```powershell
+cd backend
+python -m pipeline.export_scores
+cd ..
+```
+
+This creates:
+
+```text
+data/processed/db/merchant_day_scores.csv
+```
+
+### Step 10 — Rebuild the dashboard database
+
+```powershell
+make pipeline
+```
+
+Equivalent direct command:
+
+```powershell
+cd backend
+python -m pipeline.run_all
+cd ..
+```
+
+This rebuilds:
+
+```text
+data/processed/satim.db
+```
+
+It ingests the generated CSV exports and runs cleaning checks, anomaly enrichment, incidents, health, clustering, holiday calculations, and the output-generation step.
+
+### Step 11 — Generate and verify the final submission
+
+```powershell
+make predictions
+make predictions-check
+```
+
+Equivalent direct commands:
+
+```powershell
+cd backend
+python -m pipeline.predictions
+python -m pipeline.predictions --check
+cd ..
+```
+
+The final submission is written to:
+
+```text
+outputs/y_pred_anomalies.csv
+```
+
+It must have this header:
+
+```text
+merchant_id,date,is_anomaly,anomaly_score
+```
+
+It must contain the same number and ordered `(merchant_id, date)` pairs as `data/raw/y_pred_template.csv`.
+
+Verify its first rows:
+
+```powershell
+Get-Content outputs\y_pred_anomalies.csv -TotalCount 6
+```
+
+### Smoke test
+
+After a successful replacement-data run, confirm all of these:
+
+```powershell
+cd backend
+python -m pytest tests/test_predictions.py tests/test_pipeline.py
+python -m pipeline.predictions --check
+cd ..
+Test-Path data\processed\satim.db
+Test-Path outputs\y_pred_anomalies.csv
+```
+
+Expected success indicators:
+
+```text
+predictions --check:  OK: ... outputs/y_pred_anomalies.csv valid (...)
+database check:       True
+submission check:     True
+```
+
+Verified setup baseline:
+
+- Python 3.12.0
+- Node.js 20.20.2 / npm 10.8.2
+- Focused cleaning/prediction/pipeline tests: 27 passed
+- Frontend production build: successful
+- Submission validation: 711 template pairs matched
+
+### Step 12 — Start and test the platform
+
+Start the backend in the first terminal:
+
+```powershell
+make run-backend
+```
+
+Direct equivalent:
+
+```powershell
+python -m uvicorn app.main:app --app-dir backend --reload --port 8000
+```
+
+Start the frontend in a second terminal:
+
+```powershell
+make run-frontend
+```
+
+Direct equivalent:
+
+```powershell
+cd frontend
+npm run dev
+```
+
+Open:
+
+```text
+http://localhost:5173
+```
+
+Use the dashboard to confirm that the replacement merchant IDs, transaction totals, anomalies, incidents, and explanations correspond to the new `data/raw/` and `data/processed/satim.db` data.
+
+### Step 13 — Windows one-command pipeline alternative
+
+After replacing the raw files and installing dependencies, this Windows script runs AI exports, score export, database rebuild, and submission validation:
+
+```powershell
+.\run_pipeline.ps1
+```
+
+It does not retrain the model. Run `make ai-train` first if retraining is required.
+
+---
+
 ## Known Limitations
 
 - **`run_all` wipes status events (ADR-027).** `pipeline.run_all` rebuilds the SQLite database from source CSV files, which resets the `status_events` table. Any manually set incident statuses are captured before the rebuild and restored afterwards, but this behaviour is by design and documented in `docs/DECISIONS.md` (ADR-027).
@@ -223,6 +550,8 @@ The script stops on the first failure and prints a clear error message.
 - **Completeness was verified against the project's template only.** Coverage checks in `load_db.verify` confirm that every `(merchant_id, date)` pair in `y_pred_template.csv` is present in `merchant_day`. They do **not** compare against an external dataset manifest, because no such manifest is included in this repository.
 
 - **`merchant_day_scores` must be generated before `run_all`.** `pipeline.run_all` now fails with a clear error if `merchant_day_scores.csv` is missing or empty. Run `python -m pipeline.ai_run_all` and `python -m pipeline.export_scores` first.
+
+- Replacement data must keep the exact filenames and transaction/label/template column names documented above. The pipeline validates the template pair coverage and fails clearly for missing test pairs or prohibited card columns.
 
 ---
 
@@ -234,7 +563,7 @@ The **"Ask the Dashboard"** read-only assistant (`POST /api/chat`) supports Gemi
 Copy `.env.example` to `.env` (never commit `.env`):
 ```env
 GEMINI_API_KEY=
-GEMINI_MODEL=gemini-2.0-flash
+GEMINI_MODEL=gemini-3.8-flash
 LOCAL_LLM_URL=http://localhost:11434
 LOCAL_LLM_MODEL=qwen2.5:3b
 CHAT_MODE=hybrid        # hybrid | local_only | template_only
