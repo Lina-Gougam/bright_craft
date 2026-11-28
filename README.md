@@ -582,3 +582,6 @@ CHAT_MODE=hybrid        # hybrid | local_only | template_only
 ### Provider failures and answer limitations
 
 Gemini quota exhaustion or rate limiting can prevent Gemini from answering. In Automatic mode the chatbot then tries Ollama if it is running; otherwise it uses a deterministic template answer. If Gemini was selected explicitly, it falls back to a template rather than switching to Ollama. Template answers use computed backend metrics for supported question types, but are less flexible and may omit context or fail to answer questions outside those types. For important decisions, check the displayed evidence and underlying dashboard data; do not assume a fallback answer has the same completeness as a successful Gemini response.
+
+### Note: 
+in the platform you can click "use the demo account" so you can get the email and the password for the demo to log in.
