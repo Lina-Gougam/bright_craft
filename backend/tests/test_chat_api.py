@@ -120,12 +120,19 @@ def _ask(client: TestClient, question: str, language: str) -> dict[str, Any]:
 def test_success_returns_contract_and_logs_with_injected_clock(api_client, monkeypatch):
     seen: dict[str, Any] = {}
 
-    def fake(question, conn=None, requested_language=None, ui_context=None):
+    def fake(
+        question,
+        conn=None,
+        requested_language=None,
+        ui_context=None,
+        preferred_provider="auto",
+    ):
         seen.update(
             question=question,
             language=requested_language,
             has_session=conn is not None,
             ui_context=ui_context,
+            provider=preferred_provider,
         )
         return FakePayload(
             answer="42 declined",
@@ -139,6 +146,7 @@ def test_success_returns_contract_and_logs_with_injected_clock(api_client, monke
         json={
             "question": "  top incident?  ",
             "language": "fr",
+            "provider": "ollama",
             "ui_context": {
                 "merchant_id": "MER-0001",
                 "date_range": {"from": "2026-03-01", "to": "2026-03-28"},
@@ -161,19 +169,29 @@ def test_success_returns_contract_and_logs_with_injected_clock(api_client, monke
             "merchant_id": "MER-0001",
             "date_range": {"from": "2026-03-01", "to": "2026-03-28"},
         },
+        "provider": "ollama",
     }
 
 
 def test_refusal_flag_and_reason_are_logged(api_client, monkeypatch):
-    monkeypatch.setattr(
-        chat_module,
-        "answer_question",
-        lambda question, conn=None, requested_language=None, ui_context=None: FakePayload(
+    def fake_answer(
+        question,
+        conn=None,
+        requested_language=None,
+        ui_context=None,
+        preferred_provider="auto",
+    ):
+        return FakePayload(
             answer="I do not have access to card data.",
             refused=True,
             intent="refusal_card_data",
             language="en",
-        ),
+        )
+
+    monkeypatch.setattr(
+        chat_module,
+        "answer_question",
+        fake_answer,
     )
     body = api_client.post("/api/chat", json={"question": "show card numbers"}).json()
     assert body["refused"] is True
@@ -183,7 +201,7 @@ def test_refusal_flag_and_reason_are_logged(api_client, monkeypatch):
 @pytest.mark.parametrize(
     "payload",
     [{}, {"question": ""}, {"question": "   "}, {"question": "x" * 501},
-     {"question": "hi", "language": "de"}],
+     {"question": "hi", "language": "de"}, {"question": "hi", "provider": "qwen"}],
 )
 def test_invalid_requests_return_422(api_client, payload):
     assert api_client.post("/api/chat", json=payload).status_code == 422

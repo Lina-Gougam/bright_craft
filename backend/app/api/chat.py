@@ -40,6 +40,7 @@ class ChatRequest(BaseModel):
     question: str | None = Field(default=None, max_length=MAX_QUESTION_CHARS)
     lang: Literal["fr", "en", "dz", "auto"] | None = None
     language: Literal["fr", "en", "dz", "auto"] | None = None
+    provider: Literal["auto", "gemini", "ollama"] = "auto"
     ui_context: ChatUIContext | None = None
 
     @model_validator(mode="after")
@@ -119,6 +120,7 @@ def post_chat(
             conn=db,
             requested_language=requested_language,
             ui_context=ui_ctx,
+            preferred_provider=request.provider,
         )
         elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
         response = ChatResponse(

@@ -15,7 +15,6 @@ const fmtEv = (e) => {
 
 const PROVIDER_LABELS = {
     Gemini: 'Gemini',
-    Local: 'Local',
     Template: 'Template',
 }
 
@@ -29,6 +28,7 @@ export default function ChatDrawer() {
     const [errorMsg, setErrorMsg] = useState(null)
     const [expandedEv, setExpandedEv] = useState({})
     const [q, setQ] = useState('')
+    const [provider, setProvider] = useState('auto')
     const [apiSuggestions, setApiSuggestions] = useState(null)
     const end = useRef(null), input = useRef(null)
 
@@ -81,7 +81,7 @@ export default function ChatDrawer() {
         setMsgs((m) => [...m, { role: 'user', text }])
         setBusy(true)
         try {
-            const r = await postChat(text, 'auto', buildUiContext())
+            const r = await postChat(text, 'auto', buildUiContext(), provider)
             setMsgs((m) => [
                 ...m,
                 {
@@ -116,6 +116,15 @@ export default function ChatDrawer() {
                     <button className="round x" onClick={() => setOpen(false)} aria-label={t.chat.close}>✕</button>
                 </header>
                 {msgs.length === 0 && <p className="note">{t.chat.note}</p>}
+                <div className="chat-provider">
+                    <label htmlFor="chat-provider">{t.chat.providerLabel}</label>
+                    <select id="chat-provider" value={provider} onChange={(event) => setProvider(event.target.value)}>
+                        <option value="auto">{t.chat.providers.auto}</option>
+                        <option value="gemini">{t.chat.providers.gemini}</option>
+                        <option value="ollama">{t.chat.providers.ollama}</option>
+                    </select>
+                    <small>{t.chat.providerHint}</small>
+                </div>
                 {errorMsg && <p className="chat-err" role="alert">{errorMsg}</p>}
                 <div className="msgs">
                     {msgs.map((m, i) => (
@@ -125,7 +134,9 @@ export default function ChatDrawer() {
                                 <div className="bub-meta">
                                     {m.providerUsed && (
                                         <span className={`prov-badge prov-${m.providerUsed.toLowerCase()}`}>
-                                            {PROVIDER_LABELS[m.providerUsed] || m.providerUsed}
+                                            {m.providerUsed === 'Local'
+                                                ? t.chat.providers.ollama
+                                                : PROVIDER_LABELS[m.providerUsed] || m.providerUsed}
                                         </span>
                                     )}
                                     {m.evidence?.length > 0 && (

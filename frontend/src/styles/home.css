@@ -786,6 +786,33 @@ h3 {
     color: var(--mu)
 }
 
+.chat-provider {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    margin-bottom: 10px
+}
+
+.chat-provider label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--mu)
+}
+
+.chat-provider select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--bd);
+    border-radius: 12px;
+    background: #fff
+}
+
+.chat-provider small {
+    color: var(--mu);
+    font-size: 11px;
+    line-height: 1.4
+}
+
 .msgs {
     flex: 1;
     min-height: 0;

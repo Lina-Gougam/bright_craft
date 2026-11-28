@@ -570,6 +570,7 @@ def route_question(
     fallback_first_date: date | None = None,
     ui_context: dict[str, Any] | None = None,
     provider_chain: ProviderChain | None = None,
+    preferred_provider: str = "auto",
 ) -> RoutingResult:
     """Execute pipeline Steps 1-6: normalise, safety, language, entities, intent, validation."""
     norm = normalise_question(question)
@@ -718,6 +719,7 @@ def route_question(
             lang,
             question=question,
             provider_chain=provider_chain,
+            preferred_provider=preferred_provider,
         )
 
     return RoutingResult(
@@ -798,6 +800,7 @@ def _execute_and_render(
     *,
     question: str = "",
     provider_chain: ProviderChain | None = None,
+    preferred_provider: str = "auto",
 ) -> ChatResponsePayload:
     """Run Steps 7-10: tool call, template baseline, provider chain, output guard."""
     tool_fn = TOOL_REGISTRY[intent]
@@ -831,6 +834,7 @@ def _execute_and_render(
         template_answer=guard_res.answer,
         tool_declarations=get_tool_declarations(),
         tool_executor=lambda name, args: execute_named_tool(conn, name, args),
+        preferred_provider=preferred_provider,
     )
 
     return ChatResponsePayload(
@@ -854,6 +858,7 @@ def answer_question(
     requested_language: str | None = None,
     ui_context: dict[str, Any] | None = None,
     provider_chain: ProviderChain | None = None,
+    preferred_provider: str = "auto",
 ) -> ChatResponsePayload:
     """Convenience entry point returning a ChatResponsePayload from the chat pipeline."""
     started = time.perf_counter()
@@ -863,6 +868,7 @@ def answer_question(
         requested_language=requested_language,
         ui_context=ui_context,
         provider_chain=provider_chain,
+        preferred_provider=preferred_provider,
     )
     elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
     if routed.response is not None:

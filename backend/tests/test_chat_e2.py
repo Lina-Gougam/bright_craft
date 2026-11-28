@@ -222,6 +222,67 @@ def test_missing_gemini_key_falls_back_to_local_then_template(monkeypatch):
     assert res2.answer == "Template: Network health is 72.5."
 
 
+@pytest.mark.parametrize(
+    ("preferred_provider", "expected_provider"),
+    [("gemini", "Gemini"), ("ollama", "Local")],
+)
+def test_selected_provider_is_used_without_trying_the_other_llm(
+    monkeypatch, preferred_provider, expected_provider
+):
+    monkeypatch.setenv("CHAT_MODE", "hybrid")
+    calls = []
+    gemini = GeminiProvider(api_key="not-a-real-key")
+    local = LocalProvider()
+    monkeypatch.setattr(gemini, "is_available", lambda: True)
+    monkeypatch.setattr(local, "is_available", lambda: True)
+
+    def generate(name):
+        def _generate(**kwargs):
+            calls.append(name)
+            return ProviderResponse(answer="Network health is 72.5.", provider_used=name)
+        return _generate
+
+    monkeypatch.setattr(gemini, "generate", generate("Gemini"))
+    monkeypatch.setattr(local, "generate", generate("Local"))
+    chain = ProviderChain(gemini=gemini, local=local, template=TemplateProvider())
+    response = chain.run(
+        question="What is network health?",
+        language="en",
+        tool_results={"network_health": 72.5},
+        evidence=[{"source": "/api/summary", "fields": {"network_health": 72.5}}],
+        template_answer="Network health is 72.5.",
+        preferred_provider=preferred_provider,
+    )
+
+    assert response.provider_used == expected_provider
+    assert calls == [expected_provider]
+
+
+def test_selected_provider_falls_back_to_template_not_other_llm(monkeypatch):
+    monkeypatch.setenv("CHAT_MODE", "hybrid")
+    gemini = GeminiProvider(api_key="")
+    local = LocalProvider()
+    monkeypatch.setattr(gemini, "is_available", lambda: False)
+    monkeypatch.setattr(local, "is_available", lambda: True)
+    monkeypatch.setattr(
+        local,
+        "generate",
+        lambda **kwargs: pytest.fail("explicit Gemini selection must not switch to Ollama"),
+    )
+    chain = ProviderChain(gemini=gemini, local=local, template=TemplateProvider())
+    response = chain.run(
+        question="What is network health?",
+        language="en",
+        tool_results={"network_health": 72.5},
+        evidence=[{"source": "/api/summary", "fields": {"network_health": 72.5}}],
+        template_answer="Network health is 72.5.",
+        preferred_provider="gemini",
+    )
+
+    assert response.provider_used == "Template"
+    assert response.answer == "Network health is 72.5."
+
+
 # ---------------------------------------------------------------------------
 # 4. Gemini timeout / 429 -> fallback works; circuit breaker opens after 3
 # ---------------------------------------------------------------------------

@@ -315,13 +315,13 @@ export async function getOverviewHeat(params) {
 }
 
 // POST /chat -> { answer, evidence:[...], provider_used, refused, latency_ms, intent, language, suggestions }
-export async function postChat(message, language, uiContext = null) {
-  if (CHAT_USE_MOCK) {
+export async function postChat(message, language, uiContext = null, provider = 'auto') {
+  if (CHAT_USE_MOCK && provider === 'auto') {
     await new Promise((r) => setTimeout(r, 700))
     return { ...mockChat(message, language), provider_used: 'Template', latency_ms: 12 }
   }
   const apiLang = language === 'fr' || language === 'en' || language === 'dz' ? language : 'auto'
-  const payload = { message, lang: apiLang }
+  const payload = { message, lang: apiLang, provider }
   if (uiContext && (uiContext.merchant_id || uiContext.date_range)) {
     payload.ui_context = uiContext
   }

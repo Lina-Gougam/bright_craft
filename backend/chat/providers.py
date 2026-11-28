@@ -414,11 +414,17 @@ class ProviderChain:
         template_answer: str,
         tool_declarations: list[dict[str, Any]] | None = None,
         tool_executor: Callable[[str, dict[str, Any]], Any] | None = None,
+        preferred_provider: str = "auto",
     ) -> ProviderResponse:
         mode = self._get_mode()
         candidates: list[ChatProvider] = []
         if mode == "hybrid":
-            candidates = [self.gemini, self.local, self.template]
+            if preferred_provider == "gemini":
+                candidates = [self.gemini, self.template]
+            elif preferred_provider == "ollama":
+                candidates = [self.local, self.template]
+            else:
+                candidates = [self.gemini, self.local, self.template]
         elif mode == "local_only":
             candidates = [self.local, self.template]
         else:
