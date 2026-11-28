@@ -15,6 +15,14 @@ from pipeline.incidents import build_incidents
 from pipeline.load_db import load_all
 
 
+@pytest.fixture(autouse=True)
+def disable_external_chat_providers(monkeypatch):
+    monkeypatch.setenv("CHAT_MODE", "template_only")
+    monkeypatch.setenv("CHAT_LLM", "0")
+    monkeypatch.setenv("CHAT_REPHRASE", "0")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+
+
 def _make_session_override(db_path: Path):
     db_url = f"sqlite:///{db_path.as_posix()}"
     test_engine = create_engine(db_url, connect_args={"check_same_thread": False})

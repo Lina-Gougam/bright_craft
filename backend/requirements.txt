@@ -10,3 +10,4 @@ scipy
 scikit-learn==1.9.1
 joblib
 matplotlib
+google-genai>=1.0.0

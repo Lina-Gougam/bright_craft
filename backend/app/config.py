@@ -25,6 +25,13 @@ class Settings(BaseSettings):
     # SQLAlchemy connection string
     database_url: Optional[str] = None
 
+    # Ask the Dashboard Chatbot (E2)
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.0-flash"
+    local_llm_url: str = "http://localhost:11434"
+    local_llm_model: str = "qwen2.5:3b"
+    chat_mode: str = "hybrid"
+
     cors_origins: Union[List[str], str] = [
         "http://localhost:5173",
         "http://127.0.0.1:5173",

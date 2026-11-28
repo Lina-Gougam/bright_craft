@@ -669,6 +669,57 @@ def get_holiday_effect(session: Session, slots: ChatSlots) -> ToolResult:
     )
 
 
+def compare_to_reference(session: Session, slots: ChatSlots) -> ToolResult:
+    """Compare a merchant's metrics on a given date against its expected reference."""
+    _, as_of = get_data_bounds(session)
+    target_date = slots.date or slots.start_date or (as_of.isoformat() if as_of else None)
+    if not slots.merchant_id:
+        return ToolResult(data={}, evidence=[], empty=True, note="missing_merchant")
+
+    detail = get_merchant_detail(
+        session,
+        slots.merchant_id,
+        date_from=target_date,
+        date_to=target_date,
+    )
+    if not detail:
+        return ToolResult(
+            data={"merchant_id": slots.merchant_id, "date": target_date},
+            evidence=[],
+            empty=True,
+            note="no_data",
+        )
+
+    series = detail.get("series") or []
+    point = series[-1] if series else None
+    summary = {
+        "merchant_id": slots.merchant_id,
+        "date": point.get("date") if point else target_date,
+        "txn_count": point.get("txn_count") if point else None,
+        "expected_txn_count": point.get("expected_txn_count") if point else None,
+        "amount": point.get("amount") if point else None,
+        "expected_amount": point.get("expected_amount") if point else None,
+        "rejection_rate": point.get("rejection_rate") if point else None,
+        "expected_rejection_rate": point.get("expected_rejection_rate") if point else None,
+        "health_score": (detail.get("health") or {}).get("score"),
+        "health_band": (detail.get("health") or {}).get("band"),
+    }
+    if all(
+        summary[k] is None
+        for k in ("txn_count", "expected_txn_count", "amount", "expected_amount", "health_score")
+    ):
+        return ToolResult(
+            data=summary,
+            evidence=[{"source": f"/api/merchants/{slots.merchant_id}", "fields": summary}],
+            empty=True,
+            note="no_data",
+        )
+    return ToolResult(
+        data=summary,
+        evidence=[{"source": f"/api/merchants/{slots.merchant_id}", "fields": summary}],
+    )
+
+
 ToolFunc = Callable[[Session, ChatSlots], ToolResult]
 
 TOOL_REGISTRY: dict[str, ToolFunc] = {
@@ -682,4 +733,108 @@ TOOL_REGISTRY: dict[str, ToolFunc] = {
     "what_changed": what_changed,
     "forecast_summary": forecast_summary,
     "get_holiday_effect": get_holiday_effect,
+    "compare_to_reference": compare_to_reference,
 }
+
+
+def get_tool_declarations() -> list[dict[str, Any]]:
+    """Return function-calling declarations for LLM providers (read-only)."""
+    return [
+        {
+            "name": "get_network_status",
+            "description": "Get overall SATIM network health, transaction count, and active incidents for a period.",
+            "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                    "start_date": {"type": "STRING", "description": "Optional YYYY-MM-DD start date"},
+                    "end_date": {"type": "STRING", "description": "Optional YYYY-MM-DD end date"},
+                },
+            },
+        },
+        {
+            "name": "get_merchant_status",
+            "description": "Get health score, active incidents, and recent anomalies for a specific merchant.",
+            "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                    "merchant_id": {"type": "STRING", "description": "Merchant ID like MER-0001"},
+                },
+                "required": ["merchant_id"],
+            },
+        },
+        {
+            "name": "list_anomalies",
+            "description": "List flagged operational anomalies with optional merchant, level, or date filters.",
+            "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                    "merchant_id": {"type": "STRING"},
+                    "level": {"type": "STRING"},
+                    "start_date": {"type": "STRING"},
+                    "end_date": {"type": "STRING"},
+                },
+            },
+        },
+        {
+            "name": "explain_anomaly",
+            "description": "Explain why a merchant or date was flagged with observed vs expected values.",
+            "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                    "merchant_id": {"type": "STRING"},
+                    "date": {"type": "STRING"},
+                },
+            },
+        },
+        {
+            "name": "compare_to_reference",
+            "description": "Compare a merchant's observed metrics on a date to its expected reference baseline.",
+            "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                    "merchant_id": {"type": "STRING"},
+                    "date": {"type": "STRING"},
+                },
+                "required": ["merchant_id"],
+            },
+        },
+        {
+            "name": "get_top_incidents",
+            "description": "Get top priority incidents ranked by severity and financial impact.",
+            "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                    "level": {"type": "STRING"},
+                    "category": {"type": "STRING"},
+                },
+            },
+        },
+        {
+            "name": "forecast_summary",
+            "description": "Get upcoming 7-day forecast alerts for expected drops.",
+            "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                    "date": {"type": "STRING"},
+                },
+            },
+        },
+    ]
+
+
+def execute_named_tool(session: Session, name: str, args: dict[str, Any]) -> dict[str, Any]:
+    """Execute a read-only tool by name for LLM function calling."""
+    fn = TOOL_REGISTRY.get(name)
+    if fn is None:
+        return {"error": f"Unknown tool: {name}"}
+    slots = ChatSlots(
+        merchant_id=args.get("merchant_id"),
+        date=args.get("date"),
+        start_date=args.get("start_date") or args.get("date"),
+        end_date=args.get("end_date") or args.get("date"),
+        level=args.get("level"),
+        category=args.get("category"),
+        channel=args.get("channel"),
+    )
+    res = fn(session, slots)
+    return {"data": res.data, "evidence": res.evidence, "empty": res.empty, "note": res.note}

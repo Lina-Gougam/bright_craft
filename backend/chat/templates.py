@@ -550,3 +550,36 @@ def render_channel_stats(result: ToolResult, language: str = "en") -> tuple[str,
         )
     heading = "Canaux" if language == "fr" else "Channels"
     return f"{heading}: " + "; ".join(entries), tracker.printed
+
+
+def render_compare_to_reference(
+    tool_result: ToolResult,
+    language: str = "en",
+) -> tuple[str, list[PrintedNumber]]:
+    lang = "fr" if language == "fr" else "en"
+    if tool_result.empty or not isinstance(tool_result.data, dict):
+        return (
+            "Je n'ai pas de données de référence pour ce commerçant."
+            if lang == "fr"
+            else "I don't have reference comparison data for that merchant.",
+            [],
+        )
+    data = tool_result.data
+    tracker = _NumberTracker()
+    mer = data.get("merchant_id", "")
+    dt = format_readable_date(data.get("date"), lang)
+    tx = tracker.int_val(data.get("txn_count")) if data.get("txn_count") is not None else "N/A"
+    exp_tx = tracker.int_val(data.get("expected_txn_count")) if data.get("expected_txn_count") is not None else "N/A"
+    amt = tracker.money(data.get("amount")) if data.get("amount") is not None else "N/A"
+    exp_amt = tracker.money(data.get("expected_amount")) if data.get("expected_amount") is not None else "N/A"
+    if lang == "fr":
+        return (
+            f"Pour {mer} le {dt} : {tx} transactions observées (référence attendue : {exp_tx}), "
+            f"montant de {amt} (référence : {exp_amt}).",
+            tracker.printed,
+        )
+    return (
+        f"For {mer} on {dt}: {tx} observed transactions (expected reference: {exp_tx}), "
+        f"amount {amt} (expected: {exp_amt}).",
+        tracker.printed,
+    )

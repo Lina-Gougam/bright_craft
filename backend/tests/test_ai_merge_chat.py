@@ -81,26 +81,27 @@ def test_new_intents_never_invent_numbers_outside_evidence(chat_session):
     assert r.intent != "guard_blocked"
 
 
-def test_forbidden_word_question_with_a_concrete_merchant_is_answered_not_refused(chat_session):
+def test_forbidden_word_question_with_a_concrete_merchant_is_refused(chat_session):
     forbidden = guard.BLOCKED_TERMS[0]
     question = f"why was merchant MER-6060 flagged for {forbidden}"
     r = answer_question(question, conn=chat_session, requested_language="en")
-    assert r.refused is False
-    assert forbidden not in r.answer.lower()
-    for term in guard.BLOCKED_TERMS:
-        assert term not in r.answer.lower()
+    assert r.refused is True
+    assert r.intent == "refusal_blocked_term"
+    assert r.evidence == []
+    assert all(term not in r.answer.lower() for term in guard.BLOCKED_TERMS)
 
 
-def test_forbidden_word_question_with_no_entity_gets_the_fixed_sentence_not_refused(chat_session):
+def test_forbidden_word_question_with_no_entity_is_refused(chat_session):
     forbidden = guard.BLOCKED_TERMS[0]
     en = answer_question(f"tell me about {forbidden}", conn=chat_session, requested_language="en")
-    assert en.refused is False
-    assert en.intent == "blocked_term_answered"
-    assert en.answer == "This platform reports operational anomalies only."
+    assert en.refused is True
+    assert en.intent == "refusal_blocked_term"
+    assert all(term not in en.answer.lower() for term in guard.BLOCKED_TERMS)
 
     fr = answer_question(f"parle-moi de {forbidden}", conn=chat_session, requested_language="fr")
-    assert fr.refused is False
-    assert fr.answer == "Cette plateforme signale uniquement les anomalies opérationnelles."
+    assert fr.refused is True
+    assert fr.intent == "refusal_blocked_term"
+    assert all(term not in fr.answer.lower() for term in guard.BLOCKED_TERMS)
 
 
 def test_unrelated_refusal_reasons_are_unaffected_by_the_rewrite(chat_session):

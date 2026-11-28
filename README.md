@@ -223,3 +223,29 @@ The script stops on the first failure and prints a clear error message.
 - **Completeness was verified against the project's template only.** Coverage checks in `load_db.verify` confirm that every `(merchant_id, date)` pair in `y_pred_template.csv` is present in `merchant_day`. They do **not** compare against an external dataset manifest, because no such manifest is included in this repository.
 
 - **`merchant_day_scores` must be generated before `run_all`.** `pipeline.run_all` now fails with a clear error if `merchant_day_scores.csv` is missing or empty. Run `python -m pipeline.ai_run_all` and `python -m pipeline.export_scores` first.
+
+---
+
+## Chatbot setup
+
+The **"Ask the Dashboard"** read-only assistant (`POST /api/chat`) uses a three-tier provider chain (`GeminiProvider` → `LocalProvider` → `TemplateProvider`) so the platform **always starts and answers questions even with no API key and no Ollama running**.
+
+### Configuration (`.env`)
+Copy `.env.example` to `.env` (never commit `.env`):
+```env
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-2.0-flash
+LOCAL_LLM_URL=http://localhost:11434
+LOCAL_LLM_MODEL=qwen2.5:3b
+CHAT_MODE=hybrid        # hybrid | local_only | template_only
+```
+
+### Modes
+1. **Zero-config (`TemplateProvider`)**: Leave `GEMINI_API_KEY=` empty and do not start Ollama (or set `CHAT_MODE=template_only`). Every supported intent is answered deterministically from computed backend metrics using FR/EN templates.
+2. **Gemini primary (`CHAT_MODE=hybrid`)**: Set `GEMINI_API_KEY=<your_key>`. Gemini receives only the sanitized user question and small aggregated tool results (never `masked_pan` or raw transaction rows). After 3 consecutive failures/timeouts, a circuit breaker skips Gemini for 60s and falls back to `LocalProvider` → `TemplateProvider`.
+3. **Local Ollama fallback (`CHAT_MODE=local_only` or fallback)**:
+   ```bash
+   # Install Ollama from https://ollama.com/, then pull the local model:
+   ollama pull qwen2.5:3b
+   ollama serve
+   ```

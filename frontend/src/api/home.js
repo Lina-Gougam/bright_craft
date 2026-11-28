@@ -312,17 +312,21 @@ export async function getOverviewHeat(params) {
   }
 }
 
-// POST /chat -> { answer, evidence:[{source, fields}], refused, intent, language, suggestions }
-export async function postChat(question, language) {
+// POST /chat -> { answer, evidence:[...], provider_used, refused, latency_ms, intent, language, suggestions }
+export async function postChat(message, language, uiContext = null) {
   if (CHAT_USE_MOCK) {
     await new Promise((r) => setTimeout(r, 700))
-    return mockChat(question, language)
+    return { ...mockChat(message, language), provider_used: 'Template', latency_ms: 12 }
   }
-  const apiLang = language === 'fr' || language === 'en' ? language : 'auto'
+  const apiLang = language === 'fr' || language === 'en' || language === 'dz' ? language : 'auto'
+  const payload = { message, lang: apiLang }
+  if (uiContext && (uiContext.merchant_id || uiContext.date_range)) {
+    payload.ui_context = uiContext
+  }
   const r = await fetch('/api/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ question, language: apiLang }),
+    body: JSON.stringify(payload),
   })
   if (!r.ok) throw new Error(String(r.status))
   return r.json()

@@ -257,6 +257,10 @@ def _contains_forbidden_language(text: str) -> str | None:
         if pattern.search(text) or pattern.search(norm):
             return "causality"
 
+    for pattern in CARD_DATA_PATTERNS:
+        if pattern.search(text) or pattern.search(norm):
+            return "card_data"
+
     return None
 
 
