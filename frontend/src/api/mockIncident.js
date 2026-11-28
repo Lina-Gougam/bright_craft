@@ -11,6 +11,18 @@ const PAST = [
     { id: 'h_001', title: 0, level: 'High', type: 'rejection_rise', impact: 74000, who_acts: 'Network operations', status: 'Resolved', ongoing: false, start_date: '2026-10-28', end_date: '2026-10-29', score: 0.69, merchants: ['M002'] },
     { id: 'h_002', title: 2, level: 'Medium', type: 'surge', impact: 0, who_acts: 'Capacity monitoring', status: 'Resolved', ongoing: false, start_date: '2026-11-05', end_date: '2026-11-05', score: 0.64, merchants: ['M011'] },
 ]
+const DEMO_IDS = new Set(['demo_h_001', 'demo_i_036', 'demo_h_002'])
+export const isStaticSimilarCase = (id) => DEMO_IDS.has(id)
+const comparableId = (id) => resolve(id).replace(/^([ih])_0+/, '$1_')
+export function similarPastCases(rawId, lang = 'en') {
+    const id = comparableId(rawId)
+    const L = TXT[lang] || TXT.en
+    return [
+        { id: 'demo_h_001', pct: 86, title: L.similar[0], date: '2026-10-28', days: 2, outcome: 'normal', end: '2026-10-30', demo: true },
+        { id: 'demo_i_036', pct: 71, title: L.similar[1], date: '2026-11-01', days: 1, outcome: 'dismissed', demo: true },
+        { id: 'demo_h_002', pct: 58, title: L.similar[2], date: '2026-11-05', days: 1, outcome: 'normal', end: '2026-11-06', demo: true },
+    ].filter((item) => comparableId(item.id) !== id)
+}
 
 // markers of the Overview chart (a_04xx) -> the incident they belong to
 const ALIAS = { a_0401: 'i_036', a_0405: 'i_035', a_0408: 'i_034', a_0412: 'i_031' }
@@ -136,11 +148,7 @@ export function incidentDetail(rawId, lang = 'en') {
         diagnosis: { merchants: i.merchants, shared: i.id === 'i_031' ? L.sharedCard : null },
         who_label: L.who[i.who_acts],
         actions: L.actions[i.who_acts],
-        similar: [
-            { id: 'h_001', pct: 86, title: L.similar[0], date: '2026-10-28', days: 2, outcome: 'normal', end: '2026-10-30' },
-            { id: 'i_036', pct: 71, title: L.similar[1], date: '2026-11-01', days: 1, outcome: 'dismissed' },
-            { id: 'h_002', pct: 58, title: L.similar[2], date: '2026-11-05', days: 1, outcome: 'normal', end: '2026-11-06' },
-        ].filter((s) => s.id !== id),
+        similar: similarPastCases(id, lang),
         evidence: { observed: [i.start_date, i.end_date], reference: [iso(i.start_date, -28), iso(i.start_date, -1)], used, affected, amount: i.impact },
         // names in the 3 languages, for the message draft
         typeNames: Object.fromEntries(LANGS3.map((l) => [l, T[l].inc2.types[i.type]])),

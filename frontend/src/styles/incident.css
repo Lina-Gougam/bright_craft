@@ -144,7 +144,7 @@
 
 .why {
     display: grid;
-    grid-template-columns: minmax(130px, 1fr) minmax(80px, 1.1fr) 44px;
+    grid-template-columns: minmax(0, 1fr) minmax(80px, 1.1fr) 44px;
     align-items: center;
     gap: 14px;
     font-size: 14px;
@@ -157,8 +157,16 @@
     margin: 0
 }
 
+.why .why-pct {
+    text-align: end;
+    white-space: nowrap
+}
+
 .why b {
-    text-align: end
+    grid-column: 1 / -1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: start
 }
 
 .idmoney {
