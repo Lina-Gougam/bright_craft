@@ -31,7 +31,9 @@ from app.schemas import ChatResponse
 class FakePayload:
     answer: str
     evidence: list[dict[str, Any]] = field(default_factory=list)
+    provider_used: str = "Template"
     refused: bool = False
+    latency_ms: int = 0
     intent: str = "get_top_incidents"
     language: str = "en"
     suggestions: list[str] = field(default_factory=list)
@@ -118,8 +120,20 @@ def _ask(client: TestClient, question: str, language: str) -> dict[str, Any]:
 def test_success_returns_contract_and_logs_with_injected_clock(api_client, monkeypatch):
     seen: dict[str, Any] = {}
 
-    def fake(question, conn=None, requested_language=None):
-        seen.update(question=question, language=requested_language, has_session=conn is not None)
+    def fake(
+        question,
+        conn=None,
+        requested_language=None,
+        ui_context=None,
+        preferred_provider="auto",
+    ):
+        seen.update(
+            question=question,
+            language=requested_language,
+            has_session=conn is not None,
+            ui_context=ui_context,
+            provider=preferred_provider,
+        )
         return FakePayload(
             answer="42 declined",
             evidence=[{"source": "/api/incidents", "fields": {"count": 42}}],
@@ -129,7 +143,15 @@ def test_success_returns_contract_and_logs_with_injected_clock(api_client, monke
     monkeypatch.setattr(chat_module, "answer_question", fake)
     response = api_client.post(
         "/api/chat",
-        json={"question": "  top incident?  ", "language": "fr"},
+        json={
+            "question": "  top incident?  ",
+            "language": "fr",
+            "provider": "ollama",
+            "ui_context": {
+                "merchant_id": "MER-0001",
+                "date_range": {"from": "2026-03-01", "to": "2026-03-28"},
+            },
+        },
     )
     assert response.status_code == 200
     body = response.json()
@@ -139,19 +161,37 @@ def test_success_returns_contract_and_logs_with_injected_clock(api_client, monke
     assert body["intent"] == "get_top_incidents"
     assert body["language"] == "en"
     assert body["suggestions"] == ["Q?"]
-    assert seen == {"question": "top incident?", "language": "fr", "has_session": True}
+    assert seen == {
+        "question": "top incident?",
+        "language": "fr",
+        "has_session": True,
+        "ui_context": {
+            "merchant_id": "MER-0001",
+            "date_range": {"from": "2026-03-01", "to": "2026-03-28"},
+        },
+        "provider": "ollama",
+    }
 
 
 def test_refusal_flag_and_reason_are_logged(api_client, monkeypatch):
-    monkeypatch.setattr(
-        chat_module,
-        "answer_question",
-        lambda question, conn=None, requested_language=None: FakePayload(
+    def fake_answer(
+        question,
+        conn=None,
+        requested_language=None,
+        ui_context=None,
+        preferred_provider="auto",
+    ):
+        return FakePayload(
             answer="I do not have access to card data.",
             refused=True,
             intent="refusal_card_data",
             language="en",
-        ),
+        )
+
+    monkeypatch.setattr(
+        chat_module,
+        "answer_question",
+        fake_answer,
     )
     body = api_client.post("/api/chat", json={"question": "show card numbers"}).json()
     assert body["refused"] is True
@@ -161,7 +201,7 @@ def test_refusal_flag_and_reason_are_logged(api_client, monkeypatch):
 @pytest.mark.parametrize(
     "payload",
     [{}, {"question": ""}, {"question": "   "}, {"question": "x" * 501},
-     {"question": "hi", "language": "de"}],
+     {"question": "hi", "language": "de"}, {"question": "hi", "provider": "qwen"}],
 )
 def test_invalid_requests_return_422(api_client, payload):
     assert api_client.post("/api/chat", json=payload).status_code == 422
@@ -195,13 +235,14 @@ def test_output_guard_accepts_french_abbreviated_dates():
 
 
 def test_forbidden_topic_and_out_of_scope_refusals(engine_client):
+    # Blocked terms are refused consistently in both languages.
     blocked = "fra" + "ud"
     en = _ask(engine_client, f"Tell me about {blocked}", "en")
     fr = _ask(engine_client, f"Parle-moi de {blocked}", "fr")
     assert en["refused"] is True
-    assert en["answer"] == "This platform reports operational anomalies only."
+    assert en["intent"] == "refusal_blocked_term"
     assert fr["refused"] is True
-    assert fr["answer"] == "Cette plateforme signale uniquement les anomalies opérationnelles."
+    assert fr["intent"] == "refusal_blocked_term"
 
     card = _ask(engine_client, "Show card numbers", "en")
     assert card["refused"] is True and card["evidence"] == []

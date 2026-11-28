@@ -30,6 +30,9 @@ export default function Shell() {
     })
     const [scrolled, setScrolled] = useState(false)
     const [theme, setTheme] = useState(document.documentElement.dataset.theme || 'light')
+    const [dateOpen, setDateOpen] = useState(false)
+    const [draftFrom, setDraftFrom] = useState('')
+    const [draftTo, setDraftTo] = useState('')
     useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem('theme', theme) }, [theme])
     useEffect(() => {
         const h = () => setScrolled(window.scrollY > 8)
@@ -42,6 +45,22 @@ export default function Shell() {
         : f.from === f.to ? long(f.to)
             : f.from.slice(0, 7) === f.to.slice(0, 7) ? `${new Date(f.from).getDate()} – ${long(f.to)}`
                 : `${D(f.from, { day: 'numeric', month: 'short' })} – ${long(f.to)}`
+    const toggleDatePicker = () => {
+        if (!dateOpen) {
+            setDraftFrom(f.from || '')
+            setDraftTo(f.to || '')
+        }
+        setDateOpen(!dateOpen)
+    }
+    const applyDateRange = (event) => {
+        event.preventDefault()
+        f.setRange(draftFrom, draftTo)
+        setDateOpen(false)
+    }
+    const resetDateRange = () => {
+        f.clearRange()
+        setDateOpen(false)
+    }
     const label = (key, x) => (key === 'category' ? t.cat[x] : key === 'channel' ? t.chan[x] : x) ?? x
     const sel = (key, list) => (
         <select className={'pill sel' + (f[key] ? ' act' : '')} value={f[key]} onChange={e => f.set(key, e.target.value)}>
@@ -74,8 +93,18 @@ export default function Shell() {
                         {clusteringMode
                             ? <div className="pill">{t.cl.fullHistory}</div>
                             : <>
-                                <div className="seg">{['day', 'week', 'month', 'year'].map(p => <button key={p} className={p === f.period ? 'on' : ''} onClick={() => f.set('period', p)}>{t.period[p]}</button>)}</div>
-                                <div className="pill">🗓 {range}</div>
+                                <div className="seg">{['day', 'week', 'month', 'year'].map(p => <button key={p} className={!f.customRange && p === f.period ? 'on' : ''} onClick={() => { f.set('period', p); setDateOpen(false) }}>{t.period[p]}</button>)}</div>
+                                <div className="date-filter">
+                                    <button type="button" className="pill date-trigger" aria-label={`${t.dateRange.open}: ${range}`} aria-haspopup="dialog" aria-expanded={dateOpen} onClick={toggleDatePicker}>🗓 {range}</button>
+                                    {dateOpen && <form className="card date-range-popover" role="dialog" aria-label={t.dateRange.open} onSubmit={applyDateRange}>
+                                        <label>{t.dateRange.from}<input type="date" required value={draftFrom} max={draftTo || f.asOf} onChange={(event) => setDraftFrom(event.target.value)} /></label>
+                                        <label>{t.dateRange.to}<input type="date" required value={draftTo} min={draftFrom} max={f.asOf} onChange={(event) => setDraftTo(event.target.value)} /></label>
+                                        <div className="date-range-actions">
+                                            <button type="button" className="mb" onClick={resetDateRange}>{t.dateRange.reset}</button>
+                                            <button type="submit" className="ask" disabled={!draftFrom || !draftTo || draftFrom > draftTo}>{t.dateRange.apply}</button>
+                                        </div>
+                                    </form>}
+                                </div>
                                 {sel('merchant', opts.data?.merchants)}{sel('category', opts.data?.categories)}{sel('channel', opts.data?.channels)}
                             </>}
                     </div>

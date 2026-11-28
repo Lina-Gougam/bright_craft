@@ -91,6 +91,13 @@ def main() -> None:
         default=False,
         help="Skip generating outputs/y_pred_anomalies.csv",
     )
+    parser.add_argument(
+        "--skip-ai-merge",
+        action="store_true",
+        default=False,
+        help="Skip the additive AI-feature tables (new_merchant_estimates, contactless_alerts, "
+             "shared_incidents, slow_degradation_warnings, threshold_simulation)",
+    )
 
     args = parser.parse_args()
     if args.stub_anomalies:
@@ -269,6 +276,15 @@ def main() -> None:
                 output_path=project_root / "outputs" / "y_pred_anomalies.csv",
             )
             logger.info("Step 7 completed in %.2fs.", time.perf_counter() - t6)
+
+        if not args.skip_ai_merge:
+            t7 = time.perf_counter()
+            logger.info("Step 8: ai_feature_merge (Tasks A/B/D/F)...")
+            from pipeline.ai_feature_merge import run as run_ai_feature_merge
+            ai_report = run_ai_feature_merge(conn, args.raw_dir)
+            for k, v in ai_report.items():
+                report[k] = v
+            logger.info("Step 8 completed in %.2fs. %s", time.perf_counter() - t7, ai_report)
 
         print_summary_table(report)
         logger.info("Pipeline execution completed successfully in %.2fs.", time.perf_counter() - t0)

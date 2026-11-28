@@ -634,7 +634,9 @@ class SummaryResponse(BaseModel):
 class ChatResponse(BaseModel):
     answer: str
     evidence: List[Dict[str, Any]] = Field(default_factory=list)
+    provider_used: str = "Template"
     refused: bool = False
+    latency_ms: int = 0
     intent: str
     language: str
     suggestions: List[str] = Field(default_factory=list)

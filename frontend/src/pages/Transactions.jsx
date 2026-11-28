@@ -22,8 +22,8 @@ export default function Transactions() {
     const [dTo, setDTo] = useState('')
     const [page, setPage] = useState(1)
 
-    // changing Day / Week / Month / Year in the top bar resets the page's own dates
-    useEffect(() => { setDFrom(''); setDTo('') }, [f.period])
+    // changing the top-bar date range resets the page's own dates
+    useEffect(() => { setDFrom(''); setDTo('') }, [f.period, f.from, f.to])
 
     const from = dFrom || f.from, to = dTo || f.to
     const p = { from, to, merchant: f.merchant || undefined, category: f.category || undefined, channel: f.channel || undefined, status: status || undefined }

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+import time
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Any
@@ -11,6 +12,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from chat.guard import check_safety_gate, verify_output
+from chat.providers import DEFAULT_PROVIDER_CHAIN, ProviderChain
 from chat.qwen import classify_with_qwen
 from chat.rephrase import rephrase
 import chat.tools_extra  # noqa: F401  (registers the 7 extra tools)
@@ -33,6 +35,7 @@ from chat.lexicon import (
 from chat.refusals import get_refusal_message
 from chat.templates import (
     render_channel_stats,
+    render_compare_to_reference,
     render_explain_anomaly,
     render_merchant_status,
     render_network_status,
@@ -42,9 +45,11 @@ from chat.templates import (
 from chat.tools import (
     TOOL_REGISTRY,
     ChatSlots,
+    execute_named_tool,
     get_data_bounds,
     get_forecast_end_date,
     get_known_categories,
+    get_tool_declarations,
     merchant_exists,
 )
 
@@ -65,7 +70,9 @@ class ChatResponsePayload:
 
     answer: str
     evidence: list[dict[str, Any]] = field(default_factory=list)
+    provider_used: str = "Template"
     refused: bool = False
+    latency_ms: int = 0
     intent: str = "out_of_scope"
     language: str = "en"
     suggestions: list[str] = field(default_factory=list)
@@ -93,13 +100,27 @@ def normalise_question(question: str) -> str:
     return " ".join(no_accents.lower().split())
 
 
+_DARIJA_LATIN_CUES: frozenset[str] = frozenset(
+    {
+        "chhal", "kifach", "wach", "3lach", "win", "kayen", "machi",
+        "bghit", "tajar", "tijar", "7adith", "mouchkil", "bezzaf",
+        "had", "hada", "hadi", "lyoum", "elbarah", "wachrah",
+    }
+)
+
+
 def detect_language(question: str, requested_language: str | None = None) -> str:
-    """Step 3: use request.language if given ('fr'|'en'); else detect with the lexicon."""
-    if requested_language in ("fr", "en"):
+    """Step 3: use request.language if given ('fr'|'en'|'dz'); else detect from text."""
+    if requested_language in ("fr", "en", "dz"):
         return requested_language
 
+    if re.search(r"[\u0600-\u06FF]", question):
+        return "dz"
+
     norm = normalise_question(question)
-    tokens = set(re.findall(r"[a-z']+", norm))
+    tokens = set(re.findall(r"[a-z0-9']+", norm))
+    if tokens & _DARIJA_LATIN_CUES:
+        return "dz"
 
     fr_score = 0.0
     en_score = 0.0
@@ -522,12 +543,34 @@ def validate_slots(
     return None
 
 
+def _apply_ui_context(slots: ChatSlots, ui_context: dict[str, Any] | None) -> None:
+    """Fill missing merchant_id or date_range from the active dashboard UI context."""
+    if not isinstance(ui_context, dict):
+        return
+    ctx_merchant = ui_context.get("merchant_id")
+    if isinstance(ctx_merchant, str) and ctx_merchant.strip() and not slots.merchant_id:
+        slots.merchant_id = ctx_merchant.strip()
+    date_range = ui_context.get("date_range")
+    if isinstance(date_range, dict) and not (slots.start_date or slots.end_date or slots.date):
+        d_from = date_range.get("from") or date_range.get("start_date")
+        d_to = date_range.get("to") or date_range.get("end_date")
+        if isinstance(d_from, str) and d_from.strip():
+            slots.start_date = d_from.strip()
+        if isinstance(d_to, str) and d_to.strip():
+            slots.end_date = d_to.strip()
+        if slots.start_date and slots.start_date == slots.end_date:
+            slots.date = slots.start_date
+
+
 def route_question(
     question: str,
     conn: Session | None = None,
     requested_language: str | None = None,
     fallback_data_as_of: date | None = None,
     fallback_first_date: date | None = None,
+    ui_context: dict[str, Any] | None = None,
+    provider_chain: ProviderChain | None = None,
+    preferred_provider: str = "auto",
 ) -> RoutingResult:
     """Execute pipeline Steps 1-6: normalise, safety, language, entities, intent, validation."""
     norm = normalise_question(question)
@@ -563,8 +606,9 @@ def route_question(
         first_date, data_as_of = fallback_first_date, fallback_data_as_of
         known_categories = []
 
-    # Step 4: entities
+    # Step 4: entities + UI context
     slots = extract_entities(norm, data_as_of, first_date, known_categories)
+    _apply_ui_context(slots, ui_context)
 
     # Step 5: intent scoring (with optional guarded Qwen2.5:3b fallback when ambiguous)
     scores = score_intents(norm, slots)
@@ -613,7 +657,7 @@ def route_question(
 
     if status == "clarify" or selected_intent is None:
         early = ChatResponsePayload(
-            answer=CLARIFICATION_MESSAGES[lang],
+            answer=CLARIFICATION_MESSAGES.get(lang, CLARIFICATION_MESSAGES["en"]),
             evidence=[],
             refused=False,
             intent="clarify",
@@ -668,7 +712,15 @@ def route_question(
             suggestions=[],
         )
     elif conn is not None and selected_intent in TOOL_REGISTRY:
-        response_payload = _execute_and_render(conn, selected_intent, slots, lang)
+        response_payload = _execute_and_render(
+            conn,
+            selected_intent,
+            slots,
+            lang,
+            question=question,
+            provider_chain=provider_chain,
+            preferred_provider=preferred_provider,
+        )
 
     return RoutingResult(
         ready_for_tool=True,
@@ -689,8 +741,55 @@ _TEMPLATE_RENDERERS = {
     "total_impact": render_total_impact,
     "get_network_status": render_network_status,
     "get_channel_stats": render_channel_stats,
+    "compare_to_reference": render_compare_to_reference,
 }
 _TEMPLATE_RENDERERS.update(_EXTRA_RENDERERS)
+
+
+def _enrich_evidence(
+    evidence: list[dict[str, Any]],
+    slots: ChatSlots,
+    intent: str,
+) -> list[dict[str, Any]]:
+    """Ensure every evidence item exposes metric, merchant, period, and value alongside source/fields."""
+    period = (
+        f"{slots.start_date}..{slots.end_date}"
+        if slots.start_date and slots.end_date and slots.start_date != slots.end_date
+        else (slots.date or slots.start_date or "latest")
+    )
+    enriched: list[dict[str, Any]] = []
+    for item in evidence:
+        if not isinstance(item, dict):
+            continue
+        fields = item.get("fields") or {}
+        merchant = (
+            item.get("merchant")
+            or fields.get("merchant_id")
+            or fields.get("merchant")
+            or slots.merchant_id
+            or "network"
+        )
+        value = item.get("value")
+        if value is None:
+            for key in (
+                "total", "count", "txn_count", "impact_dzd", "health_score",
+                "observed", "network_health", "effect", "shown",
+            ):
+                if key in fields and fields[key] is not None:
+                    value = fields[key]
+                    break
+            if value is None:
+                value = fields
+        enriched.append(
+            {
+                **item,
+                "metric": item.get("metric") or intent,
+                "merchant": merchant,
+                "period": item.get("period") or period,
+                "value": value,
+            }
+        )
+    return enriched
 
 
 def _execute_and_render(
@@ -698,37 +797,54 @@ def _execute_and_render(
     intent: str,
     slots: ChatSlots,
     language: str,
+    *,
+    question: str = "",
+    provider_chain: ProviderChain | None = None,
+    preferred_provider: str = "auto",
 ) -> ChatResponsePayload:
-    """Run Steps 7-10: tool call, template rendering, output guard, response."""
+    """Run Steps 7-10: tool call, template baseline, provider chain, output guard."""
     tool_fn = TOOL_REGISTRY[intent]
     tool_result = tool_fn(conn, slots)
     renderer = _TEMPLATE_RENDERERS[intent]
     raw_answer, printed_numbers = renderer(tool_result, language=language)
 
+    enriched_evidence = _enrich_evidence(tool_result.evidence, slots, intent)
     guard_res = verify_output(
         raw_answer,
-        tool_result.evidence,
+        enriched_evidence,
         printed_numbers=printed_numbers,
     )
     if not guard_res.ok:
         return ChatResponsePayload(
             answer=guard_res.answer,
-            evidence=tool_result.evidence,
+            evidence=enriched_evidence,
+            provider_used="Template",
             refused=False,
             intent="guard_blocked",
             language=language,
             suggestions=[],
         )
 
-    final_answer = rephrase(
-        guard_res.answer,
+    chain = provider_chain or DEFAULT_PROVIDER_CHAIN
+    provider_resp = chain.run(
+        question=question or intent,
         language=language,
-        evidence=tool_result.evidence,
+        tool_results=tool_result.data,
+        evidence=enriched_evidence,
+        template_answer=guard_res.answer,
+        tool_declarations=get_tool_declarations(),
+        tool_executor=lambda name, args: execute_named_tool(conn, name, args),
+        preferred_provider=preferred_provider,
     )
 
     return ChatResponsePayload(
-        answer=final_answer,
-        evidence=tool_result.evidence,
+        answer=(
+            rephrase(provider_resp.answer, language, enriched_evidence)
+            if provider_resp.provider_used == "Template"
+            else provider_resp.answer
+        ),
+        evidence=enriched_evidence,
+        provider_used=provider_resp.provider_used,
         refused=False,
         intent=intent,
         language=language,
@@ -740,18 +856,40 @@ def answer_question(
     question: str,
     conn: Session | None = None,
     requested_language: str | None = None,
+    ui_context: dict[str, Any] | None = None,
+    provider_chain: ProviderChain | None = None,
+    preferred_provider: str = "auto",
 ) -> ChatResponsePayload:
     """Convenience entry point returning a ChatResponsePayload from the chat pipeline."""
+    started = time.perf_counter()
     routed = route_question(
-        question, conn=conn, requested_language=requested_language
+        question,
+        conn=conn,
+        requested_language=requested_language,
+        ui_context=ui_context,
+        provider_chain=provider_chain,
+        preferred_provider=preferred_provider,
     )
+    elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
     if routed.response is not None:
+        routed.response.latency_ms = elapsed_ms
         return routed.response
     return ChatResponsePayload(
         answer=get_refusal_message("no_data", routed.language),
         evidence=[],
+        provider_used="Template",
         refused=False,
+        latency_ms=elapsed_ms,
         intent=routed.intent,
         language=routed.language,
         suggestions=[],
     )
+
+
+# --- Task H (additive AI-feature merge) ---------------------------------------
+# Registers 4 extra intents (shared incident status, similar past incidents,
+# contactless list, slow degradation) and wraps route_question so a forbidden-word
+# *question* is answered with neutral "operational anomaly" wording instead of
+# refused. Imported last so every name above already exists; see chat/ai_merge.py
+# for the full rationale. The output-side guard (verify_output) is untouched.
+from chat import ai_merge as _ai_merge  # noqa: E402,F401

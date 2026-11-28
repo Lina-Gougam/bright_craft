@@ -8,6 +8,7 @@ export const T = {
         nav: ['Home', 'Overview', 'Incidents', 'Merchants', 'Transactions', 'Forecast', 'Replay', 'Evaluation'],
         search: 'Search...', refresh: 'Refresh', theme: 'Theme', ask: '✦ Ask SATIM',
         period: { day: 'Day', week: 'Week', month: 'Month', year: 'Year' },
+        dateRange: { open: 'Choose date range', from: 'From', to: 'To', apply: 'Apply', reset: 'Use preset range' },
         f: { merchant: 'Merchant', category: 'By category', channel: 'Channel' },
         status: { Stable: 'Stable', Watch: 'Watch', Disrupted: 'Disrupted' },
         level: { Critical: 'Critical', High: 'High', Medium: 'Medium', Low: 'Low' },
@@ -30,6 +31,8 @@ export const T = {
         mh: { title: 'Merchant health', hint: 'Worst first. Score out of 100.', all: 'All merchants →' },
         chat: {
             note: 'Answers come from the dashboard figures.', placeholder: 'Type a question...', close: 'Close', send: 'Send', error: 'Could not get an answer. Please try again.',
+            providerLabel: 'Answer provider', providerHint: 'Automatic tries Gemini, then Ollama; if unavailable, it uses a template answer.',
+            providers: { auto: 'Automatic', gemini: 'Gemini', ollama: 'Ollama (Qwen2.5:3b)' },
             suggestions: ['What is the top incident today?', 'Why was M017 flagged?', 'How much money is at risk?', 'Which merchants are expected to drop on Sunday?', 'Compare M003 and M011']
         },
         ov: {
@@ -58,6 +61,7 @@ export const T = {
         nav: ['Accueil', 'Aperçu', 'Incidents', 'Commerçants', 'Transactions', 'Prévisions', 'Rejeu', 'Évaluation'],
         search: 'Rechercher...', refresh: 'Actualiser', theme: 'Thème', ask: '✦ Demander à SATIM',
         period: { day: 'Jour', week: 'Semaine', month: 'Mois', year: 'Année' },
+        dateRange: { open: 'Choisir une période', from: 'Du', to: 'Au', apply: 'Appliquer', reset: 'Utiliser la période prédéfinie' },
         f: { merchant: 'Commerçant', category: 'Par catégorie', channel: 'Canal' },
         status: { Stable: 'Stable', Watch: 'Surveillance', Disrupted: 'Perturbé' },
         level: { Critical: 'Critique', High: 'Élevé', Medium: 'Moyen', Low: 'Faible' },
@@ -89,6 +93,8 @@ export const T = {
         mh: { title: 'Santé des commerçants', hint: 'Les pires d’abord. Score sur 100.', all: 'Tous les commerçants →' },
         chat: {
             note: 'Les réponses proviennent des chiffres du tableau de bord.', placeholder: 'Posez une question...', close: 'Fermer', send: 'Envoyer', error: 'Impossible d’obtenir une réponse. Veuillez réessayer.',
+            providerLabel: 'Fournisseur de réponse', providerHint: 'Le mode automatique essaie Gemini, puis Ollama ; si aucun n’est disponible, une réponse modèle est utilisée.',
+            providers: { auto: 'Automatique', gemini: 'Gemini', ollama: 'Ollama (Qwen2.5:3b)' },
             suggestions: ['Quel est l’incident principal aujourd’hui ?', 'Pourquoi M017 a-t-il été signalé ?', 'Combien d’argent est à risque ?', 'Quels commerçants devraient baisser dimanche ?', 'Comparer M003 et M011']
         },
         ov: {
@@ -117,6 +123,7 @@ export const T = {
         nav: ['الرئيسية', 'نظرة عامة', 'الحوادث', 'التجار', 'المعاملات', 'التوقعات', 'إعادة العرض', 'التقييم'],
         search: 'بحث...', refresh: 'تحديث', theme: 'المظهر', ask: '✦ اسأل SATIM',
         period: { day: 'يوم', week: 'أسبوع', month: 'شهر', year: 'سنة' },
+        dateRange: { open: 'اختيار نطاق زمني', from: 'من', to: 'إلى', apply: 'تطبيق', reset: 'استخدام الفترة المحددة' },
         f: { merchant: 'التاجر', category: 'حسب الفئة', channel: 'القناة' },
         status: { Stable: 'مستقر', Watch: 'مراقبة', Disrupted: 'متعطل' },
         level: { Critical: 'حرج', High: 'مرتفع', Medium: 'متوسط', Low: 'منخفض' },
@@ -148,6 +155,8 @@ export const T = {
         mh: { title: 'صحة التجار', hint: 'الأسوأ أولاً. الدرجة من 100.', all: '← كل التجار' },
         chat: {
             note: 'الإجابات مصدرها أرقام لوحة المتابعة.', placeholder: 'اكتب سؤالاً...', close: 'إغلاق', send: 'إرسال', error: 'تعذّر الحصول على إجابة. حاول مرة أخرى.',
+            providerLabel: 'مزود الإجابة', providerHint: 'يحاول الوضع التلقائي Gemini ثم Ollama؛ وإذا لم يتوفرا يستخدم إجابة قالبية.',
+            providers: { auto: 'تلقائي', gemini: 'Gemini', ollama: 'Ollama (Qwen2.5:3b)' },
             suggestions: ['ما هو أبرز حادث اليوم؟', 'لماذا تم رصد M017؟', 'كم من المال معرّض للخطر؟', 'أي التجار يُتوقع أن ينخفض نشاطهم يوم الأحد؟', 'قارن بين M003 وM011']
         },
         ov: {

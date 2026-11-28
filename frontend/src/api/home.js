@@ -1,8 +1,10 @@
 import { getMock, mockChat } from './mock'
 import { mockMerchantRoute } from './mockMerchants'
-import { incidentDetail, saveStatus, withSavedStatus } from './mockIncident'
+import { incidentDetail, isStaticSimilarCase, saveStatus, similarPastCases, withSavedStatus } from './mockIncident'
 import { replayDays } from './mockReplay'
 import { evaluationData } from './mockEvaluation'
+import { T } from '../i18n/translations'
+import { ID } from '../i18n/incidentT'
 
 // true = dummy data (design preview) | false = real backend
 export const USE_MOCK = true
@@ -312,17 +314,21 @@ export async function getOverviewHeat(params) {
   }
 }
 
-// POST /chat -> { answer, evidence:[{source, fields}], refused, intent, language, suggestions }
-export async function postChat(question, language) {
-  if (CHAT_USE_MOCK) {
+// POST /chat -> { answer, evidence:[...], provider_used, refused, latency_ms, intent, language, suggestions }
+export async function postChat(message, language, uiContext = null, provider = 'auto') {
+  if (CHAT_USE_MOCK && provider === 'auto') {
     await new Promise((r) => setTimeout(r, 700))
-    return mockChat(question, language)
+    return { ...mockChat(message, language), provider_used: 'Template', latency_ms: 12 }
   }
-  const apiLang = language === 'fr' || language === 'en' ? language : 'auto'
+  const apiLang = language === 'fr' || language === 'en' || language === 'dz' ? language : 'auto'
+  const payload = { message, lang: apiLang, provider }
+  if (uiContext && (uiContext.merchant_id || uiContext.date_range)) {
+    payload.ui_context = uiContext
+  }
   const r = await fetch('/api/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ question, language: apiLang }),
+    body: JSON.stringify(payload),
   })
   if (!r.ok) throw new Error(String(r.status))
   return r.json()
@@ -406,7 +412,7 @@ export function getBackendIncidentMembers(id) {
   return api(`/incidents/${id}`, {}, false)
 }
 
-export async function getBackendIncidentDetail(rawId) {
+export async function getBackendIncidentDetail(rawId, lang = 'en') {
   let incidentId = rawId
   let anomaly = null
   if (/^a_\d+$/.test(rawId)) {
@@ -415,18 +421,16 @@ export async function getBackendIncidentDetail(rawId) {
     incidentId = anomaly.incident_id
   }
 
-  const incident = await api(`/incidents/${incidentId}`, {}, false)
+  const incident = await api(`/incidents/${encodeURIComponent(incidentId)}`, {}, false)
   if (!anomaly && incident.members.length > 0) {
     anomaly = await api(`/anomalies/${incident.members[0].id}`, {}, false)
   }
+  if (!anomaly) throw new Error(`Incident ${incidentId} has no anomaly details`)
 
-  const merchantId = anomaly?.merchant?.id ?? incident.merchants[0]?.id
+  const merchantId = anomaly.merchant?.id ?? incident.merchants[0]?.id
   const indicator = anomaly?.indicator?.toLowerCase() ?? ''
-  const sourceMetric = indicator.includes('rejection') || indicator.includes('rate')
-    ? 'rejection_rate'
-    : indicator.includes('amount')
-      ? 'amount'
-      : 'count'
+  const metric = indicator.includes('rejection') || indicator.includes('rate') ? 'rate' : 'count'
+  const sourceMetric = metric === 'rate' ? 'rejection_rate' : 'count'
   let series = { points: [], expected: [], expected_band: [], anomaly_markers: [] }
 
   if (merchantId) {
@@ -453,7 +457,12 @@ export async function getBackendIncidentDetail(rawId) {
       points: aligned.map(({ ts, value }) => ({ ts, value })),
       expected: hasExpected ? aligned.map((point) => point.expected) : [],
       expected_band: hasBand
-        ? aligned.map((point) => ({ expected: point.expected, lower: point.lower, upper: point.upper }))
+        ? aligned.map((point) => ({
+          ts: point.ts,
+          expected: point.expected,
+          lower: point.lower,
+          upper: point.upper,
+        }))
         : [],
       anomaly_markers: incident.members
         .filter((member) => member.merchant_id === merchantId)
@@ -461,22 +470,91 @@ export async function getBackendIncidentDetail(rawId) {
     }
   }
 
+  const [detail, evidence] = await Promise.all([
+    Promise.resolve(anomaly),
+    api(`/anomalies/${anomaly.id}/evidence`, {}, false),
+  ])
+  const language = ['en', 'fr', 'ar'].includes(lang) ? lang : 'en'
+  const merchantIds = incident.merchants.map((merchant) => merchant.id)
+  const typeNames = Object.fromEntries(
+    ['en', 'fr', 'ar'].map((key) => [key, T[key].inc2.types[incident.type] || incident.type]),
+  )
+  const indicatorNames = Object.fromEntries(
+    ['en', 'fr', 'ar'].map((key) => [key, ID[key].measure[metric]]),
+  )
+  const observed = Number.isFinite(detail.observed)
+    ? detail.observed
+    : metric === 'rate' ? evidence.rates.rejection_rate : evidence.counts.txn_count
+  const usual = Number.isFinite(detail.expected)
+    ? detail.expected
+    : metric === 'rate' ? evidence.rates.expected_rej_rate : evidence.counts.expected_count
+  if (!Number.isFinite(observed) || !Number.isFinite(usual)) {
+    throw new Error(`Incident ${incidentId} has no observed or expected value`)
+  }
+  const rawFactors = Array.isArray(detail.factors) ? detail.factors : []
+  const factors = rawFactors.map((factor) => ({
+    label: factor.label || factor.signal,
+    value: factor.text || '',
+    weight: Math.max(0, Math.min(1, Number(factor.model_effect) || 0)),
+  }))
+  const peerCount = evidence.peers.merchants_flagged_that_day
+  const peerInsight = {
+    en: peerCount === 1
+      ? 'One other merchant in this category was flagged on the same day.'
+      : `${peerCount} other merchants in this category were flagged on the same day.`,
+    fr: peerCount === 1
+      ? 'Un autre commerçant de cette catégorie a été signalé le même jour.'
+      : `${peerCount} autres commerçants de cette catégorie ont été signalés le même jour.`,
+    ar: `تم رصد ${peerCount} تجار آخرين في هذه الفئة في اليوم نفسه.`,
+  }
+  const scoreChange = metric === 'rate'
+    ? Math.round((observed - usual) * 100)
+    : detail.change_pct
+
   return {
     source: 'backend',
-    incident,
-    anomaly,
+    id: incident.id,
+    level: incident.level,
+    type: incident.type,
+    title: `${typeNames[language]} - ${merchantIds.join(', ')}`,
+    score: detail.score,
+    status: incident.status,
+    ongoing: ['Active', 'Acknowledged', 'Recovering'].includes(incident.status),
+    start_date: incident.start_date,
+    end_date: incident.end_date,
+    impact: incident.impact_dzd,
+    who_acts: incident.who_acts,
+    who_label: incident.who_acts || detail.who_acts,
+    merchants: merchantIds,
+    metric,
+    observed,
+    usual,
+    happened: detail.explanation,
     series,
-    metric: sourceMetric === 'rejection_rate' ? 'rate' : sourceMetric,
+    compare: [{ key: metric, observed, usual, change: scoreChange }],
+    insights: [peerInsight[language]],
+    factors,
+    affected: detail.impact_txn,
+    diagnosis: {
+      merchants: merchantIds,
+      shared: incident.shared_factor,
+    },
+    actions: incident.first_actions.map((action) => (
+      typeof action === 'string' ? action : action.text
+    )),
+    similar: similarPastCases(incident.id, language),
+    evidence: {
+      observed: [evidence.windows.observed.from, evidence.windows.observed.to],
+      reference: [evidence.windows.baseline.from, evidence.windows.baseline.to],
+      used: evidence.counts.transactions_used_baseline,
+      affected: detail.impact_txn,
+      amount: evidence.amounts.impact_dzd,
+    },
+    typeNames,
+    indicatorNames,
   }
 }
 
-// Incident detail page. GET /incidents/:id?lang  (:id may be an incident id or an anomaly id)
-// -> { id, level, type, title, score, status, ongoing, start_date, end_date, impact, who_acts, who_label, merchants:[id],
-//      metric:'count'|'rate', observed, usual, happened (text), series (same shape as /trends, daily, 14 points),
-//      compare:[{key,observed,usual,change}], insights:[text], factors:[{label,value,weight 0-1}], affected,
-//      diagnosis:{merchants:[id], shared|null}, actions:[text], similar:[{id?,pct,title,date,days,outcome:'normal'|'dismissed',end?}],
-//      evidence:{observed:[from,to], reference:[from,to], used, affected, amount}, typeNames:{en,fr,ar}, indicatorNames:{en,fr,ar} }
-// PATCH /incidents/:id { status, note }        POST /incidents/:id/sms { to:'merchant'|'bank', language, text }
 const wait = () => new Promise((r) => setTimeout(r, 500))
 const send = async (url, method, body) => {
   const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -484,21 +562,23 @@ const send = async (url, method, body) => {
   return r.json()
 }
 export async function getIncident(id, lang) {
-  if (!USE_MOCK) return api(`/incidents/${id}`, { lang })
-  await wait()
-  return incidentDetail(id, lang)
+  if (isStaticSimilarCase(id)) {
+    const detail = incidentDetail(id, lang)
+    if (!detail) throw new Error(`Static incident ${id} was not found`)
+    return detail
+  }
+  return getBackendIncidentDetail(id, lang)
 }
 export async function updateIncident(id, body) {
-  if (!USE_MOCK) return send(`/api/incidents/${id}`, 'PATCH', body)
-  await wait()
-  return saveStatus(id, body.status)
+  if (isStaticSimilarCase(id)) return saveStatus(id, body.status)
+  return updateBackendIncidentStatus(id, body)
 }
 export function updateBackendIncidentStatus(id, body) {
   return send(`/api/incidents/${id}/status`, 'POST', body)
 }
 // the backend finds the phone number of the recipient and sends the SMS
 export async function sendSms(id, body) {
-  if (!USE_MOCK) return send(`/api/incidents/${id}/sms`, 'POST', body)
+  if (!USE_MOCK && !isStaticSimilarCase(id)) return send(`/api/incidents/${id}/sms`, 'POST', body)
   await wait()
   return { ok: true, demo: true } // demo mode: nothing is really sent
 }

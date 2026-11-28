@@ -76,7 +76,7 @@ satim/
 - **Frontend Node packages** (`frontend/package.json`):
   - `react`, `react-dom`, `react-router-dom`, `@tanstack/react-query`
   - Dev/build: `vite`, `@vitejs/plugin-react`, `oxlint`
-- **Optional Local LLM (Ollama)** *(off by default; only needed when `CHAT_REPHRASE=1`)*:
+- **Optional Local LLM (Ollama)** *(not required to run the dashboard or chatbot; use it only for the local chat provider or optional `CHAT_REPHRASE=1` feature)*:
   - [Ollama](https://ollama.com/) running locally on `http://127.0.0.1:11434`
   - Model: `ollama pull qwen2.5:3b` (`CHAT_REPHRASE_MODEL=qwen2.5:3b`)
 - **Git**: Installed and configured
@@ -223,3 +223,33 @@ The script stops on the first failure and prints a clear error message.
 - **Completeness was verified against the project's template only.** Coverage checks in `load_db.verify` confirm that every `(merchant_id, date)` pair in `y_pred_template.csv` is present in `merchant_day`. They do **not** compare against an external dataset manifest, because no such manifest is included in this repository.
 
 - **`merchant_day_scores` must be generated before `run_all`.** `pipeline.run_all` now fails with a clear error if `merchant_day_scores.csv` is missing or empty. Run `python -m pipeline.ai_run_all` and `python -m pipeline.export_scores` first.
+
+---
+
+## Chatbot setup
+
+The **"Ask the Dashboard"** read-only assistant (`POST /api/chat`) supports Gemini, optional local Ollama, and deterministic template answers. In Automatic mode it tries `GeminiProvider` → `LocalProvider` → `TemplateProvider`, so it can still answer supported questions when no API key is configured and Ollama is not running. Ollama is optional; you do not need to install or run it for the dashboard or chatbot to work.
+
+### Configuration (`.env`)
+Copy `.env.example` to `.env` (never commit `.env`):
+```env
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-2.0-flash
+LOCAL_LLM_URL=http://localhost:11434
+LOCAL_LLM_MODEL=qwen2.5:3b
+CHAT_MODE=hybrid        # hybrid | local_only | template_only
+```
+
+### Modes
+1. **Zero-config (`TemplateProvider`)**: Leave `GEMINI_API_KEY=` empty and do not start Ollama (or set `CHAT_MODE=template_only`). Every supported intent is answered deterministically from computed backend metrics using FR/EN templates.
+2. **Gemini primary (`CHAT_MODE=hybrid`)**: Set `GEMINI_API_KEY=<your_key>`. Gemini receives only the sanitized user question and small aggregated tool results (never `masked_pan` or raw transaction rows). If Gemini fails (including quota/rate-limit errors), Automatic mode tries Ollama when it is available, then falls back to templates. After 3 consecutive Gemini failures, a circuit breaker skips Gemini for 60s.
+3. **Local Ollama (`CHAT_MODE=local_only`, or optional fallback in hybrid mode)**:
+   ```bash
+   # Install Ollama from https://ollama.com/, then pull the local model:
+   ollama pull qwen2.5:3b
+   ollama serve
+   ```
+
+### Provider failures and answer limitations
+
+Gemini quota exhaustion or rate limiting can prevent Gemini from answering. In Automatic mode the chatbot then tries Ollama if it is running; otherwise it uses a deterministic template answer. If Gemini was selected explicitly, it falls back to a template rather than switching to Ollama. Template answers use computed backend metrics for supported question types, but are less flexible and may omit context or fail to answer questions outside those types. For important decisions, check the displayed evidence and underlying dashboard data; do not assume a fallback answer has the same completeness as a successful Gemini response.
